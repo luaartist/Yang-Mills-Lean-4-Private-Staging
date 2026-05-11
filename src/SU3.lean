@@ -472,8 +472,8 @@ namespace SU3Assumptions
 
 /-- SU(3) has no non-trivial connected normal subgroups.
   Standard reference: Helgason "Differential Geometry, Lie Groups, and Symmetric Spaces" (1978). -/
-axiom no_normal_subgroups : ∀ (H : Set SU3),
-    IsNormalSubgroup H → MillenniumYangMillsDefs.IsConnected H → H = {1} ∨ H = Set.univ
+axiom no_normal_subgroups : ∀ (H : Subgroup SU3),
+    H.Normal → MillenniumYangMillsDefs.IsConnected (H : Set SU3) → H = ⊥ ∨ H = ⊤
 
 /-- SU(3) is compact as a closed bounded subtype of the finite-dimensional matrix space. -/
 theorem compact : CompactSpace SU3 := by

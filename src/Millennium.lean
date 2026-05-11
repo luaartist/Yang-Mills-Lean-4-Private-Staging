@@ -56,6 +56,33 @@ def HasMassGapSpectrum (G : Type) [CompactGaugeGroup G]
   Δ > 0 ∧ Disjoint (spectrum ℝ qft.wightman.hamiltonian) (Set.Ioo 0 Δ)
 
 /--
+Concrete spectral-exclusion certificate for the Hamiltonian.
+
+This is the exact Mathlib-spectrum side of the mass-gap claim: every spectral value is
+either the vacuum value `0` or lies at/above the claimed gap.
+-/
+structure HamiltonianSpectralExclusionCertificate
+    (G : Type) [CompactGaugeGroup G]
+    (qft : QuantumYangMillsTheory G) (Δ : ℝ) where
+  gap_pos : 0 < Δ
+  spectrum_exclusion :
+    ∀ E, E ∈ spectrum ℝ qft.wightman.hamiltonian → E = 0 ∨ Δ ≤ E
+
+/-- A Hamiltonian spectral-exclusion certificate gives the Clay spectral gap statement. -/
+theorem HamiltonianSpectralExclusionCertificate.to_hasMassGapSpectrum
+    {G : Type} [CompactGaugeGroup G]
+    {qft : QuantumYangMillsTheory G} {Δ : ℝ}
+    (C : HamiltonianSpectralExclusionCertificate G qft Δ) :
+    HasMassGapSpectrum G qft Δ := by
+  constructor
+  · exact C.gap_pos
+  · rw [Set.disjoint_left]
+    intro E hE hInterval
+    rcases C.spectrum_exclusion E hE with hVacuum | hAboveGap
+    · exact (lt_irrefl (0 : ℝ)) (by simpa [hVacuum] using hInterval.1)
+    · exact (not_lt_of_ge hAboveGap) hInterval.2
+
+/--
 The “mass” `m` as described in the Clay writeup: the supremum of the admissible spectral gaps.
 
 This is a definition only (no properties are proved here).

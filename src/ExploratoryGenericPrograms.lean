@@ -1024,6 +1024,17 @@ theorem SU3QuadraticToSpectralGapUpgrade.to_hasMassGapSpectrum
     HasMassGapSpectrum SU3 qft P.lift_obligations.uniform_spectral_bound.inherited_gap := by
   exact U.spectral_upgrade U.alignment.to_hasMassGap
 
+/-- Build the SU(3) quadratic-to-spectral upgrade from an explicit spectrum-exclusion certificate. -/
+def SU3QuadraticToSpectralGapUpgrade.ofSpectralExclusion
+    {P : ContinuumMassGapProgramWithActiveSectorEquivalence}
+    {qft : QuantumYangMillsTheory SU3}
+    (alignment : SU3ContinuumQFTQuadraticAlignment P qft)
+    (spectralExclusion : HamiltonianSpectralExclusionCertificate SU3 qft
+      P.lift_obligations.uniform_spectral_bound.inherited_gap) :
+    SU3QuadraticToSpectralGapUpgrade P qft where
+  alignment := alignment
+  spectral_upgrade := fun _ => spectralExclusion.to_hasMassGapSpectrum
+
 /-- Endpoint feed whose spectral claim is forced through the quadratic-to-spectral gate. -/
 structure SU3QuadraticSpectralEndpointFeed where
   program : ContinuumMassGapProgramWithActiveSectorEquivalence
@@ -1051,6 +1062,107 @@ theorem SU3QuadraticSpectralEndpointFeed.proves_target
     YangMillsExistenceAndMassGap SU3 := by
   exact MillenniumYangMills.yangMillsExistenceAndMassGap_of_witness
     F.existence F.gap_upgrade.to_hasMassGapSpectrum F.finiteMass
+
+/--
+Projected-path endpoint feed where the spectral step is witnessed by explicit spectrum exclusion.
+-/
+structure SU3ProjectedSpectralEndpointFeed where
+  program : ContinuumMassGapProgramWithActiveSectorEquivalence
+  qft : QuantumYangMillsTheory SU3
+  os_obligations : program.lift_obligations.osterwalder_schrader.allObligations
+  wightman_obligations : program.lift_obligations.wightman_limit.allObligations
+  existence : ClayExistence qft
+  alignment : SU3ContinuumQFTQuadraticAlignment program qft
+  spectralExclusion : HamiltonianSpectralExclusionCertificate SU3 qft
+    program.lift_obligations.uniform_spectral_bound.inherited_gap
+  finiteMass : FiniteMassSpectrum SU3 qft
+
+/-- Convert the projected spectral-exclusion feed into the gated quadratic/spectral feed. -/
+def SU3ProjectedSpectralEndpointFeed.toQuadraticSpectralEndpointFeed
+    (F : SU3ProjectedSpectralEndpointFeed) : SU3QuadraticSpectralEndpointFeed where
+  program := F.program
+  qft := F.qft
+  os_obligations := F.os_obligations
+  wightman_obligations := F.wightman_obligations
+  existence := F.existence
+  gap_upgrade := SU3QuadraticToSpectralGapUpgrade.ofSpectralExclusion
+    F.alignment F.spectralExclusion
+  finiteMass := F.finiteMass
+
+/-- The projected spectral-exclusion feed closes the concrete SU(3) endpoint. -/
+theorem SU3ProjectedSpectralEndpointFeed.proves_target
+    (F : SU3ProjectedSpectralEndpointFeed) :
+    YangMillsExistenceAndMassGap SU3 := by
+  exact F.toQuadraticSpectralEndpointFeed.proves_target
+
+/--
+Transport finite projected Hamiltonian spectrum control into a concrete SU(3) QFT Hamiltonian.
+
+This is the bridge where the continuum/QFT Hamiltonian is forced to fall back on the checked
+projected Hamiltonian spectrum: every QFT spectral value is either the vacuum value or is controlled
+by the finite projected physical Hamiltonian.
+-/
+structure SU3ProjectedHamiltonianSpectralTransport
+    (P : ContinuumMassGapProgramWithActiveSectorEquivalence)
+    (qft : QuantumYangMillsTheory SU3) where
+  projected_certificate : ProjectedHamiltonianSpectralExclusionCertificate
+  projected_gap_eq_inherited :
+    projected_certificate.gap = P.lift_obligations.uniform_spectral_bound.inherited_gap
+  qft_spectrum_controlled_by_projected :
+    ∀ E, E ∈ spectrum ℝ qft.wightman.hamiltonian →
+      E = 0 ∨ E ∈ spectrum ℝ Model4PhysicalHamiltonian
+
+/-- The projected spectral transport yields the exact Hamiltonian spectrum-exclusion certificate. -/
+def SU3ProjectedHamiltonianSpectralTransport.toHamiltonianSpectralExclusionCertificate
+    {P : ContinuumMassGapProgramWithActiveSectorEquivalence}
+    {qft : QuantumYangMillsTheory SU3}
+    (T : SU3ProjectedHamiltonianSpectralTransport P qft) :
+    HamiltonianSpectralExclusionCertificate SU3 qft
+      P.lift_obligations.uniform_spectral_bound.inherited_gap where
+  gap_pos := by
+    rw [← T.projected_gap_eq_inherited]
+    exact T.projected_certificate.gap_pos
+  spectrum_exclusion := by
+    intro E hE
+    rcases T.qft_spectrum_controlled_by_projected E hE with hVacuum | hProjected
+    · exact Or.inl hVacuum
+    · rcases T.projected_certificate.spectrum_exclusion E hProjected with hZero | hAboveGap
+      · exact Or.inl hZero
+      · right
+        rw [← T.projected_gap_eq_inherited]
+        exact hAboveGap
+
+/--
+Projected-path endpoint feed where the QFT spectral exclusion is transported from the finite
+projected Hamiltonian spectrum.
+-/
+structure SU3ProjectedTransportEndpointFeed where
+  program : ContinuumMassGapProgramWithActiveSectorEquivalence
+  qft : QuantumYangMillsTheory SU3
+  os_obligations : program.lift_obligations.osterwalder_schrader.allObligations
+  wightman_obligations : program.lift_obligations.wightman_limit.allObligations
+  existence : ClayExistence qft
+  alignment : SU3ContinuumQFTQuadraticAlignment program qft
+  spectralTransport : SU3ProjectedHamiltonianSpectralTransport program qft
+  finiteMass : FiniteMassSpectrum SU3 qft
+
+/-- Convert projected spectral transport into the projected spectral-exclusion endpoint feed. -/
+def SU3ProjectedTransportEndpointFeed.toProjectedSpectralEndpointFeed
+    (F : SU3ProjectedTransportEndpointFeed) : SU3ProjectedSpectralEndpointFeed where
+  program := F.program
+  qft := F.qft
+  os_obligations := F.os_obligations
+  wightman_obligations := F.wightman_obligations
+  existence := F.existence
+  alignment := F.alignment
+  spectralExclusion := F.spectralTransport.toHamiltonianSpectralExclusionCertificate
+  finiteMass := F.finiteMass
+
+/-- A completed projected spectral-transport feed closes the concrete SU(3) endpoint. -/
+theorem SU3ProjectedTransportEndpointFeed.proves_target
+    (F : SU3ProjectedTransportEndpointFeed) :
+    YangMillsExistenceAndMassGap SU3 := by
+  exact F.toProjectedSpectralEndpointFeed.proves_target
 
 /-- Convert a concrete continuum endpoint feed into the SU(3)-specialized witness package. -/
 def SU3ContinuumEndpointFeed.toMillenniumWitness

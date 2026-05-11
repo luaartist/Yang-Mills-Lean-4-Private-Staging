@@ -64,20 +64,17 @@ noncomputable instance : BorelSpace Spacetime := ⟨rfl⟩
 def MinkowskiMetric (x y : Spacetime) : ℝ :=
   x 0 * y 0 - x 1 * y 1 - x 2 * y 2 - x 3 * y 3
 
-/-- Property of a set being a normal subgroup. -/
-def IsNormalSubgroup {G : Type} [Group G] (H : Set G) : Prop :=
-  ∀ g : G, ∀ h ∈ H, g * h * g⁻¹ ∈ H
-
 /-- Property of a set being connected. -/
 def IsConnected {X : Type} [TopologicalSpace X] (S : Set X) : Prop :=
-  ∀ (U V : Set X), IsOpen U → IsOpen V → S ⊆ U ∪ V →
-    S ∩ U ≠ ∅ → S ∩ V ≠ ∅ → S ∩ U ∩ V ≠ ∅
+  S.Nonempty ∧
+    ∀ (U V : Set X), IsOpen U → IsOpen V → S ⊆ U ∪ V →
+      S ∩ U ≠ ∅ → S ∩ V ≠ ∅ → S ∩ U ∩ V ≠ ∅
 
 /-- A simple Lie group has no nontrivial connected normal subgroups. -/
 class IsSimpleLieGroup (G : Type) [Group G] [TopologicalSpace G] : Prop where
   non_abelian : ¬(∀ (g h : G), g * h = h * g)
   no_normal_subgroups :
-    ∀ (H : Set G), IsNormalSubgroup H → IsConnected H → H = {1} ∨ H = Set.univ
+    ∀ (H : Subgroup G), H.Normal → IsConnected (H : Set G) → H = ⊥ ∨ H = ⊤
 
 /-- Core compact gauge-group structure used by the current witness and packaging path. -/
 class CompactGaugeGroup (G : Type) extends Group G, TopologicalSpace G where

@@ -39,6 +39,83 @@ def finiteProjectedGapCertificate : FiniteProjectedGapCertificate where
     rw [Model4PhysicalHamiltonian_apply ψ]
     rw [real_inner_smul_left ψ ψ active_mass_gap]
 
+/-- Concrete nonzero vector in the projected active physical subspace. -/
+noncomputable def activePhysicalSubspaceWitness : activePhysicalSubspace :=
+  let j : Fin 729 := ⟨707, by decide⟩
+  ⟨basisVector j, by
+    intro i hi
+    by_cases h : i = j
+    · subst i
+      norm_num at hi
+    · dsimp [basisVector, WithLp.equiv]
+      simp [Pi.single_eq_of_ne h]⟩
+
+lemma activePhysicalSubspaceWitness_ne_zero :
+    activePhysicalSubspaceWitness ≠ 0 := by
+  intro h
+  let j : Fin 729 := ⟨707, by decide⟩
+  have hv := congr_arg
+    (fun x : activePhysicalSubspace => (x : EuclideanSpace ℝ (Fin 729)).ofLp j) h
+  dsimp [activePhysicalSubspaceWitness, j, basisVector, WithLp.equiv] at hv
+  simpa using hv.symm
+
+noncomputable instance instNontrivialActivePhysicalSubspace :
+    Nontrivial activePhysicalSubspace :=
+  ⟨⟨0, activePhysicalSubspaceWitness, by
+    intro h
+    exact activePhysicalSubspaceWitness_ne_zero h.symm⟩⟩
+
+noncomputable instance instNontrivialActivePhysicalSubspaceLinearOperator :
+    Nontrivial (LinearOperator activePhysicalSubspace) := by
+  refine ⟨⟨0, 1, ?_⟩⟩
+  intro h
+  have hv := congr_arg (fun T : LinearOperator activePhysicalSubspace =>
+    T activePhysicalSubspaceWitness) h
+  exact activePhysicalSubspaceWitness_ne_zero (by simpa using hv.symm)
+
+/-- On the projected physical subspace, the finite Hamiltonian is the scalar finite gap. -/
+lemma Model4PhysicalHamiltonian_eq_gap_smul_one :
+    Model4PhysicalHamiltonian =
+      finiteProjectedGapCertificate.gap • (1 : LinearOperator activePhysicalSubspace) := by
+  ext ψ
+  rw [Model4PhysicalHamiltonian_apply ψ]
+  rfl
+
+/-- The projected physical Hamiltonian has singleton spectrum at the checked finite gap. -/
+lemma Model4PhysicalHamiltonian_spectrum_eq_singleton :
+    spectrum ℝ Model4PhysicalHamiltonian = {finiteProjectedGapCertificate.gap} := by
+  rw [Model4PhysicalHamiltonian_eq_gap_smul_one]
+  change spectrum ℝ
+      (algebraMap ℝ (LinearOperator activePhysicalSubspace) finiteProjectedGapCertificate.gap) =
+    {finiteProjectedGapCertificate.gap}
+  exact spectrum.scalar_eq finiteProjectedGapCertificate.gap
+
+lemma Model4PhysicalHamiltonian_spectrum_eq_gap
+    {E : ℝ} (hE : E ∈ spectrum ℝ Model4PhysicalHamiltonian) :
+    E = finiteProjectedGapCertificate.gap := by
+  have hSingleton : E ∈ ({finiteProjectedGapCertificate.gap} : Set ℝ) := by
+    simpa [Model4PhysicalHamiltonian_spectrum_eq_singleton] using hE
+  simpa using hSingleton
+
+/-- Spectrum-exclusion certificate for the finite projected physical Hamiltonian. -/
+structure ProjectedHamiltonianSpectralExclusionCertificate where
+  gap : ℝ
+  gap_eq_finite_gap : gap = finiteProjectedGapCertificate.gap
+  gap_pos : 0 < gap
+  spectrum_exclusion :
+    ∀ E, E ∈ spectrum ℝ Model4PhysicalHamiltonian → E = 0 ∨ gap ≤ E
+
+/-- The closed finite projected Hamiltonian excludes the open interval below its gap. -/
+def projectedHamiltonianSpectralExclusionCertificate :
+    ProjectedHamiltonianSpectralExclusionCertificate where
+  gap := finiteProjectedGapCertificate.gap
+  gap_eq_finite_gap := rfl
+  gap_pos := finiteProjectedGapCertificate.gap_pos
+  spectrum_exclusion := by
+    intro E hE
+    right
+    exact le_of_eq (Model4PhysicalHamiltonian_spectrum_eq_gap hE).symm
+
 /--
 Finite equivalence certificate tying the original contiguous active sector to the
 vacuum-excluded period-33 F-stop sector before any continuum lift is attempted.
