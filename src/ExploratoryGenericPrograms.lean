@@ -914,6 +914,25 @@ theorem GenericMillenniumWitness.proves_target
   exact MillenniumYangMills.yangMillsExistenceAndMassGap_of_witness
     W.existence W.spectralGap W.finiteMass
 
+/-- Concrete SU(3) specialization of the generic Millennium witness package. -/
+abbrev SU3MillenniumWitness := GenericMillenniumWitness SU3
+
+/-- A concrete SU(3) quantum Yang-Mills witness closes the SU(3) Millennium endpoint. -/
+theorem su3_yangMillsExistenceAndMassGap_of_witness
+    {qft : QuantumYangMillsTheory SU3} {Δ : ℝ}
+    (hExistence : ClayExistence qft)
+    (hGap : HasMassGapSpectrum SU3 qft Δ)
+    (hFinite : FiniteMassSpectrum SU3 qft) :
+    YangMillsExistenceAndMassGap SU3 := by
+  exact MillenniumYangMills.yangMillsExistenceAndMassGap_of_witness
+    hExistence hGap hFinite
+
+/-- The SU(3)-specialized witness record closes the concrete endpoint. -/
+theorem SU3MillenniumWitness.proves_target
+    (W : SU3MillenniumWitness) :
+    YangMillsExistenceAndMassGap SU3 := by
+  exact GenericMillenniumWitness.proves_target (G := SU3) W
+
 /-- Interface test: the reverse-direction scaffold can be stated uniformly in `G`. -/
 theorem reverse_direction_scaffold_has_generic_shape
     (G : Type) [CompactSimpleGaugeGroup G] :
