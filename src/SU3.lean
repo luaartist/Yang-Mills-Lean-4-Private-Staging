@@ -4,6 +4,7 @@ import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Geometry.Manifold.Algebra.LieGroup
+import Mathlib.Algebra.Lie.Ideal
 import Mathlib.Algebra.Group.Subgroup.Basic
 import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -469,6 +470,43 @@ lemma SU3_non_abelian : ¬(∀ (g h : SU3), g * h = h * g) := by
   simp [g, h, Matrix.mul_apply, Fin.sum_univ_three]
 
 namespace SU3Assumptions
+
+/--
+Bridge data from connected normal subgroups of `SU3` to ideals in a Lie algebra model.
+
+This isolates the real remaining mathematical route: construct the Lie ideal attached to a
+connected normal subgroup, classify ideals of the corresponding Lie algebra as `⊥` or `⊤`, and
+reflect those two cases back to the subgroup.
+-/
+structure ConnectedNormalSubgroupLieIdealBridge
+    (L : Type) [LieRing L] [LieAlgebra ℝ L] where
+  lieIdealOf : ∀ H : Subgroup SU3,
+    H.Normal → MillenniumYangMillsDefs.IsConnected (H : Set SU3) → LieIdeal ℝ L
+  lieIdeal_eq_bot_or_top : ∀ (H : Subgroup SU3)
+    (h_normal : H.Normal) (h_connected : MillenniumYangMillsDefs.IsConnected (H : Set SU3)),
+    lieIdealOf H h_normal h_connected = ⊥ ∨ lieIdealOf H h_normal h_connected = ⊤
+  subgroup_eq_bot_of_lieIdeal_eq_bot : ∀ {H : Subgroup SU3}
+    {h_normal : H.Normal} {h_connected : MillenniumYangMillsDefs.IsConnected (H : Set SU3)},
+    lieIdealOf H h_normal h_connected = ⊥ → H = ⊥
+  subgroup_eq_top_of_lieIdeal_eq_top : ∀ {H : Subgroup SU3}
+    {h_normal : H.Normal} {h_connected : MillenniumYangMillsDefs.IsConnected (H : Set SU3)},
+    lieIdealOf H h_normal h_connected = ⊤ → H = ⊤
+
+/--
+The connected-normal-subgroup axiom follows from a completed Lie-ideal bridge.
+
+This is the next proof target in exact Lean form: replace `SU3Assumptions.no_normal_subgroups`
+by a construction of `ConnectedNormalSubgroupLieIdealBridge` for the correct `su(3)` Lie model.
+-/
+theorem no_normal_subgroups_of_lieIdealBridge
+    {L : Type} [LieRing L] [LieAlgebra ℝ L]
+    (B : ConnectedNormalSubgroupLieIdealBridge L) :
+    ∀ (H : Subgroup SU3),
+      H.Normal → MillenniumYangMillsDefs.IsConnected (H : Set SU3) → H = ⊥ ∨ H = ⊤ := by
+  intro H h_normal h_connected
+  rcases B.lieIdeal_eq_bot_or_top H h_normal h_connected with h_bot | h_top
+  · exact Or.inl (B.subgroup_eq_bot_of_lieIdeal_eq_bot h_bot)
+  · exact Or.inr (B.subgroup_eq_top_of_lieIdeal_eq_top h_top)
 
 /-- SU(3) has no non-trivial connected normal subgroups.
   Standard reference: Helgason "Differential Geometry, Lie Groups, and Symmetric Spaces" (1978). -/
