@@ -6,6 +6,7 @@ import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Geometry.Manifold.Algebra.LieGroup
 import Mathlib.Algebra.Lie.Ideal
 import Mathlib.Algebra.Lie.Abelian
+import Mathlib.Algebra.Lie.Classical
 import Mathlib.Algebra.Lie.Semisimple.Defs
 import Mathlib.Algebra.Group.Subgroup.Basic
 import Mathlib.LinearAlgebra.FiniteDimensional.Defs
@@ -695,6 +696,39 @@ theorem SU3LieAlgebraModel_non_abelian : ¬ IsLieAbelian SU3LieAlgebraModel := b
     (fun Z : SU3LieAlgebraModel => (Z : Matrix (Fin 3) (Fin 3) ℂ) 0 1) h_bracket
   norm_num [X, Y, LieSubalgebra.coe_bracket, LieRing.of_associative_ring_bracket,
     Matrix.mul_apply, Fin.sum_univ_three] at h_entry
+
+/-- The traceless `3 × 3` complex matrices, viewed as a Lie algebra over `ℝ`. -/
+noncomputable def slComplexLieSubalgebra : LieSubalgebra ℝ (Matrix (Fin 3) (Fin 3) ℂ) :=
+  { LinearMap.ker ((Matrix.traceLinearMap (Fin 3) ℂ ℂ).restrictScalars ℝ) with
+    lie_mem' := by
+      intro A B _ _
+      exact LinearMap.mem_ker.2 <|
+        LieAlgebra.matrix_trace_commutator_zero (n := Fin 3) (R := ℂ) A B }
+
+@[simp]
+lemma mem_slComplexLieSubalgebra_iff (A : Matrix (Fin 3) (Fin 3) ℂ) :
+    A ∈ slComplexLieSubalgebra ↔ A.trace = 0 := by
+  rfl
+
+lemma su3LieSubalgebra_le_slComplexLieSubalgebra :
+    su3LieSubalgebra ≤ slComplexLieSubalgebra := by
+  intro A hA
+  exact LinearMap.mem_ker.2 hA.2
+
+/-- The concrete `su(3)` model maps into the real-scalars version of the traceless matrix Lie algebra. -/
+noncomputable def SU3LieAlgebraModel_to_sl : SU3LieAlgebraModel →ₗ⁅ℝ⁆ ↥slComplexLieSubalgebra :=
+  LieSubalgebra.inclusion su3LieSubalgebra_le_slComplexLieSubalgebra
+
+@[simp]
+theorem SU3LieAlgebraModel_to_sl_apply (A : SU3LieAlgebraModel) :
+    (SU3LieAlgebraModel_to_sl A : Matrix (Fin 3) (Fin 3) ℂ) = A :=
+  rfl
+
+theorem SU3LieAlgebraModel_to_sl_injective :
+    Function.Injective SU3LieAlgebraModel_to_sl := by
+  intro A B h
+  apply Subtype.ext
+  exact congrArg (fun Z : ↥slComplexLieSubalgebra => (Z : Matrix (Fin 3) (Fin 3) ℂ)) h
 
 /--
 Specialization of the generic reduction lemma to the concrete matrix `su(3)` model.
