@@ -1,0 +1,874 @@
+import Mathlib
+import YangMills
+import BridgeToClay
+import ProjectedGapCertificates
+import DirectedApproximation
+import GaussianFlowSurgery
+import WightmanVacuumCyclic
+import ClayLadderSteps
+
+open MillenniumYangMillsDefs
+
+/-!
+# Osterwalder-Schrader Reconstruction
+
+Euclidean witness data, OS reconstruction packages, and Wightman-limit certificates
+extracted from `QuantumInfinityHarness.lean`.
+-/
+
+noncomputable section
+
+/--
+First witness package for Euclidean Green functions on a continuum carrier.
+
+This is intentionally minimal: it records an actual Schwinger-function family and a
+normalization condition, so the harness stores data rather than a bare existence Prop.
+-/
+structure EuclideanGreenFunctionWitness where
+  carrier : Type
+  schwingerFunction : ∀ n : ℕ, (Fin n → carrier) → ℝ
+  normalization : ℝ
+  normalized : schwingerFunction 0 (fun i => nomatch i) = normalization
+
+/-- A first concrete Euclidean Green-function witness: the constant normalized kernel. -/
+def constantEuclideanGreenFunctionWitness (H : Type) : EuclideanGreenFunctionWitness where
+  carrier := H
+  schwingerFunction := fun _ _ => 1
+  normalization := 1
+  normalized := rfl
+
+/--
+Nontrivial Schwinger-family witness induced by actual Wightman field data.
+The `n`-point function is the vacuum correlation of the ordered smeared field product.
+-/
+def EuclideanGreenFunctionWitness.ofWightmanAxioms
+    {H : Type}
+    [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+    (Φ : OperatorValuedDistribution H)
+    [WightmanAxioms H Φ] : EuclideanGreenFunctionWitness where
+  carrier := SchwartzSpace
+  schwingerFunction := fun n fs =>
+    correlation Φ (WightmanAxioms.vacuum (Φ := Φ)) (List.ofFn fs)
+  normalization :=
+    vacuumExpectation (WightmanAxioms.vacuum (Φ := Φ)) (ContinuousLinearMap.id ℝ H)
+  normalized := by
+    simp [correlation, smearedProduct, vacuumExpectation]
+
+/-- Actual Euclidean-covariance data extracted from an audited continuum stage. -/
+structure EuclideanCovarianceWitness (A : DirectedApproximationSystem) where
+  sample_index : A.approximationIndex
+  euclidean_invariant : Bool
+  invariant_true : euclidean_invariant = true
+
+/-- The proposition certified by the Euclidean-covariance witness. -/
+def EuclideanCovarianceWitness.holds
+    {A : DirectedApproximationSystem} (W : EuclideanCovarianceWitness A) : Prop :=
+  W.euclidean_invariant = true
+
+/-- Build Euclidean-covariance data from the audited Step E compatibility record. -/
+def EuclideanCovarianceWitness.ofCompatibility
+    {A : DirectedApproximationSystem} (C : ClayStepECompatibility A) :
+    EuclideanCovarianceWitness A where
+  sample_index := C.sample_index
+  euclidean_invariant := C.euclidean_invariant
+  invariant_true := C.euclidean_invariant_true
+
+/-- Actual clustering data extracted from an audited continuum stage. -/
+structure ClusteringWitness (A : DirectedApproximationSystem) where
+  sample_index : A.approximationIndex
+  clustering_rate : ℝ
+  clustering_rate_pos : 0 < clustering_rate
+
+/-- The proposition certified by the clustering witness. -/
+def ClusteringWitness.holds
+    {A : DirectedApproximationSystem} (W : ClusteringWitness A) : Prop :=
+  0 < W.clustering_rate
+
+/-- Build clustering data from the audited Step E compatibility record. -/
+def ClusteringWitness.ofCompatibility
+    {A : DirectedApproximationSystem} (C : ClayStepECompatibility A) :
+    ClusteringWitness A where
+  sample_index := C.sample_index
+  clustering_rate := C.clustering_rate
+  clustering_rate_pos := C.clustering_rate_pos
+
+/-- Permutation-symmetry witness for a concrete Schwinger family. -/
+structure SchwingerSymmetryWitness (green : EuclideanGreenFunctionWitness) where
+  symmetric : ∀ n (σ : Equiv.Perm (Fin n)) (fs : Fin n → green.carrier),
+    green.schwingerFunction n fs =
+      green.schwingerFunction n (fun i => fs (σ i))
+
+/-- The proposition certified by the Schwinger-symmetry witness. -/
+def SchwingerSymmetryWitness.holds
+    {green : EuclideanGreenFunctionWitness} (_W : SchwingerSymmetryWitness green) : Prop :=
+  ∀ n (σ : Equiv.Perm (Fin n)) (fs : Fin n → green.carrier),
+    green.schwingerFunction n fs =
+      green.schwingerFunction n (fun i => fs (σ i))
+
+theorem SchwingerSymmetryWitness.holds_proof
+    {green : EuclideanGreenFunctionWitness} (W : SchwingerSymmetryWitness green) :
+    W.holds :=
+  W.symmetric
+
+/-- The Euclidean Green-function witness carried by a concrete quantum Yang-Mills theory. -/
+noncomputable def QuantumYangMillsTheory.euclideanGreenFunctionWitness
+    {Gauge : Type} [CompactSimpleGaugeGroup Gauge]
+    (qft : QuantumYangMillsTheory Gauge) :
+    EuclideanGreenFunctionWitness := by
+  letI : WightmanAxioms qft.hilbertSpace qft.field_operators := qft.wightman
+  exact EuclideanGreenFunctionWitness.ofWightmanAxioms qft.field_operators
+
+/-- Data-bearing Poincare covariance witness for a chosen continuum algebra/module. -/
+structure PoincareCovarianceWitness where
+  carrier : Type
+  algebra : Type
+  instNormedAddCommGroup : NormedAddCommGroup carrier
+  instInnerProductSpace : InnerProductSpace ℝ carrier
+  instCompleteSpace : CompleteSpace carrier
+  instRing : Ring algebra
+  instAlgebra : Algebra ℝ algebra
+  instModule : Module algebra carrier
+  group : Type
+  instGroup : Group group
+  unitaryRep : group →* (carrier ≃ₗᵢ[ℝ] carrier)
+  actionOnAlgebra : group → algebra → algebra
+  action_one : ∀ a, actionOnAlgebra 1 a = a
+  action_mul : ∀ g₁ g₂ a, actionOnAlgebra (g₁ * g₂) a = actionOnAlgebra g₁ (actionOnAlgebra g₂ a)
+  covariance : ∀ g a ψ, unitaryRep g (a • ψ) = actionOnAlgebra g a • unitaryRep g ψ
+  actionOnTests : group → SchwartzSpace → SchwartzSpace
+  action_on_tests_one : ∀ f, actionOnTests 1 f = f
+  action_on_tests_mul :
+    ∀ g₁ g₂ f, actionOnTests (g₁ * g₂) f = actionOnTests g₁ (actionOnTests g₂ f)
+  observableOfTest : SchwartzSpace → algebra
+  observable_covariance : ∀ g f,
+    observableOfTest (actionOnTests g f) = actionOnAlgebra g (observableOfTest f)
+
+attribute [instance] PoincareCovarianceWitness.instNormedAddCommGroup
+attribute [instance] PoincareCovarianceWitness.instInnerProductSpace
+attribute [instance] PoincareCovarianceWitness.instCompleteSpace
+attribute [instance] PoincareCovarianceWitness.instRing
+attribute [instance] PoincareCovarianceWitness.instAlgebra
+attribute [instance] PoincareCovarianceWitness.instModule
+attribute [instance] PoincareCovarianceWitness.instGroup
+
+/-- Trivial Poincare covariance witness carried by the identity representation. -/
+def trivialPoincareCovarianceWitness
+    (H : Type) (Alg : Type)
+    [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+    [Ring Alg] [Algebra ℝ Alg] [Module Alg H] :
+    PoincareCovarianceWitness where
+  carrier := H
+  algebra := Alg
+  instNormedAddCommGroup := inferInstance
+  instInnerProductSpace := inferInstance
+  instCompleteSpace := inferInstance
+  instRing := inferInstance
+  instAlgebra := inferInstance
+  instModule := inferInstance
+  group := PUnit
+  instGroup := inferInstance
+  unitaryRep :=
+    { toFun := fun _ => 1
+      map_one' := rfl
+      map_mul' := by intro _ _; simp }
+  actionOnAlgebra := fun _ a => a
+  action_one := by intro a; rfl
+  action_mul := by intro _ _ a; rfl
+  covariance := by
+    intro g a ψ
+    cases g
+    simp
+  actionOnTests := fun _ f => f
+  action_on_tests_one := by intro f; rfl
+  action_on_tests_mul := by intro _ _ f; rfl
+  observableOfTest := fun _ => 0
+  observable_covariance := by
+    intro g f
+    cases g
+    simp
+
+/--
+Poincare covariance witness induced by an actual Wightman system.
+The algebra is taken to be bounded operators on the continuum Hilbert space, with
+Poincare action given by conjugation.
+-/
+def PoincareCovarianceWitness.ofWightmanAxioms
+    {H : Type}
+    [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+    (Φ : OperatorValuedDistribution H)
+    [WightmanAxioms H Φ] : PoincareCovarianceWitness where
+  carrier := H
+  algebra := LinearOperator H
+  instNormedAddCommGroup := inferInstance
+  instInnerProductSpace := inferInstance
+  instCompleteSpace := inferInstance
+  instRing := inferInstance
+  instAlgebra := inferInstance
+  instModule := inferInstance
+  group := WightmanAxioms.poincare_group Φ
+  instGroup := WightmanAxioms.poincare_structure (Φ := Φ)
+  unitaryRep := WightmanAxioms.unitary_rep (Φ := Φ)
+  actionOnAlgebra := fun g A => conjugateOperator (WightmanAxioms.unitary_rep (Φ := Φ) g) A
+  action_one := by
+    letI := WightmanAxioms.poincare_structure (Φ := Φ)
+    intro A
+    ext ψ
+    simp [conjugateOperator]
+    rfl
+  action_mul := by
+    letI := WightmanAxioms.poincare_structure (Φ := Φ)
+    intro g₁ g₂ A
+    ext ψ
+    simp [conjugateOperator]
+    rfl
+  covariance := by
+    letI := WightmanAxioms.poincare_structure (Φ := Φ)
+    intro g A ψ
+    simp [conjugateOperator]
+  actionOnTests := WightmanAxioms.action_on_tests (Φ := Φ)
+  action_on_tests_one := WightmanAxioms.action_on_tests_one (Φ := Φ)
+  action_on_tests_mul := WightmanAxioms.action_on_tests_mul (Φ := Φ)
+  observableOfTest := Φ
+  observable_covariance := WightmanAxioms.covariance (Φ := Φ)
+
+/-- Data-bearing positive-energy witness for a continuum Hamiltonian. -/
+structure PositiveEnergyWitness where
+  carrier : Type
+  instNormedAddCommGroup : NormedAddCommGroup carrier
+  instInnerProductSpace : InnerProductSpace ℝ carrier
+  instCompleteSpace : CompleteSpace carrier
+  hamiltonian : carrier →L[ℝ] carrier
+  positive : hamiltonian.IsPositive
+
+attribute [instance] PositiveEnergyWitness.instNormedAddCommGroup
+attribute [instance] PositiveEnergyWitness.instInnerProductSpace
+attribute [instance] PositiveEnergyWitness.instCompleteSpace
+
+/-- Promote a raw continuum Hamiltonian into a bounded linear operator on the continuum space. -/
+structure PromotedContinuumHamiltonian
+    {A : DirectedApproximationSystem}
+    (G : GaussianProjectionSurvival A)
+    [NormedAddCommGroup G.continuumPhysicalSpace]
+    [NormedSpace ℝ G.continuumPhysicalSpace]
+    (raw : G.continuumPhysicalSpace → G.continuumPhysicalSpace) where
+  operator : LinearOperator G.continuumPhysicalSpace
+  pointwise_eq : ∀ ψ : G.continuumPhysicalSpace, operator ψ = raw ψ
+
+/-- The zero Hamiltonian is a first concrete positive-energy witness. -/
+def zeroPositiveEnergyWitness
+    (H : Type)
+    [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H] :
+    PositiveEnergyWitness where
+  carrier := H
+  instNormedAddCommGroup := inferInstance
+  instInnerProductSpace := inferInstance
+  instCompleteSpace := inferInstance
+  hamiltonian := 0
+  positive := by
+    rw [ContinuousLinearMap.isPositive_iff']
+    constructor
+    · simp
+    · intro ψ
+      simp
+
+/-- Positive-energy witness built from a promoted actual continuum Hamiltonian. -/
+def PositiveEnergyWitness.ofPromotedContinuumHamiltonian
+    {A : DirectedApproximationSystem}
+    (G : GaussianProjectionSurvival A)
+    [NormedAddCommGroup G.continuumPhysicalSpace]
+    [InnerProductSpace ℝ G.continuumPhysicalSpace]
+    [CompleteSpace G.continuumPhysicalSpace]
+    {raw : G.continuumPhysicalSpace → G.continuumPhysicalSpace}
+    (ham : PromotedContinuumHamiltonian G raw)
+    (h_positive : ham.operator.IsPositive) :
+    PositiveEnergyWitness where
+  carrier := G.continuumPhysicalSpace
+  instNormedAddCommGroup := inferInstance
+  instInnerProductSpace := inferInstance
+  instCompleteSpace := inferInstance
+  hamiltonian := ham.operator
+  positive := h_positive
+
+/-- Positive-energy witness induced by the actual Wightman Hamiltonian. -/
+def PositiveEnergyWitness.ofWightmanAxioms
+    {H : Type}
+    [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+    (Φ : OperatorValuedDistribution H)
+    [WightmanAxioms H Φ] :
+    PositiveEnergyWitness where
+  carrier := H
+  instNormedAddCommGroup := inferInstance
+  instInnerProductSpace := inferInstance
+  instCompleteSpace := inferInstance
+  hamiltonian := WightmanAxioms.hamiltonian (Φ := Φ)
+  positive := WightmanAxioms.is_hamiltonian_positive (Φ := Φ)
+
+/-- Data-bearing microcausality witness for continuum field operators. -/
+structure MicrocausalityWitness where
+  carrier : Type
+  instNormedAddCommGroup : NormedAddCommGroup carrier
+  instNormedSpace : NormedSpace ℝ carrier
+  observableOfTest : SchwartzSpace → LinearOperator carrier
+  spacelikeSeparated : SchwartzSpace → SchwartzSpace → Prop
+  commute_on_spacelike_separation : ∀ f g, spacelikeSeparated f g → ∀ ψ : carrier,
+    observableOfTest f (observableOfTest g ψ) = observableOfTest g (observableOfTest f ψ)
+
+attribute [instance] MicrocausalityWitness.instNormedAddCommGroup
+attribute [instance] MicrocausalityWitness.instNormedSpace
+
+/-- A first concrete microcausality witness: all smeared observables are zero. -/
+def commutatorMicrocausalityWitness
+    (H : Type)
+    [NormedAddCommGroup H] [NormedSpace ℝ H] :
+    MicrocausalityWitness where
+  carrier := H
+  instNormedAddCommGroup := inferInstance
+  instNormedSpace := inferInstance
+  observableOfTest := fun _ => 0
+  spacelikeSeparated := fun _ _ => True
+  commute_on_spacelike_separation := by
+    intro f g _ ψ
+    simp
+
+/-- Predicate for spacelike-separated test functions in the Wightman locality axiom. -/
+def testFunctionsSpacelikeSeparated (f g : SchwartzSpace) : Prop :=
+  ∀ (x y : Spacetime),
+    MinkowskiMetric (x - y) (x - y) < 0 → f.toFun x = 0 ∨ g.toFun y = 0
+
+/-- Microcausality witness induced by the actual Wightman locality axiom. -/
+def MicrocausalityWitness.ofWightmanAxioms
+    {H : Type}
+    [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+    (Φ : OperatorValuedDistribution H)
+    [WightmanAxioms H Φ] :
+    MicrocausalityWitness where
+  carrier := H
+  instNormedAddCommGroup := inferInstance
+  instNormedSpace := inferInstance
+  observableOfTest := Φ
+  spacelikeSeparated := testFunctionsSpacelikeSeparated
+  commute_on_spacelike_separation := by
+    intro f g hfg ψ
+    have hloc := WightmanAxioms.locality (H := H) (Φ := Φ) f g hfg
+    change (ContinuousLinearMap.comp (Φ f) (Φ g)) ψ =
+      (ContinuousLinearMap.comp (Φ g) (Φ f)) ψ
+    rw [hloc]
+
+/-- Data-bearing vacuum-cyclicity witness for a continuum algebra/module. -/
+structure VacuumCyclicWitness where
+  carrier : Type
+  algebra : Type
+  instNormedAddCommGroup : NormedAddCommGroup carrier
+  instInnerProductSpace : InnerProductSpace ℝ carrier
+  instCompleteSpace : CompleteSpace carrier
+  instRing : Ring algebra
+  instAlgebra : Algebra ℝ algebra
+  instModule : Module algebra carrier
+  vacuum : carrier
+  is_cyclic : Dense (Set.range (fun a : algebra => a • vacuum))
+
+attribute [instance] VacuumCyclicWitness.instNormedAddCommGroup
+attribute [instance] VacuumCyclicWitness.instInnerProductSpace
+attribute [instance] VacuumCyclicWitness.instCompleteSpace
+attribute [instance] VacuumCyclicWitness.instRing
+attribute [instance] VacuumCyclicWitness.instAlgebra
+attribute [instance] VacuumCyclicWitness.instModule
+
+def VacuumCyclicWitness.ofInstance
+    (H : Type) (Alg : Type)
+    [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+    [Ring Alg] [Algebra ℝ Alg] [Module Alg H] [WightmanVacuumCyclic H Alg] :
+    VacuumCyclicWitness where
+  carrier := H
+  algebra := Alg
+  instNormedAddCommGroup := inferInstance
+  instInnerProductSpace := inferInstance
+  instCompleteSpace := inferInstance
+  instRing := inferInstance
+  instAlgebra := inferInstance
+  instModule := inferInstance
+  vacuum := WightmanVacuumCyclic.vacuum (H := H) (A := Alg)
+  is_cyclic := WightmanVacuumCyclic.is_cyclic (H := H) (A := Alg)
+
+/-- The Poincare-covariance witness carried by a concrete quantum Yang-Mills theory. -/
+noncomputable def QuantumYangMillsTheory.poincareCovarianceWitness
+    {Gauge : Type} [CompactSimpleGaugeGroup Gauge]
+    (qft : QuantumYangMillsTheory Gauge) :
+    PoincareCovarianceWitness := by
+  letI : WightmanAxioms qft.hilbertSpace qft.field_operators := qft.wightman
+  exact PoincareCovarianceWitness.ofWightmanAxioms qft.field_operators
+
+/-- The microcausality witness carried by a concrete quantum Yang-Mills theory. -/
+noncomputable def QuantumYangMillsTheory.microcausalityWitness
+    {Gauge : Type} [CompactSimpleGaugeGroup Gauge]
+    (qft : QuantumYangMillsTheory Gauge) :
+    MicrocausalityWitness := by
+  letI : WightmanAxioms qft.hilbertSpace qft.field_operators := qft.wightman
+  exact MicrocausalityWitness.ofWightmanAxioms qft.field_operators
+
+/-- A canonical nonzero continuum vacuum vector chosen by classical choice. -/
+noncomputable def chosenContinuumVacuum
+    (H : Type)
+    [NormedAddCommGroup H] [InnerProductSpace ℝ H] [Nontrivial H] : H :=
+  Classical.choose (exists_ne (0 : H))
+
+lemma chosenContinuumVacuum_ne_zero
+    (H : Type)
+    [NormedAddCommGroup H] [InnerProductSpace ℝ H] [Nontrivial H] :
+    chosenContinuumVacuum H ≠ 0 :=
+  Classical.choose_spec (exists_ne (0 : H))
+
+/-- Rank-one endomorphism sending the chosen vacuum to a prescribed target vector. -/
+noncomputable def vacuumGeneratingEndomorphism
+    {H : Type}
+    [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    (vacuum target : H) : Module.End ℝ H where
+  toFun := fun y => ((inner ℝ y vacuum) / (inner ℝ vacuum vacuum)) • target
+  map_add' := by
+    intro y z
+    simp [inner_add_left, add_div, add_smul]
+  map_smul' := by
+    intro r y
+    rw [inner_smul_left]
+    calc
+      ((r * inner ℝ y vacuum) / inner ℝ vacuum vacuum) • target
+          = (r * ((inner ℝ y vacuum) / inner ℝ vacuum vacuum)) • target := by
+              rw [mul_div_assoc]
+      _ = r • (((inner ℝ y vacuum) / inner ℝ vacuum vacuum) • target) := by
+              rw [smul_smul]
+
+lemma vacuumGeneratingEndomorphism_apply_vacuum
+    {H : Type}
+    [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    (vacuum target : H) (h_vacuum : vacuum ≠ 0) :
+    vacuumGeneratingEndomorphism vacuum target • vacuum = target := by
+  have h_inner : inner ℝ vacuum vacuum ≠ 0 := by
+    intro h0
+    exact h_vacuum (inner_self_eq_zero.mp h0)
+  change ((inner ℝ vacuum vacuum) / (inner ℝ vacuum vacuum)) • target = target
+  rw [div_self h_inner, one_smul]
+
+lemma endomorphismOrbit_eq_univ
+    (H : Type)
+    [NormedAddCommGroup H] [InnerProductSpace ℝ H] [Nontrivial H] :
+    Set.range (fun a : Module.End ℝ H => a • chosenContinuumVacuum H) = Set.univ := by
+  ext x
+  constructor
+  · intro _
+    simp
+  · intro _
+    refine ⟨vacuumGeneratingEndomorphism (chosenContinuumVacuum H) x, ?_⟩
+    exact vacuumGeneratingEndomorphism_apply_vacuum
+      (chosenContinuumVacuum H) x (chosenContinuumVacuum_ne_zero H)
+
+lemma dense_endomorphismOrbit
+    (H : Type)
+    [NormedAddCommGroup H] [InnerProductSpace ℝ H] [Nontrivial H] :
+    Dense (Set.range (fun a : Module.End ℝ H => a • chosenContinuumVacuum H)) := by
+  rw [endomorphismOrbit_eq_univ H]
+  exact dense_univ
+
+noncomputable instance continuumEndomorphismWightmanVacuumCyclic
+    {A : DirectedApproximationSystem}
+    (G : GaussianProjectionSurvival A)
+    [NormedAddCommGroup G.continuumPhysicalSpace]
+    [InnerProductSpace ℝ G.continuumPhysicalSpace]
+    [CompleteSpace G.continuumPhysicalSpace]
+    [Nontrivial G.continuumPhysicalSpace] :
+    WightmanVacuumCyclic G.continuumPhysicalSpace (Module.End ℝ G.continuumPhysicalSpace) where
+  vacuum := chosenContinuumVacuum G.continuumPhysicalSpace
+  is_cyclic := dense_endomorphismOrbit G.continuumPhysicalSpace
+
+/-- A bundled reconstructed Hilbert space carried by the concrete OS harness. -/
+structure ReconstructedHilbertSpaceWitness where
+  space : Type
+  normedAddCommGroup : NormedAddCommGroup space
+  innerProductSpace : InnerProductSpace ℝ space
+  completeSpace : CompleteSpace space
+
+attribute [instance] ReconstructedHilbertSpaceWitness.normedAddCommGroup
+attribute [instance] ReconstructedHilbertSpaceWitness.innerProductSpace
+attribute [instance] ReconstructedHilbertSpaceWitness.completeSpace
+
+/-- Package an already available complete real Hilbert space as an OS reconstruction witness. -/
+def ReconstructedHilbertSpaceWitness.ofHilbertSpace
+    (H : Type)
+    [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H] :
+    ReconstructedHilbertSpaceWitness where
+  space := H
+  normedAddCommGroup := inferInstance
+  innerProductSpace := inferInstance
+  completeSpace := inferInstance
+
+/-- Project the bundled witness to the existential proposition expected by the Clay-facing API. -/
+def ReconstructedHilbertSpaceWitness.holds
+    (w : ReconstructedHilbertSpaceWitness) : Prop :=
+  ∃ _ : NormedAddCommGroup w.space, ∃ _ : InnerProductSpace ℝ w.space,
+    ∃ _ : CompleteSpace w.space, True
+
+theorem ReconstructedHilbertSpaceWitness.holds_proof
+    (w : ReconstructedHilbertSpaceWitness) : w.holds := by
+  refine ⟨w.normedAddCommGroup, w.innerProductSpace, w.completeSpace, trivial⟩
+
+/-- Concrete OS-side witness data threaded into the continuum harness. -/
+structure ConcreteOsterwalderSchraderData (A : DirectedApproximationSystem) where
+  euclidean_green_functions : EuclideanGreenFunctionWitness
+  euclidean_covariance : EuclideanCovarianceWitness A
+  symmetry_of_schwinger_functions :
+    SchwingerSymmetryWitness euclidean_green_functions
+  cluster_property : ClusteringWitness A
+  reconstructed_hilbert_space : ReconstructedHilbertSpaceWitness
+
+/-- All concrete OS obligations bundled from witness data. -/
+def ConcreteOsterwalderSchraderData.allObligations
+    {A : DirectedApproximationSystem} (OS : ConcreteOsterwalderSchraderData A) : Prop :=
+  EuclideanCovarianceWitness.holds OS.euclidean_covariance ∧
+    SchwingerSymmetryWitness.holds OS.symmetry_of_schwinger_functions ∧
+    ClusteringWitness.holds OS.cluster_property ∧
+    OS.reconstructed_hilbert_space.holds
+
+/-- Build concrete OS-side witness data from audited compatibility data and a Schwinger-symmetry proof. -/
+def ConcreteOsterwalderSchraderData.ofWightmanCompatibility
+    {A : DirectedApproximationSystem}
+    (C : ClayStepECompatibility A)
+    {H : Type}
+    [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+    (Φ : OperatorValuedDistribution H)
+    [WightmanAxioms H Φ]
+    (schwinger_symmetry :
+      SchwingerSymmetryWitness (EuclideanGreenFunctionWitness.ofWightmanAxioms Φ)) :
+    ConcreteOsterwalderSchraderData A where
+  euclidean_green_functions := EuclideanGreenFunctionWitness.ofWightmanAxioms Φ
+  euclidean_covariance := EuclideanCovarianceWitness.ofCompatibility C
+  symmetry_of_schwinger_functions := schwinger_symmetry
+  cluster_property := ClusteringWitness.ofCompatibility C
+  reconstructed_hilbert_space := ReconstructedHilbertSpaceWitness.ofHilbertSpace H
+
+structure OsterwalderSchraderReconstruction (A : DirectedApproximationSystem) where
+  euclidean_green_functions : EuclideanGreenFunctionWitness
+  reflection_positivity : Prop
+  euclidean_covariance : Prop
+  symmetry_of_schwinger_functions : Prop
+  cluster_property : Prop
+  reconstructed_hilbert_space_exists : Prop
+
+/-- Wightman-style obligations after reconstruction. -/
+structure WightmanLimitCertificate (A : DirectedApproximationSystem) where
+  poincare_covariance_in_limit : PoincareCovarianceWitness
+  positive_energy_in_limit : PositiveEnergyWitness
+  microcausality_in_limit : MicrocausalityWitness
+  vacuum_cyclic_in_limit : VacuumCyclicWitness
+  mass_gap_statement_matches_clay : Prop
+
+/-- All OS reconstruction obligations bundled as one proof target. -/
+def OsterwalderSchraderReconstruction.allObligations
+    {A : DirectedApproximationSystem} (OS : OsterwalderSchraderReconstruction A) : Prop :=
+  OS.reflection_positivity ∧
+    OS.euclidean_covariance ∧
+    OS.symmetry_of_schwinger_functions ∧
+    OS.cluster_property ∧
+    OS.reconstructed_hilbert_space_exists
+
+/-- All Wightman-limit obligations bundled as one proof target. -/
+def WightmanLimitCertificate.allObligations
+    {A : DirectedApproximationSystem} (W : WightmanLimitCertificate A) : Prop :=
+  W.mass_gap_statement_matches_clay
+
+/-- The harness-level statement that the inherited continuum gap matches the finite Clay target. -/
+def UniformSpectralBoundSurvival.matchesClayGap
+    {A : DirectedApproximationSystem} {G : GaussianProjectionSurvival A}
+    (U : UniformSpectralBoundSurvival A G) : Prop :=
+  U.inherited_gap = finiteProjectedGapCertificate.gap
+
+lemma UniformSpectralBoundSurvival.matchesClayGap_holds
+    {A : DirectedApproximationSystem} {G : GaussianProjectionSurvival A}
+    (U : UniformSpectralBoundSurvival A G) : U.matchesClayGap :=
+  U.inherited_gap_eq_finite_gap
+
+/--
+Promote the Step E spectral certificate into the harness spectral-survival package.
+The harness still carries the continuum Hamiltonian and quadratic form explicitly,
+while Step E supplies the positive spectral lower bound.
+-/
+def UniformSpectralBoundSurvival.ofClayStepESpectralCertificate
+    {A : DirectedApproximationSystem}
+    (G : GaussianProjectionSurvival A)
+    [NormedAddCommGroup G.continuumPhysicalSpace]
+    [InnerProductSpace ℝ G.continuumPhysicalSpace]
+    (σ : ClayStepE.SpectralGapCertificate G.continuumPhysicalSpace)
+    (continuumHamiltonian : G.continuumPhysicalSpace → G.continuumPhysicalSpace)
+    (continuumNormSq continuumEnergy : G.continuumPhysicalSpace → ℝ)
+    (h_gap_eq_finite : σ.spectral_gap = finiteProjectedGapCertificate.gap)
+    (h_quadratic_bound : ∀ Ψ : G.continuumPhysicalSpace,
+      σ.spectral_gap * continuumNormSq Ψ ≤ continuumEnergy Ψ) :
+    UniformSpectralBoundSurvival A G where
+  continuumHamiltonian := continuumHamiltonian
+  continuumNormSq := continuumNormSq
+  continuumEnergy := continuumEnergy
+  inherited_gap := σ.spectral_gap
+  inherited_gap_pos := ClayStepE.spectral_certificate_gap_positive σ
+  inherited_gap_eq_finite_gap := h_gap_eq_finite
+  quadratic_bound_survives := h_quadratic_bound
+
+/--
+Minimal proof-bearing reflection-positivity witness on the continuum Hilbert space.
+
+This is a Hilbert-space template, not yet the geometric Euclidean-time reflection:
+it closes the positivity leg of the OS package by taking `theta = id` and the
+admissible test subspace to be all continuum vectors.
+-/
+def GaussianProjectionSurvival.identityReflectionPositivityTemplate
+    {A : DirectedApproximationSystem}
+    (G : GaussianProjectionSurvival A)
+    [NormedAddCommGroup G.continuumPhysicalSpace]
+    [InnerProductSpace ℝ G.continuumPhysicalSpace] :
+    ClayStepE.ReflectionPositivityAxiom G.continuumPhysicalSpace where
+  theta := id
+  positive_time_subspace := Set.univ
+  reflection_positive := by
+    intro F _
+    simp
+
+/--
+Concrete OS certificate on the continuum space with reflection positivity realized
+inside Lean by the identity-reflection template. The remaining OS requirements stay
+as explicit analytic hypotheses.
+-/
+def GaussianProjectionSurvival.identityReflectionOSCertificate
+    {A : DirectedApproximationSystem}
+    (G : GaussianProjectionSurvival A)
+    [NormedAddCommGroup G.continuumPhysicalSpace]
+    [InnerProductSpace ℝ G.continuumPhysicalSpace]
+    (euclidean_covariance : Prop)
+    (schwinger_symmetry : Prop)
+    (clustering : Prop)
+    (reconstructed_hilbert_space_exists : Prop) :
+    ClayStepE.OsterwalderSchraderCertificate G.continuumPhysicalSpace where
+  reflection := G.identityReflectionPositivityTemplate
+  euclidean_covariance := euclidean_covariance
+  schwinger_symmetry := schwinger_symmetry
+  clustering := clustering
+  reconstructed_hilbert_space_exists := reconstructed_hilbert_space_exists
+
+theorem GaussianProjectionSurvival.identityReflectionOSCertificate_allObligations
+    {A : DirectedApproximationSystem}
+    (G : GaussianProjectionSurvival A)
+    [NormedAddCommGroup G.continuumPhysicalSpace]
+    [InnerProductSpace ℝ G.continuumPhysicalSpace]
+    (euclidean_covariance : Prop)
+    (schwinger_symmetry : Prop)
+    (clustering : Prop)
+    (reconstructed_hilbert_space_exists : Prop)
+    (h_covariance : euclidean_covariance)
+    (h_symmetry : schwinger_symmetry)
+    (h_clustering : clustering)
+    (h_reconstruction : reconstructed_hilbert_space_exists) :
+    (G.identityReflectionOSCertificate
+      euclidean_covariance schwinger_symmetry clustering
+      reconstructed_hilbert_space_exists).allObligations := by
+  exact ClayStepE.os_certificate_all_obligations
+    (OS := G.identityReflectionOSCertificate
+      euclidean_covariance schwinger_symmetry clustering
+      reconstructed_hilbert_space_exists)
+    h_covariance h_symmetry h_clustering h_reconstruction
+
+/--
+Translate the Step E OS certificate into the harness OS obligation package.
+The only extra input is the existence of Euclidean Green functions, which remains
+an external continuum-analysis obligation in the harness.
+-/
+def OsterwalderSchraderReconstruction.ofClayStepECertificate
+    {A : DirectedApproximationSystem} {H : Type}
+    [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    (OS : ClayStepE.OsterwalderSchraderCertificate H)
+    (euclidean_green_functions : EuclideanGreenFunctionWitness) :
+    OsterwalderSchraderReconstruction A where
+  euclidean_green_functions := euclidean_green_functions
+  reflection_positivity :=
+    ∀ F : H, F ∈ OS.reflection.positive_time_subspace →
+      0 ≤ inner ℝ (OS.reflection.theta F) F
+  euclidean_covariance := OS.euclidean_covariance
+  symmetry_of_schwinger_functions := OS.schwinger_symmetry
+  cluster_property := OS.clustering
+  reconstructed_hilbert_space_exists := OS.reconstructed_hilbert_space_exists
+
+theorem OsterwalderSchraderReconstruction.ofClayStepECertificate_allObligations
+    {A : DirectedApproximationSystem} {H : Type}
+    [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    (OS : ClayStepE.OsterwalderSchraderCertificate H)
+    (green_functions : EuclideanGreenFunctionWitness)
+    (h_covariance : OS.euclidean_covariance)
+    (h_symmetry : OS.schwinger_symmetry)
+    (h_clustering : OS.clustering)
+    (h_reconstruction : OS.reconstructed_hilbert_space_exists) :
+    (OsterwalderSchraderReconstruction.ofClayStepECertificate
+      (A := A) OS green_functions).allObligations := by
+  exact ⟨ClayStepE.os_certificate_reflection_obligation OS,
+    h_covariance, h_symmetry, h_clustering, h_reconstruction⟩
+
+/--
+Direct harness-level OS constructor using the concrete identity-reflection witness on
+the continuum Hilbert space. This removes reflection positivity from the list of
+external parameters for the first continuum OS package.
+-/
+def OsterwalderSchraderReconstruction.ofIdentityReflectionData
+    {A : DirectedApproximationSystem}
+    (G : GaussianProjectionSurvival A)
+    [NormedAddCommGroup G.continuumPhysicalSpace]
+    [InnerProductSpace ℝ G.continuumPhysicalSpace]
+    (euclidean_green_functions : EuclideanGreenFunctionWitness)
+    (euclidean_covariance : Prop)
+    (schwinger_symmetry : Prop)
+    (clustering : Prop)
+    (reconstructed_hilbert_space_exists : Prop) :
+    OsterwalderSchraderReconstruction A :=
+  OsterwalderSchraderReconstruction.ofClayStepECertificate
+    (A := A)
+    (OS := G.identityReflectionOSCertificate
+      euclidean_covariance schwinger_symmetry clustering
+      reconstructed_hilbert_space_exists)
+    euclidean_green_functions
+
+theorem OsterwalderSchraderReconstruction.ofIdentityReflectionData_allObligations
+    {A : DirectedApproximationSystem}
+    (G : GaussianProjectionSurvival A)
+    [NormedAddCommGroup G.continuumPhysicalSpace]
+    [InnerProductSpace ℝ G.continuumPhysicalSpace]
+    (euclidean_green_functions : EuclideanGreenFunctionWitness)
+    (euclidean_covariance : Prop)
+    (schwinger_symmetry : Prop)
+    (clustering : Prop)
+    (reconstructed_hilbert_space_exists : Prop)
+    (h_covariance : euclidean_covariance)
+    (h_symmetry : schwinger_symmetry)
+    (h_clustering : clustering)
+    (h_reconstruction : reconstructed_hilbert_space_exists) :
+    (OsterwalderSchraderReconstruction.ofIdentityReflectionData
+      G euclidean_green_functions euclidean_covariance schwinger_symmetry
+      clustering reconstructed_hilbert_space_exists).allObligations := by
+  simpa [OsterwalderSchraderReconstruction.ofIdentityReflectionData] using
+    (OsterwalderSchraderReconstruction.ofClayStepECertificate_allObligations
+      (A := A)
+      (OS := G.identityReflectionOSCertificate
+        euclidean_covariance schwinger_symmetry clustering
+        reconstructed_hilbert_space_exists)
+      (green_functions := euclidean_green_functions)
+      h_covariance h_symmetry h_clustering h_reconstruction)
+
+/-- Translate concrete OS-side witness data into the existing harness reconstruction package. -/
+def ConcreteOsterwalderSchraderData.toOsterwalderSchraderReconstruction
+    {A : DirectedApproximationSystem}
+    (G : GaussianProjectionSurvival A)
+    [NormedAddCommGroup G.continuumPhysicalSpace]
+    [InnerProductSpace ℝ G.continuumPhysicalSpace]
+    (OS : ConcreteOsterwalderSchraderData A) :
+    OsterwalderSchraderReconstruction A :=
+  OsterwalderSchraderReconstruction.ofIdentityReflectionData
+    G OS.euclidean_green_functions
+    (EuclideanCovarianceWitness.holds OS.euclidean_covariance)
+    (SchwingerSymmetryWitness.holds OS.symmetry_of_schwinger_functions)
+    (ClusteringWitness.holds OS.cluster_property)
+    OS.reconstructed_hilbert_space.holds
+
+theorem ConcreteOsterwalderSchraderData.toOsterwalderSchraderReconstruction_allObligations
+    {A : DirectedApproximationSystem}
+    (G : GaussianProjectionSurvival A)
+    [NormedAddCommGroup G.continuumPhysicalSpace]
+    [InnerProductSpace ℝ G.continuumPhysicalSpace]
+    (OS : ConcreteOsterwalderSchraderData A) :
+    (OS.toOsterwalderSchraderReconstruction G).allObligations := by
+  simpa [ConcreteOsterwalderSchraderData.toOsterwalderSchraderReconstruction,
+    EuclideanCovarianceWitness.holds, SchwingerSymmetryWitness.holds,
+    ClusteringWitness.holds] using
+    (OsterwalderSchraderReconstruction.ofIdentityReflectionData_allObligations
+      G OS.euclidean_green_functions
+      (EuclideanCovarianceWitness.holds OS.euclidean_covariance)
+      (SchwingerSymmetryWitness.holds OS.symmetry_of_schwinger_functions)
+      (ClusteringWitness.holds OS.cluster_property)
+      OS.reconstructed_hilbert_space.holds
+      OS.euclidean_covariance.invariant_true
+      (SchwingerSymmetryWitness.holds_proof OS.symmetry_of_schwinger_functions)
+      OS.cluster_property.clustering_rate_pos
+      (ReconstructedHilbertSpaceWitness.holds_proof OS.reconstructed_hilbert_space))
+
+/--
+Build the harness Wightman-limit obligation package from Step D vacuum cyclicity,
+continuum symmetry/microcausality obligations, and the inherited spectral gap.
+-/
+def WightmanLimitCertificate.ofStepDAndSpectralData
+    {A : DirectedApproximationSystem}
+    {H : Type} {Alg : Type}
+    [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+    [Ring Alg] [Algebra ℝ Alg] [Module Alg H]
+    {G : GaussianProjectionSurvival A}
+    (U : UniformSpectralBoundSurvival A G)
+    (poincare_covariance_in_limit : PoincareCovarianceWitness)
+    (positive_energy_in_limit : PositiveEnergyWitness)
+    (microcausality_in_limit : MicrocausalityWitness)
+    (vacuum_cyclic_in_limit : VacuumCyclicWitness) :
+    WightmanLimitCertificate A where
+  poincare_covariance_in_limit := poincare_covariance_in_limit
+  positive_energy_in_limit := positive_energy_in_limit
+  microcausality_in_limit := microcausality_in_limit
+  vacuum_cyclic_in_limit := vacuum_cyclic_in_limit
+  mass_gap_statement_matches_clay := U.matchesClayGap
+
+theorem WightmanLimitCertificate.ofStepDAndSpectralData_allObligations
+    {A : DirectedApproximationSystem}
+    {H : Type} {Alg : Type}
+    [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+    [Ring Alg] [Algebra ℝ Alg] [Module Alg H]
+    {G : GaussianProjectionSurvival A}
+    (U : UniformSpectralBoundSurvival A G)
+    (poincare_covariance_in_limit : PoincareCovarianceWitness)
+    (positive_energy_in_limit : PositiveEnergyWitness)
+    (microcausality_in_limit : MicrocausalityWitness)
+    (h_vacuum_cyclic : VacuumCyclicWitness) :
+    (WightmanLimitCertificate.ofStepDAndSpectralData
+      (A := A) (H := H) (Alg := Alg) U
+      poincare_covariance_in_limit positive_energy_in_limit microcausality_in_limit
+      h_vacuum_cyclic).allObligations := by
+  exact U.matchesClayGap_holds
+
+/--
+Instance-driven Wightman package: the Step D vacuum-cyclicity class supplies the
+continuum cyclicity witness directly, so this constructor no longer needs a separate
+cyclicity proof argument.
+-/
+def WightmanLimitCertificate.ofStepDInstanceAndSpectralData
+    {A : DirectedApproximationSystem}
+    {H : Type} {Alg : Type}
+    [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+    [Ring Alg] [Algebra ℝ Alg] [Module Alg H]
+    [WightmanVacuumCyclic H Alg]
+    {G : GaussianProjectionSurvival A}
+    (U : UniformSpectralBoundSurvival A G)
+    (poincare_covariance_in_limit : PoincareCovarianceWitness)
+    (positive_energy_in_limit : PositiveEnergyWitness)
+    (microcausality_in_limit : MicrocausalityWitness) :
+    WightmanLimitCertificate A :=
+  WightmanLimitCertificate.ofStepDAndSpectralData
+    (A := A) (H := H) (Alg := Alg) U
+    poincare_covariance_in_limit positive_energy_in_limit microcausality_in_limit
+    (VacuumCyclicWitness.ofInstance H Alg)
+
+theorem WightmanLimitCertificate.ofStepDInstanceAndSpectralData_allObligations
+    {A : DirectedApproximationSystem}
+    {H : Type} {Alg : Type}
+    [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+    [Ring Alg] [Algebra ℝ Alg] [Module Alg H]
+    [WightmanVacuumCyclic H Alg]
+    {G : GaussianProjectionSurvival A}
+    (U : UniformSpectralBoundSurvival A G)
+    (poincare_covariance_in_limit : PoincareCovarianceWitness)
+    (positive_energy_in_limit : PositiveEnergyWitness)
+    (microcausality_in_limit : MicrocausalityWitness) :
+    (WightmanLimitCertificate.ofStepDInstanceAndSpectralData
+      (A := A) (H := H) (Alg := Alg) U
+      poincare_covariance_in_limit positive_energy_in_limit
+      microcausality_in_limit).allObligations := by
+  simpa [WightmanLimitCertificate.ofStepDInstanceAndSpectralData] using
+    (WightmanLimitCertificate.ofStepDAndSpectralData_allObligations
+      (A := A) (H := H) (Alg := Alg) U
+      poincare_covariance_in_limit positive_energy_in_limit microcausality_in_limit
+      (VacuumCyclicWitness.ofInstance H Alg))

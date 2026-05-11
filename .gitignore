@@ -1,0 +1,8 @@
+*.safetensors
+*.pt
+*.bin
+*.ckpt
+lake-packages/
+.lake/
+__pycache__/
+*.pyc

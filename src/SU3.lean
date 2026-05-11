@@ -1,0 +1,515 @@
+import Mathlib.LinearAlgebra.UnitaryGroup
+import Mathlib.Topology.Instances.Matrix
+import Mathlib.Analysis.Complex.Basic
+import Mathlib.Analysis.Matrix.Spectrum
+import Mathlib.Geometry.Manifold.Algebra.LieGroup
+import Mathlib.Algebra.Group.Subgroup.Basic
+import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Topology.MetricSpace.Basic
+import «Quantum»
+
+set_option maxRecDepth 3000
+
+open Matrix MillenniumYangMillsDefs
+
+/-- Concrete implementation of SU(3) -/
+abbrev SU3 := Matrix.specialUnitaryGroup (Fin 3) ℂ
+
+/-- A concrete nontrivial SU(3) element used as a representation witness. -/
+def SU3.swapSign : SU3 := by
+  have h_unitary : !![(0 : ℂ), 1, 0; 1, 0, 0; 0, 0, -1] ∈
+      Matrix.unitaryGroup (Fin 3) ℂ := by
+    rw [Matrix.mem_unitaryGroup_iff]
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
+  have h_det : (!![(0 : ℂ), 1, 0; 1, 0, 0; 0, 0, -1] :
+      Matrix (Fin 3) (Fin 3) ℂ).det = 1 := by
+    simp [Matrix.det_fin_three]
+  exact ⟨_, h_unitary, h_det⟩
+
+lemma SU3.swapSign_ne_one : SU3.swapSign ≠ 1 := by
+  intro h
+  have h00 : (SU3.swapSign : Matrix (Fin 3) (Fin 3) ℂ) 0 0 =
+      ((1 : SU3) : Matrix (Fin 3) (Fin 3) ℂ) 0 0 := by
+    exact congrFun (congrFun (congrArg Subtype.val h) 0) 0
+  norm_num [SU3.swapSign] at h00
+
+noncomputable def SU3.toUnitaryGroup (g : SU3) : Matrix.unitaryGroup (Fin 3) ℂ :=
+  ⟨(g : Matrix (Fin 3) (Fin 3) ℂ), g.property.1⟩
+
+noncomputable def SU3.unitaryEuclideanLinearEquiv
+    (A : Matrix.unitaryGroup (Fin 3) ℂ) :
+    EuclideanSpace ℂ (Fin 3) ≃ₗ[ℂ] EuclideanSpace ℂ (Fin 3) :=
+  ((EuclideanSpace.equiv (Fin 3) ℂ).toLinearEquiv).trans
+    ((Matrix.UnitaryGroup.toLinearEquiv A).trans
+      (EuclideanSpace.equiv (Fin 3) ℂ).symm.toLinearEquiv)
+
+theorem SU3.unitaryEuclideanLinearEquiv_apply
+    (A : Matrix.unitaryGroup (Fin 3) ℂ) (ψ : EuclideanSpace ℂ (Fin 3)) :
+    (SU3.unitaryEuclideanLinearEquiv A ψ).ofLp =
+      (A : Matrix (Fin 3) (Fin 3) ℂ) *ᵥ ψ.ofLp := by
+  rfl
+
+theorem SU3.unitaryEuclideanLinearEquiv_inner
+    (A : Matrix.unitaryGroup (Fin 3) ℂ) (ψ : EuclideanSpace ℂ (Fin 3)) :
+    inner ℂ (SU3.unitaryEuclideanLinearEquiv A ψ)
+        (SU3.unitaryEuclideanLinearEquiv A ψ) = inner ℂ ψ ψ := by
+  rw [EuclideanSpace.inner_eq_star_dotProduct, EuclideanSpace.inner_eq_star_dotProduct]
+  change ((A : Matrix (Fin 3) (Fin 3) ℂ) *ᵥ ψ.ofLp) ⬝ᵥ
+      star ((A : Matrix (Fin 3) (Fin 3) ℂ) *ᵥ ψ.ofLp) =
+    ψ.ofLp ⬝ᵥ star ψ.ofLp
+  rw [Matrix.star_mulVec]
+  rw [dotProduct_comm]
+  rw [Matrix.dotProduct_mulVec]
+  rw [Matrix.vecMul_vecMul]
+  simp only [← star_eq_conjTranspose]
+  rw [Matrix.UnitaryGroup.star_mul_self]
+  simp [dotProduct_comm]
+
+theorem SU3.unitaryEuclideanLinearEquiv_norm
+    (A : Matrix.unitaryGroup (Fin 3) ℂ) (ψ : EuclideanSpace ℂ (Fin 3)) :
+    ‖SU3.unitaryEuclideanLinearEquiv A ψ‖ = ‖ψ‖ := by
+  have hsq : ‖SU3.unitaryEuclideanLinearEquiv A ψ‖ ^ 2 = ‖ψ‖ ^ 2 := by
+    rw [norm_sq_eq_re_inner (𝕜 := ℂ), SU3.unitaryEuclideanLinearEquiv_inner,
+      norm_sq_eq_re_inner (𝕜 := ℂ)]
+  have habs := (sq_eq_sq_iff_abs_eq_abs
+    ‖SU3.unitaryEuclideanLinearEquiv A ψ‖ ‖ψ‖).mp hsq
+  simpa [abs_of_nonneg (norm_nonneg _)] using habs
+
+noncomputable def SU3.unitaryEuclideanLinearIsometryEquiv
+    (A : Matrix.unitaryGroup (Fin 3) ℂ) :
+    EuclideanSpace ℂ (Fin 3) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin 3) :=
+  LinearIsometryEquiv.mk (SU3.unitaryEuclideanLinearEquiv A)
+    (SU3.unitaryEuclideanLinearEquiv_norm A)
+
+noncomputable def SU3.fundamentalComplexLinearIsometryEquiv (g : SU3) :
+    EuclideanSpace ℂ (Fin 3) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin 3) :=
+  SU3.unitaryEuclideanLinearIsometryEquiv (SU3.toUnitaryGroup g)
+
+theorem SU3.fundamentalComplexLinearIsometryEquiv_mul (g h : SU3) :
+    SU3.fundamentalComplexLinearIsometryEquiv (g * h) =
+      SU3.fundamentalComplexLinearIsometryEquiv g *
+        SU3.fundamentalComplexLinearIsometryEquiv h := by
+  ext ψ i
+  change (((g : Matrix (Fin 3) (Fin 3) ℂ) *
+      (h : Matrix (Fin 3) (Fin 3) ℂ)) *ᵥ ψ.ofLp) i =
+    ((g : Matrix (Fin 3) (Fin 3) ℂ) *ᵥ
+      ((h : Matrix (Fin 3) (Fin 3) ℂ) *ᵥ ψ.ofLp)) i
+  rw [Matrix.mulVec_mulVec]
+
+noncomputable def SU3.fundamentalComplexRepresentation :
+    SU3 →* (EuclideanSpace ℂ (Fin 3) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin 3)) where
+  toFun := SU3.fundamentalComplexLinearIsometryEquiv
+  map_one' := by
+    ext ψ i
+    change ((1 : Matrix (Fin 3) (Fin 3) ℂ) *ᵥ ψ.ofLp) i = ψ.ofLp i
+    rw [Matrix.one_mulVec]
+  map_mul' := SU3.fundamentalComplexLinearIsometryEquiv_mul
+
+noncomputable def SU3.fundamentalBasisVector (i : Fin 3) : EuclideanSpace ℂ (Fin 3) :=
+  WithLp.equiv 2 _ |>.symm (Pi.single i 1)
+
+theorem SU3.fundamentalComplexRepresentation_nontrivial :
+    ∃ g : SU3, ∃ ψ : EuclideanSpace ℂ (Fin 3),
+      SU3.fundamentalComplexRepresentation g ψ ≠ ψ := by
+  refine ⟨SU3.swapSign, SU3.fundamentalBasisVector 0, ?_⟩
+  intro h
+  have h0 := congrFun (congrArg (fun ψ : EuclideanSpace ℂ (Fin 3) => ψ.ofLp) h) 0
+  change (((SU3.swapSign : Matrix (Fin 3) (Fin 3) ℂ) *ᵥ
+      (SU3.fundamentalBasisVector 0).ofLp) 0 =
+    (SU3.fundamentalBasisVector 0).ofLp 0) at h0
+  norm_num [SU3.swapSign, SU3.fundamentalBasisVector, Matrix.mulVec, dotProduct,
+    Fin.sum_univ_three] at h0
+
+/-- The fundamental SU(3) action, regarded as a real-linear isometry. -/
+noncomputable def SU3.fundamentalRealLinearEquiv (g : SU3) :
+    EuclideanSpace ℂ (Fin 3) ≃ₗ[ℝ] EuclideanSpace ℂ (Fin 3) where
+  toFun := fun ψ => SU3.fundamentalComplexRepresentation g ψ
+  invFun := fun ψ => (SU3.fundamentalComplexRepresentation g).symm ψ
+  left_inv := by
+    intro ψ
+    exact (SU3.fundamentalComplexRepresentation g).left_inv ψ
+  right_inv := by
+    intro ψ
+    exact (SU3.fundamentalComplexRepresentation g).right_inv ψ
+  map_add' := by
+    intro ψ φ
+    exact map_add (SU3.fundamentalComplexRepresentation g) ψ φ
+  map_smul' := by
+    intro r ψ
+    change SU3.fundamentalComplexRepresentation g ((r : ℂ) • ψ) =
+      (r : ℂ) • SU3.fundamentalComplexRepresentation g ψ
+    exact map_smul (SU3.fundamentalComplexRepresentation g) (r : ℂ) ψ
+
+noncomputable def SU3.fundamentalRealLinearIsometryEquiv (g : SU3) :
+    EuclideanSpace ℂ (Fin 3) ≃ₗᵢ[ℝ] EuclideanSpace ℂ (Fin 3) :=
+  LinearIsometryEquiv.mk (SU3.fundamentalRealLinearEquiv g)
+    (fun ψ => (SU3.fundamentalComplexRepresentation g).norm_map ψ)
+
+noncomputable def SU3.fundamentalRealRepresentation :
+    SU3 →* (EuclideanSpace ℂ (Fin 3) ≃ₗᵢ[ℝ] EuclideanSpace ℂ (Fin 3)) where
+  toFun := SU3.fundamentalRealLinearIsometryEquiv
+  map_one' := by
+    apply LinearIsometryEquiv.ext
+    intro ψ
+    change SU3.fundamentalComplexRepresentation 1 ψ = ψ
+    simp
+  map_mul' := by
+    intro g h
+    apply LinearIsometryEquiv.ext
+    intro ψ
+    change SU3.fundamentalComplexRepresentation (g * h) ψ =
+      SU3.fundamentalComplexRepresentation g (SU3.fundamentalComplexRepresentation h ψ)
+    rw [map_mul]
+    rfl
+
+theorem SU3.fundamentalRealRepresentation_nontrivial :
+    ∃ g : SU3, ∃ ψ : EuclideanSpace ℂ (Fin 3),
+      SU3.fundamentalRealRepresentation g ψ ≠ ψ := by
+  simpa [SU3.fundamentalRealRepresentation, SU3.fundamentalRealLinearIsometryEquiv,
+    SU3.fundamentalRealLinearEquiv]
+    using SU3.fundamentalComplexRepresentation_nontrivial
+
+/-- Real coordinates for the realification of `EuclideanSpace ℂ (Fin 3)`. -/
+noncomputable def SU3.complex3ToReal6LinearEquiv :
+    EuclideanSpace ℂ (Fin 3) ≃ₗ[ℝ] EuclideanSpace ℝ (Fin 6) where
+  toFun := fun ψ => WithLp.equiv 2 _ |>.symm
+    ![(ψ.ofLp 0).re, (ψ.ofLp 0).im, (ψ.ofLp 1).re, (ψ.ofLp 1).im,
+      (ψ.ofLp 2).re, (ψ.ofLp 2).im]
+  invFun := fun x => WithLp.equiv 2 _ |>.symm
+    ![((x.ofLp 0 : ℝ) : ℂ) + ((x.ofLp 1 : ℝ) : ℂ) * Complex.I,
+      ((x.ofLp 2 : ℝ) : ℂ) + ((x.ofLp 3 : ℝ) : ℂ) * Complex.I,
+      ((x.ofLp 4 : ℝ) : ℂ) + ((x.ofLp 5 : ℝ) : ℂ) * Complex.I]
+  left_inv := by
+    intro ψ
+    ext i
+    fin_cases i <;> simp
+  right_inv := by
+    intro x
+    ext i
+    fin_cases i <;> simp
+  map_add' := by
+    intro ψ φ
+    ext i
+    fin_cases i <;> simp
+  map_smul' := by
+    intro r ψ
+    ext i
+    fin_cases i <;> simp [PiLp.smul_apply]
+    · exact Complex.smul_re r (ψ.ofLp 0)
+    · exact Complex.smul_im r (ψ.ofLp 0)
+    · exact Complex.smul_re r (ψ.ofLp 1)
+    · exact Complex.smul_im r (ψ.ofLp 1)
+    · exact Complex.smul_re r (ψ.ofLp 2)
+    · exact Complex.smul_im r (ψ.ofLp 2)
+
+theorem SU3.complex3ToReal6LinearEquiv_apply
+    (ψ : EuclideanSpace ℂ (Fin 3)) :
+    (SU3.complex3ToReal6LinearEquiv ψ).ofLp =
+      ![(ψ.ofLp 0).re, (ψ.ofLp 0).im, (ψ.ofLp 1).re, (ψ.ofLp 1).im,
+        (ψ.ofLp 2).re, (ψ.ofLp 2).im] := by
+  rfl
+
+theorem SU3.complex3ToReal6LinearEquiv_norm
+    (ψ : EuclideanSpace ℂ (Fin 3)) :
+    ‖SU3.complex3ToReal6LinearEquiv ψ‖ = ‖ψ‖ := by
+  have hsq : ‖SU3.complex3ToReal6LinearEquiv ψ‖ ^ 2 = ‖ψ‖ ^ 2 := by
+    rw [PiLp.norm_sq_eq_of_L2 (fun _ : Fin 6 => ℝ)
+      (SU3.complex3ToReal6LinearEquiv ψ)]
+    rw [PiLp.norm_sq_eq_of_L2 (fun _ : Fin 3 => ℂ) ψ]
+    simp [SU3.complex3ToReal6LinearEquiv, Fin.sum_univ_six, Fin.sum_univ_three,
+      Real.norm_eq_abs]
+    rw [← Complex.normSq_eq_norm_sq (ψ.ofLp 0)]
+    rw [← Complex.normSq_eq_norm_sq (ψ.ofLp 1)]
+    rw [← Complex.normSq_eq_norm_sq (ψ.ofLp 2)]
+    simp [Complex.normSq_apply, pow_two]
+    ring
+  have habs := (sq_eq_sq_iff_abs_eq_abs
+    ‖SU3.complex3ToReal6LinearEquiv ψ‖ ‖ψ‖).mp hsq
+  simpa [abs_of_nonneg (norm_nonneg _)] using habs
+
+noncomputable def SU3.complex3ToReal6LinearIsometryEquiv :
+    EuclideanSpace ℂ (Fin 3) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 6) :=
+  LinearIsometryEquiv.mk SU3.complex3ToReal6LinearEquiv
+    SU3.complex3ToReal6LinearEquiv_norm
+
+noncomputable def SU3.fundamentalReal6LinearIsometryEquiv (g : SU3) :
+    EuclideanSpace ℝ (Fin 6) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 6) :=
+  SU3.complex3ToReal6LinearIsometryEquiv.symm.trans
+    ((SU3.fundamentalRealLinearIsometryEquiv g).trans
+      SU3.complex3ToReal6LinearIsometryEquiv)
+
+noncomputable def SU3.fundamentalReal6Representation :
+    SU3 →* (EuclideanSpace ℝ (Fin 6) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 6)) where
+  toFun := SU3.fundamentalReal6LinearIsometryEquiv
+  map_one' := by
+    apply LinearIsometryEquiv.ext
+    intro ψ
+    change SU3.complex3ToReal6LinearIsometryEquiv
+      (SU3.fundamentalRealRepresentation 1
+        (SU3.complex3ToReal6LinearIsometryEquiv.symm ψ)) = ψ
+    simp
+  map_mul' := by
+    intro g h
+    apply LinearIsometryEquiv.ext
+    intro ψ
+    dsimp [SU3.fundamentalReal6LinearIsometryEquiv]
+    simp only [LinearIsometryEquiv.symm_apply_apply]
+    change SU3.complex3ToReal6LinearIsometryEquiv
+      (SU3.fundamentalRealRepresentation (g * h)
+        (SU3.complex3ToReal6LinearIsometryEquiv.symm ψ)) =
+      SU3.complex3ToReal6LinearIsometryEquiv
+        (SU3.fundamentalRealRepresentation g
+          (SU3.fundamentalRealRepresentation h
+            (SU3.complex3ToReal6LinearIsometryEquiv.symm ψ)))
+    rw [map_mul]
+    rfl
+
+theorem SU3.fundamentalReal6Representation_nontrivial :
+    ∃ g : SU3, ∃ ψ : EuclideanSpace ℝ (Fin 6),
+      SU3.fundamentalReal6Representation g ψ ≠ ψ := by
+  rcases SU3.fundamentalRealRepresentation_nontrivial with ⟨g, ψ, hψ⟩
+  refine ⟨g, SU3.complex3ToReal6LinearIsometryEquiv ψ, ?_⟩
+  intro h
+  apply hψ
+  have hsymm := congrArg SU3.complex3ToReal6LinearIsometryEquiv.symm h
+  simpa [SU3.fundamentalReal6Representation, SU3.fundamentalReal6LinearIsometryEquiv]
+    using hsymm
+
+/-- Standard Gell-Mann matrices, indexed as `0 ↔ λ₁`, ..., `7 ↔ λ₈`. -/
+noncomputable def SU3.gellMannMatrix (i : Fin 8) : Matrix (Fin 3) (Fin 3) ℂ :=
+  match i.val with
+  | 0 => !![(0 : ℂ), 1, 0; 1, 0, 0; 0, 0, 0]
+  | 1 => !![(0 : ℂ), -Complex.I, 0; Complex.I, 0, 0; 0, 0, 0]
+  | 2 => !![(1 : ℂ), 0, 0; 0, -1, 0; 0, 0, 0]
+  | 3 => !![(0 : ℂ), 0, 1; 0, 0, 0; 1, 0, 0]
+  | 4 => !![(0 : ℂ), 0, -Complex.I; 0, 0, 0; Complex.I, 0, 0]
+  | 5 => !![(0 : ℂ), 0, 0; 0, 0, 1; 0, 1, 0]
+  | 6 => !![(0 : ℂ), 0, 0; 0, 0, -Complex.I; 0, Complex.I, 0]
+  | _ =>
+      let c : ℂ := 1 / (↑(Real.sqrt 3) : ℂ)
+      !![c, 0, 0; 0, c, 0; 0, 0, -2 * c]
+
+theorem SU3.gellMannMatrix_trace_zero (i : Fin 8) :
+    Matrix.trace (SU3.gellMannMatrix i) = 0 := by
+  fin_cases i <;> simp [SU3.gellMannMatrix, Matrix.trace_fin_three]
+  ring
+
+/-- Standard SU(3) structure constants in the Gell-Mann basis.
+
+The indexing is zero-based: `su3StructureConstant 0 1 2 = 1` is the usual
+`f_{123} = 1`. These constants describe the infinitesimal adjoint action;
+they do not by themselves assert a global SU(3) group representation. -/
+noncomputable def SU3.su3StructureConstant (a b c : Fin 8) : ℝ :=
+  match a.val, b.val, c.val with
+  | 0, 1, 2 => 1
+  | 1, 2, 0 => 1
+  | 2, 0, 1 => 1
+  | 1, 0, 2 => -(1)
+  | 0, 2, 1 => -(1)
+  | 2, 1, 0 => -(1)
+  | 0, 3, 6 => (1 / 2)
+  | 3, 6, 0 => (1 / 2)
+  | 6, 0, 3 => (1 / 2)
+  | 3, 0, 6 => -((1 / 2))
+  | 0, 6, 3 => -((1 / 2))
+  | 6, 3, 0 => -((1 / 2))
+  | 0, 4, 5 => (-1 / 2)
+  | 4, 5, 0 => (-1 / 2)
+  | 5, 0, 4 => (-1 / 2)
+  | 4, 0, 5 => -((-1 / 2))
+  | 0, 5, 4 => -((-1 / 2))
+  | 5, 4, 0 => -((-1 / 2))
+  | 1, 3, 5 => (1 / 2)
+  | 3, 5, 1 => (1 / 2)
+  | 5, 1, 3 => (1 / 2)
+  | 3, 1, 5 => -((1 / 2))
+  | 1, 5, 3 => -((1 / 2))
+  | 5, 3, 1 => -((1 / 2))
+  | 1, 4, 6 => (1 / 2)
+  | 4, 6, 1 => (1 / 2)
+  | 6, 1, 4 => (1 / 2)
+  | 4, 1, 6 => -((1 / 2))
+  | 1, 6, 4 => -((1 / 2))
+  | 6, 4, 1 => -((1 / 2))
+  | 2, 3, 4 => (1 / 2)
+  | 3, 4, 2 => (1 / 2)
+  | 4, 2, 3 => (1 / 2)
+  | 3, 2, 4 => -((1 / 2))
+  | 2, 4, 3 => -((1 / 2))
+  | 4, 3, 2 => -((1 / 2))
+  | 2, 5, 6 => (-1 / 2)
+  | 5, 6, 2 => (-1 / 2)
+  | 6, 2, 5 => (-1 / 2)
+  | 5, 2, 6 => -((-1 / 2))
+  | 2, 6, 5 => -((-1 / 2))
+  | 6, 5, 2 => -((-1 / 2))
+  | 3, 4, 7 => (Real.sqrt 3 / 2)
+  | 4, 7, 3 => (Real.sqrt 3 / 2)
+  | 7, 3, 4 => (Real.sqrt 3 / 2)
+  | 4, 3, 7 => -((Real.sqrt 3 / 2))
+  | 3, 7, 4 => -((Real.sqrt 3 / 2))
+  | 7, 4, 3 => -((Real.sqrt 3 / 2))
+  | 5, 6, 7 => (Real.sqrt 3 / 2)
+  | 6, 7, 5 => (Real.sqrt 3 / 2)
+  | 7, 5, 6 => (Real.sqrt 3 / 2)
+  | 6, 5, 7 => -((Real.sqrt 3 / 2))
+  | 5, 7, 6 => -((Real.sqrt 3 / 2))
+  | 7, 6, 5 => -((Real.sqrt 3 / 2))
+  | _, _, _ => 0
+
+theorem SU3.su3StructureConstant_012 :
+    SU3.su3StructureConstant 0 1 2 = 1 := by
+  norm_num [SU3.su3StructureConstant]
+
+theorem SU3.su3StructureConstant_036 :
+    SU3.su3StructureConstant 0 3 6 = 1 / 2 := by
+  norm_num [SU3.su3StructureConstant]
+
+theorem SU3.su3StructureConstant_045 :
+    SU3.su3StructureConstant 0 4 5 = -1 / 2 := by
+  norm_num [SU3.su3StructureConstant]
+
+theorem SU3.su3StructureConstant_347 :
+    SU3.su3StructureConstant 3 4 7 = Real.sqrt 3 / 2 := by
+  simp [SU3.su3StructureConstant]
+
+theorem SU3.su3StructureConstant_skew_last (a b c : Fin 8) :
+    SU3.su3StructureConstant a b c = -SU3.su3StructureConstant a c b := by
+  fin_cases a <;> fin_cases b <;> fin_cases c <;> simp [SU3.su3StructureConstant]
+
+/-- Matrix of the infinitesimal adjoint action `ad(e_a)` in the Gell-Mann basis. -/
+noncomputable def SU3.su3AdjointGeneratorMatrix
+    (a : Fin 8) : Matrix (Fin 8) (Fin 8) ℝ :=
+  fun i j => SU3.su3StructureConstant a j i
+
+theorem SU3.su3AdjointGeneratorMatrix_skew (a i j : Fin 8) :
+    SU3.su3AdjointGeneratorMatrix a i j =
+      -SU3.su3AdjointGeneratorMatrix a j i := by
+  exact SU3.su3StructureConstant_skew_last a j i
+
+noncomputable def SU3.su3AdjointBasisVector (i : Fin 8) :
+    EuclideanSpace ℝ (Fin 8) :=
+  WithLp.equiv 2 _ |>.symm (Pi.single i 1)
+
+/-- The infinitesimal 8D adjoint action associated to a Gell-Mann basis generator. -/
+noncomputable def SU3.su3AdjointGeneratorLinearMap (a : Fin 8) :
+    EuclideanSpace ℝ (Fin 8) →ₗ[ℝ] EuclideanSpace ℝ (Fin 8) where
+  toFun := fun ψ => WithLp.equiv 2 _ |>.symm
+    (SU3.su3AdjointGeneratorMatrix a *ᵥ ψ.ofLp)
+  map_add' := by
+    intro ψ φ
+    ext i
+    change ∑ x, SU3.su3AdjointGeneratorMatrix a i x * (ψ.ofLp x + φ.ofLp x) =
+      ∑ x, SU3.su3AdjointGeneratorMatrix a i x * ψ.ofLp x +
+        ∑ x, SU3.su3AdjointGeneratorMatrix a i x * φ.ofLp x
+    rw [← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro x _
+    ring
+  map_smul' := by
+    intro r ψ
+    ext i
+    change ∑ x, SU3.su3AdjointGeneratorMatrix a i x * (r * ψ.ofLp x) =
+      r * ∑ x, SU3.su3AdjointGeneratorMatrix a i x * ψ.ofLp x
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro x _
+    ring
+
+theorem SU3.su3AdjointGeneratorLinearMap_basis_0_1 :
+    SU3.su3AdjointGeneratorLinearMap 0 (SU3.su3AdjointBasisVector 1) =
+      SU3.su3AdjointBasisVector 2 := by
+  ext i
+  fin_cases i <;> simp [SU3.su3AdjointGeneratorLinearMap,
+    SU3.su3AdjointBasisVector, SU3.su3AdjointGeneratorMatrix,
+    SU3.su3StructureConstant]
+
+theorem SU3.su3AdjointGeneratorLinearMap_nonzero :
+    SU3.su3AdjointGeneratorLinearMap 0 ≠ 0 := by
+  intro h
+  have happ := congrArg (fun L : EuclideanSpace ℝ (Fin 8) →ₗ[ℝ]
+      EuclideanSpace ℝ (Fin 8) => L (SU3.su3AdjointBasisVector 1)) h
+  change SU3.su3AdjointGeneratorLinearMap 0 (SU3.su3AdjointBasisVector 1) = 0 at happ
+  rw [SU3.su3AdjointGeneratorLinearMap_basis_0_1] at happ
+  have h2 := congrFun
+    (congrArg (fun ψ : EuclideanSpace ℝ (Fin 8) => ψ.ofLp) happ) 2
+  simp [SU3.su3AdjointBasisVector] at h2
+
+/-- SU(3) is non-abelian.
+    We prove this by exhibiting two elements that do not commute.
+    A = [[0,1,0],[1,0,0],[0,0,-1]] and B = [[0,0,1],[0,-1,0],[1,0,0]]
+    are both in SU(3) (unitary with det = 1) and AB ≠ BA. -/
+lemma SU3_non_abelian : ¬(∀ (g h : SU3), g * h = h * g) := by
+  intro h_comm
+  -- Prove A ∈ SU(3): need A†A = 1 and det A = 1
+  have hg : !![(0 : ℂ), 1, 0; 1, 0, 0; 0, 0, -1] ∈
+      Matrix.unitaryGroup (Fin 3) ℂ := by
+    rw [Matrix.mem_unitaryGroup_iff]
+    ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
+  have hg_det : (!![(0 : ℂ), 1, 0; 1, 0, 0; 0, 0, -1] : Matrix (Fin 3) (Fin 3) ℂ).det = 1 := by
+    simp [Matrix.det_fin_three]
+  -- Prove B ∈ SU(3)
+  have hh : !![(0 : ℂ), 0, 1; 0, -1, 0; 1, 0, 0] ∈ Matrix.unitaryGroup (Fin 3) ℂ := by
+    rw [Matrix.mem_unitaryGroup_iff]
+    ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
+  have hh_det : (!![(0 : ℂ), 0, 1; 0, -1, 0; 1, 0, 0] : Matrix (Fin 3) (Fin 3) ℂ).det = 1 := by
+    simp [Matrix.det_fin_three]
+  let g : SU3 := ⟨_, hg, hg_det⟩
+  let h : SU3 := ⟨_, hh, hh_det⟩
+  have hne := h_comm g h
+  have heq : (g * h : Matrix (Fin 3) (Fin 3) ℂ) = (h * g : Matrix (Fin 3) (Fin 3) ℂ) := congrArg (fun x : SU3 => (x : Matrix (Fin 3) (Fin 3) ℂ)) hne
+  have heq2 : (g * h : Matrix (Fin 3) (Fin 3) ℂ) 0 2 = (h * g : Matrix (Fin 3) (Fin 3) ℂ) 0 2 := by rw [heq]
+  revert heq2
+  simp [g, h, Matrix.mul_apply, Fin.sum_univ_three]
+
+namespace SU3Assumptions
+
+/-- SU(3) has no non-trivial connected normal subgroups.
+  Standard reference: Helgason "Differential Geometry, Lie Groups, and Symmetric Spaces" (1978). -/
+axiom no_normal_subgroups : ∀ (H : Set SU3),
+    IsNormalSubgroup H → MillenniumYangMillsDefs.IsConnected H → H = {1} ∨ H = Set.univ
+
+/-- SU(3) is compact. Standard theorem in Lie group theory (Bröcker-tom Dieck,
+    Representations of Compact Lie Groups, Theorem I.2.4).
+    Full Lean proof deferred: requires `CompactSpace (unitaryGroup n ℂ)`,
+    not yet in Mathlib as of Lean 4.30.0-rc2. -/
+axiom compact : CompactSpace SU3
+
+end SU3Assumptions
+
+/-- SU(3) is a simple Lie group -/
+instance : IsSimpleLieGroup SU3 where
+  non_abelian := SU3_non_abelian
+  no_normal_subgroups := SU3Assumptions.no_normal_subgroups
+
+/-- The Lie algebra su(3) as a real vector space of matrices -/
+structure su3_LieAlgebra where
+  matrix : Matrix (Fin 3) (Fin 3) ℂ
+  anti_hermitian : matrix.conjTranspose = -matrix
+  traceless : matrix.trace = 0
+
+instance : CompactSpace SU3 := SU3Assumptions.compact
+
+noncomputable instance : CompactSimpleGaugeGroup SU3 where
+  lie_algebra := EuclideanSpace ℝ (Fin 8)
+  norm_struct := inferInstance
+  space_struct := inferInstance
+  finite_dim := inferInstance
+  compact := SU3Assumptions.compact
+  simple := inferInstance
+
+@[simp]
+lemma sqrt_3_sq : (↑(Real.sqrt 3) : ℂ) ^ 2 = 3 := by
+  have h : (Real.sqrt 3) ^ 2 = (3 : ℝ) := Real.sq_sqrt (by norm_num)
+  have h2 : (↑(Real.sqrt 3) : ℂ) ^ 2 = ↑((Real.sqrt 3) ^ 2) := by
+    rw [← Complex.ofReal_pow]
+  rw [h2, h]
+  push_cast
+  rfl
+
+lemma gellMannMatrix_orthogonal (i j : Fin 8) :
+    Matrix.trace (SU3.gellMannMatrix i * SU3.gellMannMatrix j) = if i = j then 2 else 0 := by
+  fin_cases i <;> fin_cases j <;>
+  (simp [SU3.gellMannMatrix, Matrix.trace_fin_three]; try ring_nf; try simp; try norm_num)
