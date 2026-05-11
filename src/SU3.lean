@@ -5,6 +5,7 @@ import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Geometry.Manifold.Algebra.LieGroup
 import Mathlib.Algebra.Lie.Ideal
+import Mathlib.Algebra.Lie.Abelian
 import Mathlib.Algebra.Lie.Semisimple.Defs
 import Mathlib.Algebra.Group.Subgroup.Basic
 import Mathlib.LinearAlgebra.FiniteDimensional.Defs
@@ -536,6 +537,33 @@ theorem no_normal_subgroups_of_simpleLieAlgebraBridge
       (B.lieIdealOf H h_normal h_connected) with h_bot | h_top
   · exact Or.inl (B.subgroup_eq_bot_of_lieIdeal_eq_bot h_bot)
   · exact Or.inr (B.subgroup_eq_top_of_lieIdeal_eq_top h_top)
+
+/-- Lie-algebra simplicity transports across a Lie equivalence. -/
+theorem isSimple_of_lieEquiv
+    {L L' : Type} [LieRing L] [LieRing L'] [LieAlgebra ℝ L] [LieAlgebra ℝ L']
+    [LieAlgebra.IsSimple ℝ L] (e : L ≃ₗ⁅ℝ⁆ L') : LieAlgebra.IsSimple ℝ L' where
+  eq_bot_or_eq_top := by
+    intro J
+    let f : L →ₗ⁅ℝ⁆ L' := e
+    have hsurj : Function.Surjective f := e.surjective
+    have hmap : LieIdeal.map f (LieIdeal.comap f J) = J := by
+      rw [LieIdeal.map_comap_eq (f := f) (J := J)
+        (LieHom.isIdealMorphism_of_surjective (f := f) hsurj)]
+      simp [LieHom.idealRange_eq_top_of_surjective (f := f) hsurj]
+    rcases LieAlgebra.IsSimple.eq_bot_or_eq_top (R := ℝ) (L := L)
+        (LieIdeal.comap f J) with h_bot | h_top
+    · left
+      rw [← hmap, h_bot]
+      rw [LieIdeal.map, LieSubmodule.lieSpan_eq_bot_iff]
+      intro x hx
+      simpa using hx
+    · right
+      rw [← hmap, h_top, ← LieHom.idealRange_eq_map (f := f),
+        LieHom.idealRange_eq_top_of_surjective (f := f) hsurj]
+  non_abelian := by
+    intro h
+    exact LieAlgebra.IsSimple.non_abelian (R := ℝ) (L := L)
+      ((lie_abelian_iff_equiv_lie_abelian e).mpr h)
 
 /-- SU(3) has no non-trivial connected normal subgroups.
   Standard reference: Helgason "Differential Geometry, Lie Groups, and Symmetric Spaces" (1978). -/
