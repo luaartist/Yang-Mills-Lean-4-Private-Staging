@@ -1,17 +1,21 @@
 import Mathlib.LinearAlgebra.UnitaryGroup
 import Mathlib.Topology.Instances.Matrix
 import Mathlib.Analysis.Complex.Basic
+import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Geometry.Manifold.Algebra.LieGroup
 import Mathlib.Algebra.Group.Subgroup.Basic
 import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Topology.Bornology.Constructions
+import Mathlib.Topology.MetricSpace.Bounded
 import Mathlib.Topology.MetricSpace.Basic
 import «Quantum»
 
 set_option maxRecDepth 3000
 
 open Matrix MillenniumYangMillsDefs
+open scoped Matrix.Norms.Elementwise
 
 /-- Concrete implementation of SU(3) -/
 abbrev SU3 := Matrix.specialUnitaryGroup (Fin 3) ℂ
@@ -471,11 +475,53 @@ namespace SU3Assumptions
 axiom no_normal_subgroups : ∀ (H : Set SU3),
     IsNormalSubgroup H → MillenniumYangMillsDefs.IsConnected H → H = {1} ∨ H = Set.univ
 
-/-- SU(3) is compact. Standard theorem in Lie group theory (Bröcker-tom Dieck,
-    Representations of Compact Lie Groups, Theorem I.2.4).
-    Full Lean proof deferred: requires `CompactSpace (unitaryGroup n ℂ)`,
-    not yet in Mathlib as of Lean 4.30.0-rc2. -/
-axiom compact : CompactSpace SU3
+/-- SU(3) is compact as a closed bounded subtype of the finite-dimensional matrix space. -/
+theorem compact : CompactSpace SU3 := by
+  haveI : ProperSpace (Matrix (Fin 3) (Fin 3) ℂ) :=
+    inferInstanceAs (ProperSpace (Fin 3 → Fin 3 → ℂ))
+  rw [← isCompact_univ_iff, Subtype.isCompact_iff]
+  apply Metric.isCompact_of_isClosed_isBounded
+  · have h_unitary : IsClosed
+        ({A : Matrix (Fin 3) (Fin 3) ℂ | A ∈ Matrix.unitaryGroup (Fin 3) ℂ} :
+          Set (Matrix (Fin 3) (Fin 3) ℂ)) := by
+      rw [show
+          ({A : Matrix (Fin 3) (Fin 3) ℂ | A ∈ Matrix.unitaryGroup (Fin 3) ℂ} :
+            Set (Matrix (Fin 3) (Fin 3) ℂ)) = {A | A * star A = 1} by
+        ext A
+        exact Matrix.mem_unitaryGroup_iff]
+      exact isClosed_singleton.preimage (continuous_id.mul continuous_id.matrix_conjTranspose)
+    have h_det : IsClosed
+        ({A : Matrix (Fin 3) (Fin 3) ℂ | A.det = 1} :
+          Set (Matrix (Fin 3) (Fin 3) ℂ)) := by
+      exact isClosed_singleton.preimage continuous_id.matrix_det
+    have h_eq : Subtype.val '' (Set.univ : Set SU3) =
+        ({A : Matrix (Fin 3) (Fin 3) ℂ | A ∈ Matrix.unitaryGroup (Fin 3) ℂ} ∩
+          {A : Matrix (Fin 3) (Fin 3) ℂ | A.det = 1}) := by
+      ext A
+      constructor
+      · intro hA
+        rcases hA with ⟨g, _hg, rfl⟩
+        exact ⟨g.property.1, g.property.2⟩
+      · intro hA
+        exact ⟨⟨A, hA.1, hA.2⟩, trivial, rfl⟩
+    rw [h_eq]
+    exact h_unitary.inter h_det
+  · have h_unitary_bounded : Bornology.IsBounded
+        ({A : Matrix (Fin 3) (Fin 3) ℂ | A ∈ Matrix.unitaryGroup (Fin 3) ℂ} :
+          Set (Matrix (Fin 3) (Fin 3) ℂ)) := by
+      apply Bornology.forall_isBounded_image_eval_iff.1
+      intro i
+      apply Bornology.forall_isBounded_image_eval_iff.1
+      intro j
+      refine (Metric.isBounded_closedBall (x := (0 : ℂ)) (r := 1)).subset ?_
+      intro z hz
+      rcases hz with ⟨row, hrow, rfl⟩
+      rcases hrow with ⟨A, hA, rfl⟩
+      simpa [Metric.mem_closedBall, dist_eq_norm] using entry_norm_bound_of_unitary hA i j
+    refine h_unitary_bounded.subset ?_
+    intro A hA
+    rcases hA with ⟨g, _hg, rfl⟩
+    exact g.property.1
 
 end SU3Assumptions
 
