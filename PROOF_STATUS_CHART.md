@@ -73,7 +73,7 @@ Current size markers:
 - `YangMills.lean`: 13 lines
 - `ClayLadderSteps.lean`: 58 lines
 - `ActiveSectorEquivalence.lean`: 536 lines
-- `SU3.lean`: 717 lines
+- `SU3.lean`: 738 lines
 - `Quantum.lean`: 2 lines
 
 These numbers explain the current navigability problem. The repository is no
@@ -182,11 +182,13 @@ Current hard markers:
   `SU3Assumptions.no_normal_subgroups` as the remaining local structural axiom.
   [SU3.lean](src/SU3.lean#L542) proves simplicity transport across a `LieEquiv`.
   [SU3.lean](src/SU3.lean#L635) now fixes the target Lie algebra as the concrete
-  matrix model `su3LieSubalgebra`, and [SU3.lean](src/SU3.lean#L684) specializes
-  the bridge reduction to `SU3LieAlgebraModel`. The remaining work is therefore
-  either a proof of `LieAlgebra.IsSimple ℝ SU3LieAlgebraModel` directly, or a
-  Lie equivalence from a proved simple presentation into `SU3LieAlgebraModel`,
-  plus the connected normal subgroup to Lie ideal reflection bridge.
+  matrix model `su3LieSubalgebra`, [SU3.lean](src/SU3.lean#L679) proves this
+  concrete model is non-Abelian, and [SU3.lean](src/SU3.lean#L705) specializes
+  the bridge reduction to `SU3LieAlgebraModel`. The remaining Lie-algebra work
+  is therefore the ideal classification side of
+  `LieAlgebra.IsSimple ℝ SU3LieAlgebraModel` directly, or a Lie equivalence from
+  a proved simple presentation into `SU3LieAlgebraModel`, plus the connected
+  normal subgroup to Lie ideal reflection bridge.
 
 So the repo is currently a checked scaffold with some finite-dimensional
 proof content, not a finished Clay-level proof.

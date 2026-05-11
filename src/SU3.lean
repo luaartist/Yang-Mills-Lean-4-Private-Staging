@@ -675,6 +675,27 @@ lemma mem_su3LieSubalgebra_iff (A : Matrix (Fin 3) (Fin 3) ℂ) :
 /-- The concrete local `su(3)` model that the remaining subgroup-to-ideal bridge should target. -/
 abbrev SU3LieAlgebraModel : Type := ↥su3LieSubalgebra
 
+/-- The concrete `su(3)` Lie algebra model is not Abelian. -/
+theorem SU3LieAlgebraModel_non_abelian : ¬ IsLieAbelian SU3LieAlgebraModel := by
+  let X : SU3LieAlgebraModel :=
+    ⟨!![Complex.I, 0, 0; 0, -Complex.I, 0; 0, 0, 0], by
+      rw [mem_su3LieSubalgebra_iff]
+      constructor
+      · ext i j; fin_cases i <;> fin_cases j <;> simp
+      · simp [Matrix.trace_fin_three]⟩
+  let Y : SU3LieAlgebraModel :=
+    ⟨!![(0 : ℂ), 1, 0; -1, 0, 0; 0, 0, 0], by
+      rw [mem_su3LieSubalgebra_iff]
+      constructor
+      · ext i j; fin_cases i <;> fin_cases j <;> simp
+      · simp [Matrix.trace_fin_three]⟩
+  intro h_abelian
+  have h_bracket : ⁅X, Y⁆ = 0 := h_abelian.trivial X Y
+  have h_entry := congrArg
+    (fun Z : SU3LieAlgebraModel => (Z : Matrix (Fin 3) (Fin 3) ℂ) 0 1) h_bracket
+  norm_num [X, Y, LieSubalgebra.coe_bracket, LieRing.of_associative_ring_bracket,
+    Matrix.mul_apply, Fin.sum_univ_three] at h_entry
+
 /--
 Specialization of the generic reduction lemma to the concrete matrix `su(3)` model.
 
