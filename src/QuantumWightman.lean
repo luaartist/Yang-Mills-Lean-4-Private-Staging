@@ -115,7 +115,7 @@ structure OperatorProductExpansion (G : Type) (H : Type)
     ∀ A B, (Set.Finite {C : GaugeInvariantLocalPolynomial G | coefficient A B C ≠ 0})
 
 /-- A bundled quantum Yang-Mills theory. -/
-structure QuantumYangMillsTheory (G : Type) [CompactSimpleGaugeGroup G] where
+structure QuantumYangMillsTheory (G : Type) [CompactGaugeGroup G] where
   hilbertSpace : Type
   [normedAddCommGroup : NormedAddCommGroup hilbertSpace]
   [innerProductSpace : InnerProductSpace ℝ hilbertSpace]
@@ -143,13 +143,13 @@ attribute [instance] QuantumYangMillsTheory.completeSpace
 
 /-- The chosen continuum Hamiltonian map carried by a concrete quantum Yang-Mills theory. -/
 noncomputable def QuantumYangMillsTheory.continuumHamiltonianMap
-    {G : Type} [CompactSimpleGaugeGroup G] (qft : QuantumYangMillsTheory G) :
+  {G : Type} [CompactGaugeGroup G] (qft : QuantumYangMillsTheory G) :
     qft.hilbertSpace → qft.hilbertSpace :=
   qft.wightman.hamiltonian
 
 /-- The promoted bounded operator realizing the chosen continuum Hamiltonian. -/
 noncomputable def QuantumYangMillsTheory.continuumHamiltonianOperator
-    {G : Type} [CompactSimpleGaugeGroup G] (qft : QuantumYangMillsTheory G) :
+  {G : Type} [CompactGaugeGroup G] (qft : QuantumYangMillsTheory G) :
     LinearOperator qft.hilbertSpace :=
   qft.wightman.hamiltonian
 
@@ -164,7 +164,7 @@ def IsCentered {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
   vacuumExpectation Ω O = 0
 
 /-- A two-point function on test functions. -/
-noncomputable def TwoPointFunction (G : Type) [CompactSimpleGaugeGroup G]
+noncomputable def TwoPointFunction (G : Type) [CompactGaugeGroup G]
     (qft : QuantumYangMillsTheory G) (f g : SchwartzSpace) : ℝ :=
   correlation qft.field_operators qft.wightman.vacuum [f, g]
 

@@ -112,7 +112,7 @@ theorem SchwingerSymmetryWitness.holds_proof
 
 /-- The Euclidean Green-function witness carried by a concrete quantum Yang-Mills theory. -/
 noncomputable def QuantumYangMillsTheory.euclideanGreenFunctionWitness
-    {Gauge : Type} [CompactSimpleGaugeGroup Gauge]
+  {Gauge : Type} [CompactGaugeGroup Gauge]
     (qft : QuantumYangMillsTheory Gauge) :
     EuclideanGreenFunctionWitness := by
   letI : WightmanAxioms qft.hilbertSpace qft.field_operators := qft.wightman
@@ -392,7 +392,7 @@ def VacuumCyclicWitness.ofInstance
 
 /-- The Poincare-covariance witness carried by a concrete quantum Yang-Mills theory. -/
 noncomputable def QuantumYangMillsTheory.poincareCovarianceWitness
-    {Gauge : Type} [CompactSimpleGaugeGroup Gauge]
+  {Gauge : Type} [CompactGaugeGroup Gauge]
     (qft : QuantumYangMillsTheory Gauge) :
     PoincareCovarianceWitness := by
   letI : WightmanAxioms qft.hilbertSpace qft.field_operators := qft.wightman
@@ -400,7 +400,7 @@ noncomputable def QuantumYangMillsTheory.poincareCovarianceWitness
 
 /-- The microcausality witness carried by a concrete quantum Yang-Mills theory. -/
 noncomputable def QuantumYangMillsTheory.microcausalityWitness
-    {Gauge : Type} [CompactSimpleGaugeGroup Gauge]
+  {Gauge : Type} [CompactGaugeGroup Gauge]
     (qft : QuantumYangMillsTheory Gauge) :
     MicrocausalityWitness := by
   letI : WightmanAxioms qft.hilbertSpace qft.field_operators := qft.wightman

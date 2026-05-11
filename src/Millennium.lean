@@ -30,7 +30,7 @@ from `Quantum.lean`.
 -/
 
 /-- A non-trivial theory: the Hilbert space has at least two distinct states. -/
-def NontrivialTheory {G : Type} [CompactSimpleGaugeGroup G] (qft : QuantumYangMillsTheory G) : Prop :=
+def NontrivialTheory {G : Type} [CompactGaugeGroup G] (qft : QuantumYangMillsTheory G) : Prop :=
   Nontrivial qft.hilbertSpace
 
 /--
@@ -39,7 +39,7 @@ Mass gap (Lean-level stand-in for “no spectrum in (0,Δ)”).
 This is phrased in terms of the Hamiltonian from the Wightman axioms:
 `H := qft.wightman.hamiltonian` and vacuum `Ω := qft.wightman.vacuum`.
 -/
-def HasMassGap (G : Type) [CompactSimpleGaugeGroup G]
+def HasMassGap (G : Type) [CompactGaugeGroup G]
     (qft : QuantumYangMillsTheory G) (Δ : ℝ) : Prop :=
   Δ > 0 ∧
     ∀ ψ : qft.hilbertSpace,
@@ -51,7 +51,7 @@ Mass gap in the form used in the Clay statement: the Hamiltonian has no spectrum
 
 Here `spectrum ℝ qft.wightman.hamiltonian` is Mathlib's spectrum of a bounded operator.
 -/
-def HasMassGapSpectrum (G : Type) [CompactSimpleGaugeGroup G]
+def HasMassGapSpectrum (G : Type) [CompactGaugeGroup G]
     (qft : QuantumYangMillsTheory G) (Δ : ℝ) : Prop :=
   Δ > 0 ∧ Disjoint (spectrum ℝ qft.wightman.hamiltonian) (Set.Ioo 0 Δ)
 
@@ -60,7 +60,7 @@ The “mass” `m` as described in the Clay writeup: the supremum of the admissi
 
 This is a definition only (no properties are proved here).
 -/
-noncomputable def Mass (G : Type) [CompactSimpleGaugeGroup G] (qft : QuantumYangMillsTheory G) : ℝ :=
+noncomputable def Mass (G : Type) [CompactGaugeGroup G] (qft : QuantumYangMillsTheory G) : ℝ :=
   sSup {Δ : ℝ | HasMassGapSpectrum G qft Δ}
 
 /--
@@ -75,7 +75,7 @@ In this development, these are carried as *data + laws* inside `QuantumYangMills
 
 So the remaining non-vacuity condition we explicitly require is that the theory is non-trivial.
 -/
-def ClayExistence {G : Type} [CompactSimpleGaugeGroup G] (qft : QuantumYangMillsTheory G) : Prop :=
+def ClayExistence {G : Type} [CompactGaugeGroup G] (qft : QuantumYangMillsTheory G) : Prop :=
   NontrivialTheory qft
 
 /--
@@ -83,7 +83,7 @@ The Clay writeup defines the “mass” `m` as the supremum of possible mass gap
 
 We model “finite mass” as a (non-sharp) global upper bound on the gaps witnessed by `HasMassGap`.
 -/
-def FiniteMass (G : Type) [CompactSimpleGaugeGroup G] (qft : QuantumYangMillsTheory G) : Prop :=
+def FiniteMass (G : Type) [CompactGaugeGroup G] (qft : QuantumYangMillsTheory G) : Prop :=
   ∃ m : ℝ, m > 0 ∧ ∀ Δ : ℝ, HasMassGap G qft Δ → Δ ≤ m
 
 /--
@@ -91,7 +91,7 @@ Finite mass condition corresponding to the Clay definition of “mass” as the 
 
 We record this as the existence of an upper bound on all spectral gaps.
 -/
-def FiniteMassSpectrum (G : Type) [CompactSimpleGaugeGroup G] (qft : QuantumYangMillsTheory G) : Prop :=
+def FiniteMassSpectrum (G : Type) [CompactGaugeGroup G] (qft : QuantumYangMillsTheory G) : Prop :=
   ∃ m : ℝ, m > 0 ∧ ∀ Δ : ℝ, HasMassGapSpectrum G qft Δ → Δ ≤ m
 
 /--
@@ -100,7 +100,7 @@ Clustering estimate from the Clay writeup (equation (2), stated as a `Prop`).
 We model `O(⃗x) = U(⃗x) O U(⃗x)⁻¹` using the spatial translation representation
 `U := qft.wightman.spaceTranslation`.
 -/
-def ClusteringProperty (G : Type) [CompactSimpleGaugeGroup G]
+def ClusteringProperty (G : Type) [CompactGaugeGroup G]
     (qft : QuantumYangMillsTheory G) (Δ : ℝ) : Prop :=
   ∀ C : ℝ, 0 < C → C < Δ →
     ∀ O : LinearOperator qft.hilbertSpace,
@@ -116,14 +116,28 @@ def ClusteringProperty (G : Type) [CompactSimpleGaugeGroup G]
 /--
 The Clay writeup notes that a mass gap implies clustering; we record this as a statement.
 -/
-def MassGapImpliesClustering (G : Type) [CompactSimpleGaugeGroup G]
+def MassGapImpliesClustering (G : Type) [CompactGaugeGroup G]
     (qft : QuantumYangMillsTheory G) : Prop :=
   ∀ Δ : ℝ, HasMassGapSpectrum G qft Δ → ClusteringProperty G qft Δ
 
-/-- # The Yang–Mills existence and mass gap problem statement. -/
-def YangMillsExistenceAndMassGap (G : Type) [CompactSimpleGaugeGroup G] : Prop :=
+/-- Core endpoint available once the compact gauge-group witness data is supplied. -/
+def CoreYangMillsExistenceAndMassGap (G : Type) [CompactGaugeGroup G] : Prop :=
   ∃ (qft : QuantumYangMillsTheory G) (Δ : ℝ),
     ClayExistence qft ∧ HasMassGapSpectrum G qft Δ ∧ FiniteMassSpectrum G qft
+
+/-- # The Yang–Mills existence and mass gap problem statement. -/
+def YangMillsExistenceAndMassGap (G : Type) [CompactSimpleGaugeGroup G] : Prop :=
+  CoreYangMillsExistenceAndMassGap G
+
+/-- Introduce the core endpoint from a concrete quantum Yang-Mills witness. -/
+theorem core_yangMillsExistenceAndMassGap_of_witness
+    {G : Type} [CompactGaugeGroup G]
+    {qft : QuantumYangMillsTheory G} {Δ : ℝ}
+    (hExistence : ClayExistence qft)
+    (hGap : HasMassGapSpectrum G qft Δ)
+    (hFinite : FiniteMassSpectrum G qft) :
+    CoreYangMillsExistenceAndMassGap G := by
+  exact ⟨qft, Δ, hExistence, hGap, hFinite⟩
 
 /-- Introduce the Millennium target from a concrete quantum Yang-Mills witness. -/
 theorem yangMillsExistenceAndMassGap_of_witness
@@ -133,6 +147,6 @@ theorem yangMillsExistenceAndMassGap_of_witness
     (hGap : HasMassGapSpectrum G qft Δ)
     (hFinite : FiniteMassSpectrum G qft) :
     YangMillsExistenceAndMassGap G := by
-  exact ⟨qft, Δ, hExistence, hGap, hFinite⟩
+  exact core_yangMillsExistenceAndMassGap_of_witness hExistence hGap hFinite
 
 end MillenniumYangMills

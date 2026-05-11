@@ -538,12 +538,15 @@ structure su3_LieAlgebra where
 
 instance : CompactSpace SU3 := SU3Assumptions.compact
 
-noncomputable instance : CompactSimpleGaugeGroup SU3 where
+noncomputable instance : CompactGaugeGroup SU3 where
   lie_algebra := EuclideanSpace ℝ (Fin 8)
   norm_struct := inferInstance
   space_struct := inferInstance
   finite_dim := inferInstance
   compact := SU3Assumptions.compact
+
+noncomputable instance : CompactSimpleGaugeGroup SU3 where
+  toCompactGaugeGroup := inferInstance
   simple := inferInstance
 
 @[simp]

@@ -23,7 +23,7 @@ theorem zeroHamiltonian_hasNoMassGap :
   linarith
 
 theorem MassGap_NonTrivial (G : Type) [Group G] [TopologicalSpace G]
-    [CompactSimpleGaugeGroup G] {H : Type*} [NormedAddCommGroup H]
+  [CompactGaugeGroup G] {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] (Ham : H → H) (vacuum : H)
     (h_gap : HasMassGap Ham vacuum) :
     HasMassGap Ham vacuum :=

@@ -812,7 +812,7 @@ theorem TorchleanDiagonalProofObligations.limitGapPositive
 /-- Minimal inhabitant used only to test the generic obligation record shape. -/
 def genericMillenniumObligationSkeleton (G : Type) [CompactSimpleGaugeGroup G] :
     GenericMillenniumObligations G := by
-  let _ : CompactSpace G := CompactSimpleGaugeGroup.compact (G := G)
+  let _ : CompactSpace G := CompactGaugeGroup.compact (G := G)
   let torchleanDiag : TorchleanDiagonalProofObligations G :=
     torchleanDiagonalProofObligationsSkeleton G
   let energyBounds : EnergyBoundBundle G :=
@@ -859,8 +859,8 @@ structure GenericMillenniumWitness (G : Type) [CompactSimpleGaugeGroup G] where
 
 /-- Zero-valued generic gauge field used only to check the generic interface shape. -/
 def genericGaugeField (G : Type) [CompactSimpleGaugeGroup G] : GaugeField G := by
-  letI : NormedAddCommGroup (LieAlgebra G) := CompactSimpleGaugeGroup.norm_struct (G := G)
-  letI : NormedSpace ℝ (LieAlgebra G) := CompactSimpleGaugeGroup.space_struct (G := G)
+  letI : NormedAddCommGroup (LieAlgebra G) := CompactGaugeGroup.norm_struct (G := G)
+  letI : NormedSpace ℝ (LieAlgebra G) := CompactGaugeGroup.space_struct (G := G)
   exact
     { connection := fun _ _ => 0
       fieldStrength := fun _ _ _ => 0
@@ -973,6 +973,84 @@ theorem SU3ContinuumEndpointFeed.bridge_obligations_hold
     F.program.lift_obligations.osterwalder_schrader.allObligations ∧
       F.program.lift_obligations.wightman_limit.allObligations := by
   exact ⟨F.os_obligations, F.wightman_obligations⟩
+
+/--
+Alignment data needed to read the continuum quadratic form as the concrete SU(3) QFT
+Hamiltonian quadratic form on vacuum-orthogonal states.
+-/
+structure SU3ContinuumQFTQuadraticAlignment
+    (P : ContinuumMassGapProgramWithActiveSectorEquivalence)
+    (qft : QuantumYangMillsTheory SU3) where
+  stateMap : P.lift_obligations.gaussian_projection.continuumPhysicalSpace → qft.hilbertSpace
+  vacuum_orthogonal_lift : ∀ ψ : qft.hilbertSpace,
+    inner ℝ ψ qft.wightman.vacuum = 0 → ∃ Ψ, stateMap Ψ = ψ
+  normSq_matches : ∀ Ψ,
+    P.lift_obligations.uniform_spectral_bound.continuumNormSq Ψ =
+      inner ℝ (stateMap Ψ) (stateMap Ψ)
+  energy_matches : ∀ Ψ,
+    P.lift_obligations.uniform_spectral_bound.continuumEnergy Ψ =
+      inner ℝ (qft.wightman.hamiltonian (stateMap Ψ)) (stateMap Ψ)
+
+/-- The transported continuum quadratic bound gives the Lean-level quadratic mass gap. -/
+theorem SU3ContinuumQFTQuadraticAlignment.to_hasMassGap
+    {P : ContinuumMassGapProgramWithActiveSectorEquivalence}
+    {qft : QuantumYangMillsTheory SU3}
+    (A : SU3ContinuumQFTQuadraticAlignment P qft) :
+    HasMassGap SU3 qft P.lift_obligations.uniform_spectral_bound.inherited_gap := by
+  constructor
+  · exact P.lift_obligations.uniform_spectral_bound.inherited_gap_pos
+  · intro ψ hψ
+    obtain ⟨Ψ, rfl⟩ := A.vacuum_orthogonal_lift ψ hψ
+    rw [← A.normSq_matches Ψ, ← A.energy_matches Ψ]
+    exact P.lift_obligations.uniform_spectral_bound.quadratic_bound_survives Ψ
+
+/--
+The remaining analytic upgrade from the transported quadratic gap to Mathlib's spectral
+disjointness statement for the concrete Hamiltonian.
+-/
+structure SU3QuadraticToSpectralGapUpgrade
+    (P : ContinuumMassGapProgramWithActiveSectorEquivalence)
+    (qft : QuantumYangMillsTheory SU3) where
+  alignment : SU3ContinuumQFTQuadraticAlignment P qft
+  spectral_upgrade :
+    HasMassGap SU3 qft P.lift_obligations.uniform_spectral_bound.inherited_gap →
+      HasMassGapSpectrum SU3 qft P.lift_obligations.uniform_spectral_bound.inherited_gap
+
+/-- Apply the analytic upgrade to the transported continuum quadratic gap. -/
+theorem SU3QuadraticToSpectralGapUpgrade.to_hasMassGapSpectrum
+    {P : ContinuumMassGapProgramWithActiveSectorEquivalence}
+    {qft : QuantumYangMillsTheory SU3}
+    (U : SU3QuadraticToSpectralGapUpgrade P qft) :
+    HasMassGapSpectrum SU3 qft P.lift_obligations.uniform_spectral_bound.inherited_gap := by
+  exact U.spectral_upgrade U.alignment.to_hasMassGap
+
+/-- Endpoint feed whose spectral claim is forced through the quadratic-to-spectral gate. -/
+structure SU3QuadraticSpectralEndpointFeed where
+  program : ContinuumMassGapProgramWithActiveSectorEquivalence
+  qft : QuantumYangMillsTheory SU3
+  os_obligations : program.lift_obligations.osterwalder_schrader.allObligations
+  wightman_obligations : program.lift_obligations.wightman_limit.allObligations
+  existence : ClayExistence qft
+  gap_upgrade : SU3QuadraticToSpectralGapUpgrade program qft
+  finiteMass : FiniteMassSpectrum SU3 qft
+
+/-- Convert the gated quadratic/spectral feed into the direct endpoint feed. -/
+def SU3QuadraticSpectralEndpointFeed.toContinuumEndpointFeed
+    (F : SU3QuadraticSpectralEndpointFeed) : SU3ContinuumEndpointFeed where
+  program := F.program
+  qft := F.qft
+  os_obligations := F.os_obligations
+  wightman_obligations := F.wightman_obligations
+  existence := F.existence
+  spectralGap := F.gap_upgrade.to_hasMassGapSpectrum
+  finiteMass := F.finiteMass
+
+/-- A completed gated gap feed closes the concrete SU(3) endpoint. -/
+theorem SU3QuadraticSpectralEndpointFeed.proves_target
+    (F : SU3QuadraticSpectralEndpointFeed) :
+    YangMillsExistenceAndMassGap SU3 := by
+  exact MillenniumYangMills.yangMillsExistenceAndMassGap_of_witness
+    F.existence F.gap_upgrade.to_hasMassGapSpectrum F.finiteMass
 
 /-- Convert a concrete continuum endpoint feed into the SU(3)-specialized witness package. -/
 def SU3ContinuumEndpointFeed.toMillenniumWitness

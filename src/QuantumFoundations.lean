@@ -79,32 +79,35 @@ class IsSimpleLieGroup (G : Type) [Group G] [TopologicalSpace G] : Prop where
   no_normal_subgroups :
     ∀ (H : Set G), IsNormalSubgroup H → IsConnected H → H = {1} ∨ H = Set.univ
 
-/-- A compact simple gauge group. -/
-class CompactSimpleGaugeGroup (G : Type) extends Group G, TopologicalSpace G where
+/-- Core compact gauge-group structure used by the current witness and packaging path. -/
+class CompactGaugeGroup (G : Type) extends Group G, TopologicalSpace G where
   lie_algebra : Type
   norm_struct : NormedAddCommGroup lie_algebra
   space_struct : NormedSpace ℝ lie_algebra
   finite_dim : FiniteDimensional ℝ lie_algebra
   compact : CompactSpace G
+
+/-- A compact simple gauge group. -/
+class CompactSimpleGaugeGroup (G : Type) extends CompactGaugeGroup G where
   simple : IsSimpleLieGroup G
 
 /-- Accessor for the Lie algebra of a gauge group. -/
-def LieAlgebra (G : Type) [CompactSimpleGaugeGroup G] : Type :=
-  CompactSimpleGaugeGroup.lie_algebra G
+def LieAlgebra (G : Type) [CompactGaugeGroup G] : Type :=
+  CompactGaugeGroup.lie_algebra G
 
 /-- Connection/gauge field on `ℝ⁴`. -/
-structure GaugeField (G : Type) [CompactSimpleGaugeGroup G] where
+structure GaugeField (G : Type) [CompactGaugeGroup G] where
   connection : Spacetime → LieAlgebra G → LieAlgebra G
   fieldStrength : Spacetime → Spacetime → LieAlgebra G → LieAlgebra G
   action : ℝ
 
 /-- Field strength tensor. -/
-def FieldStrength (G : Type) [CompactSimpleGaugeGroup G] (A : GaugeField G) :
+def FieldStrength (G : Type) [CompactGaugeGroup G] (A : GaugeField G) :
   Spacetime → Spacetime → LieAlgebra G → LieAlgebra G :=
   A.fieldStrength
 
 /-- Yang-Mills action functional. -/
-def YangMillsAction (G : Type) [CompactSimpleGaugeGroup G] (A : GaugeField G) : ℝ :=
+def YangMillsAction (G : Type) [CompactGaugeGroup G] (A : GaugeField G) : ℝ :=
   A.action
 
 /-- Schwartz space of rapidly decreasing smooth functions. -/
