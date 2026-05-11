@@ -5,6 +5,7 @@ import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Geometry.Manifold.Algebra.LieGroup
 import Mathlib.Algebra.Lie.Ideal
+import Mathlib.Algebra.Lie.Semisimple.Defs
 import Mathlib.Algebra.Group.Subgroup.Basic
 import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -202,12 +203,6 @@ noncomputable def SU3.complex3ToReal6LinearEquiv :
     intro r ψ
     ext i
     fin_cases i <;> simp [PiLp.smul_apply]
-    · exact Complex.smul_re r (ψ.ofLp 0)
-    · exact Complex.smul_im r (ψ.ofLp 0)
-    · exact Complex.smul_re r (ψ.ofLp 1)
-    · exact Complex.smul_im r (ψ.ofLp 1)
-    · exact Complex.smul_re r (ψ.ofLp 2)
-    · exact Complex.smul_im r (ψ.ofLp 2)
 
 theorem SU3.complex3ToReal6LinearEquiv_apply
     (ψ : EuclideanSpace ℂ (Fin 3)) :
@@ -505,6 +500,40 @@ theorem no_normal_subgroups_of_lieIdealBridge
       H.Normal → MillenniumYangMillsDefs.IsConnected (H : Set SU3) → H = ⊥ ∨ H = ⊤ := by
   intro H h_normal h_connected
   rcases B.lieIdeal_eq_bot_or_top H h_normal h_connected with h_bot | h_top
+  · exact Or.inl (B.subgroup_eq_bot_of_lieIdeal_eq_bot h_bot)
+  · exact Or.inr (B.subgroup_eq_top_of_lieIdeal_eq_top h_top)
+
+/--
+Bridge data when the Lie-algebra side is already simple in mathlib's sense.
+
+For the final SU(3) proof, the intended model `L` is the corresponding `su(3)` Lie algebra
+(or a proven equivalent presentation, such as the `sl₃` infrastructure). The only remaining
+reflection obligations are that the bottom/top Lie ideals integrate back to bottom/top connected
+normal subgroups.
+-/
+structure ConnectedNormalSubgroupSimpleLieAlgebraBridge
+    (L : Type) [LieRing L] [LieAlgebra ℝ L] [LieAlgebra.IsSimple ℝ L] where
+  lieIdealOf : ∀ H : Subgroup SU3,
+    H.Normal → MillenniumYangMillsDefs.IsConnected (H : Set SU3) → LieIdeal ℝ L
+  subgroup_eq_bot_of_lieIdeal_eq_bot : ∀ {H : Subgroup SU3}
+    {h_normal : H.Normal} {h_connected : MillenniumYangMillsDefs.IsConnected (H : Set SU3)},
+    lieIdealOf H h_normal h_connected = ⊥ → H = ⊥
+  subgroup_eq_top_of_lieIdeal_eq_top : ∀ {H : Subgroup SU3}
+    {h_normal : H.Normal} {h_connected : MillenniumYangMillsDefs.IsConnected (H : Set SU3)},
+    lieIdealOf H h_normal h_connected = ⊤ → H = ⊤
+
+/--
+The SU(3) connected-normal-subgroup statement follows from mathlib `LieAlgebra.IsSimple`
+for a faithful `su(3)` Lie algebra model plus the subgroup/Lie-ideal reflection lemmas.
+-/
+theorem no_normal_subgroups_of_simpleLieAlgebraBridge
+    {L : Type} [LieRing L] [LieAlgebra ℝ L] [LieAlgebra.IsSimple ℝ L]
+    (B : ConnectedNormalSubgroupSimpleLieAlgebraBridge L) :
+    ∀ (H : Subgroup SU3),
+      H.Normal → MillenniumYangMillsDefs.IsConnected (H : Set SU3) → H = ⊥ ∨ H = ⊤ := by
+  intro H h_normal h_connected
+  rcases LieAlgebra.IsSimple.eq_bot_or_eq_top (R := ℝ) (L := L)
+      (B.lieIdealOf H h_normal h_connected) with h_bot | h_top
   · exact Or.inl (B.subgroup_eq_bot_of_lieIdeal_eq_bot h_bot)
   · exact Or.inr (B.subgroup_eq_top_of_lieIdeal_eq_top h_top)
 
