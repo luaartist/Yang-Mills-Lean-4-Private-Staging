@@ -730,6 +730,32 @@ theorem SU3LieAlgebraModel_to_sl_injective :
   apply Subtype.ext
   exact congrArg (fun Z : ↥slComplexLieSubalgebra => (Z : Matrix (Fin 3) (Fin 3) ℂ)) h
 
+/-- The image of the concrete `su(3)` model inside the real-scalars traceless matrices. -/
+noncomputable def su3ImageInSl : LieSubalgebra ℝ ↥slComplexLieSubalgebra :=
+  LieSubalgebra.ofLe su3LieSubalgebra_le_slComplexLieSubalgebra
+
+@[simp]
+lemma mem_su3ImageInSl_iff (A : ↥slComplexLieSubalgebra) :
+    A ∈ su3ImageInSl ↔
+      ((A : Matrix (Fin 3) (Fin 3) ℂ).conjTranspose = -(A : Matrix (Fin 3) (Fin 3) ℂ)) := by
+  unfold su3ImageInSl
+  rw [LieSubalgebra.mem_ofLe]
+  constructor
+  · intro hA
+    exact ((mem_su3LieSubalgebra_iff (A : Matrix (Fin 3) (Fin 3) ℂ)).1 hA).1
+  · intro hA
+    exact (mem_su3LieSubalgebra_iff (A : Matrix (Fin 3) (Fin 3) ℂ)).2
+      ⟨hA, (mem_slComplexLieSubalgebra_iff (A : Matrix (Fin 3) (Fin 3) ℂ)).1 A.property⟩
+
+@[simp]
+theorem SU3LieAlgebraModel_to_sl_range :
+    SU3LieAlgebraModel_to_sl.range = su3ImageInSl :=
+  rfl
+
+/-- The concrete `su(3)` model is Lie-equivalent to its image inside the traceless matrices. -/
+noncomputable def SU3LieAlgebraModel_equiv_image : SU3LieAlgebraModel ≃ₗ⁅ℝ⁆ su3ImageInSl :=
+  LieSubalgebra.equivOfLe su3LieSubalgebra_le_slComplexLieSubalgebra
+
 /--
 Specialization of the generic reduction lemma to the concrete matrix `su(3)` model.
 

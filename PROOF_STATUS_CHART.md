@@ -186,13 +186,13 @@ Current hard markers:
   concrete model is non-Abelian, and [SU3.lean](src/SU3.lean#L701) introduces
   the real-scalars traceless matrix Lie algebra `slComplexLieSubalgebra`.
   [SU3.lean](src/SU3.lean#L719) gives an injective Lie hom from
-  `SU3LieAlgebraModel` into that traceless model, while
-  [SU3.lean](src/SU3.lean#L739) specializes the bridge reduction to
-  `SU3LieAlgebraModel`. The remaining Lie-algebra work is therefore the image
-  characterization/ideal classification side of
-  `LieAlgebra.IsSimple ℝ SU3LieAlgebraModel` directly, or a Lie equivalence from
-  a proved simple presentation into `SU3LieAlgebraModel`, plus the connected
-  normal subgroup to Lie ideal reflection bridge.
+  `SU3LieAlgebraModel` into that traceless model, [SU3.lean](src/SU3.lean#L734)
+  names its image as `su3ImageInSl`, and [SU3.lean](src/SU3.lean#L756) gives the
+  Lie equivalence from `SU3LieAlgebraModel` onto that image. [SU3.lean](src/SU3.lean#L739)
+  specializes the bridge reduction to `SU3LieAlgebraModel`. The remaining
+  Lie-algebra work is therefore the ideal classification side for this image,
+  or a Lie equivalence from a proved simple presentation into `su3ImageInSl`,
+  plus the connected normal subgroup to Lie ideal reflection bridge.
 
 So the repo is currently a checked scaffold with some finite-dimensional
 proof content, not a finished Clay-level proof.
