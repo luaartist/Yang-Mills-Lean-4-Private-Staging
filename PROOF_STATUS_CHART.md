@@ -166,7 +166,9 @@ Current hard markers:
 
 - [Millennium.lean](src/Millennium.lean#L124) defines
   `YangMillsExistenceAndMassGap` as a `Prop`. It is not yet a theorem with a
-  proof term.
+  proof term. [Millennium.lean](src/Millennium.lean#L129) now provides only the
+  introduction theorem from an already-supplied witness; it does not construct
+  that witness.
 - [QuantumInfinityHarness.lean](src/QuantumInfinityHarness.lean#L27) contains
   `ContinuumLiftObligations`, which is a structure recording what must be shown.
 - [ContinuumMassGapProgram.lean](src/ContinuumMassGapProgram.lean#L77) contains
@@ -176,8 +178,7 @@ Current hard markers:
 - [ExploratoryGenericPrograms.lean](src/ExploratoryGenericPrograms.lean) is an
   explicitly exploratory program layer for generic-in-`G` interface tests, not
   final theorem content.
-- [SU3.lean](src/SU3.lean#L471) and [SU3.lean](src/SU3.lean#L478) still contain
-  axioms.
+- [SU3.lean](src/SU3.lean#L472) and [SU3.lean](src/SU3.lean#L480) still contain
 
 So the repo is currently a checked scaffold with some finite-dimensional
 proof content, not a finished Clay-level proof.

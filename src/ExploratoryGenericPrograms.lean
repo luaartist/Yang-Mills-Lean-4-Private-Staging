@@ -911,7 +911,8 @@ theorem GenericMillenniumWitness.proves_target
     {G : Type} [CompactSimpleGaugeGroup G]
     (W : GenericMillenniumWitness G) :
     YangMillsExistenceAndMassGap G := by
-  exact ⟨W.qft, W.gap, W.existence, W.spectralGap, W.finiteMass⟩
+  exact MillenniumYangMills.yangMillsExistenceAndMassGap_of_witness
+    W.existence W.spectralGap W.finiteMass
 
 /-- Interface test: the reverse-direction scaffold can be stated uniformly in `G`. -/
 theorem reverse_direction_scaffold_has_generic_shape

@@ -125,4 +125,14 @@ def YangMillsExistenceAndMassGap (G : Type) [CompactSimpleGaugeGroup G] : Prop :
   ∃ (qft : QuantumYangMillsTheory G) (Δ : ℝ),
     ClayExistence qft ∧ HasMassGapSpectrum G qft Δ ∧ FiniteMassSpectrum G qft
 
+/-- Introduce the Millennium target from a concrete quantum Yang-Mills witness. -/
+theorem yangMillsExistenceAndMassGap_of_witness
+    {G : Type} [CompactSimpleGaugeGroup G]
+    {qft : QuantumYangMillsTheory G} {Δ : ℝ}
+    (hExistence : ClayExistence qft)
+    (hGap : HasMassGapSpectrum G qft Δ)
+    (hFinite : FiniteMassSpectrum G qft) :
+    YangMillsExistenceAndMassGap G := by
+  exact ⟨qft, Δ, hExistence, hGap, hFinite⟩
+
 end MillenniumYangMills
