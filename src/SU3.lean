@@ -603,6 +603,64 @@ structure su3_LieAlgebra where
   anti_hermitian : matrix.conjTranspose = -matrix
   traceless : matrix.trace = 0
 
+/-- The concrete `su(3)` Lie subalgebra inside `3 × 3` complex matrices, viewed over `ℝ`. -/
+def su3LieSubalgebra : LieSubalgebra ℝ (Matrix (Fin 3) (Fin 3) ℂ) where
+  carrier := {A | A.conjTranspose = -A ∧ A.trace = 0}
+  add_mem' := by
+    intro A B hA hB
+    constructor
+    · calc
+        (A + B).conjTranspose = A.conjTranspose + B.conjTranspose := by simp
+        _ = -A + -B := by rw [hA.1, hB.1]
+        _ = -(A + B) := by abel
+    · simp [Matrix.trace_add, hA.2, hB.2]
+  zero_mem' := by
+    simp
+  smul_mem' := by
+    intro r A hA
+    constructor
+    · change (r • A).conjTranspose = -(r • A)
+      rw [Matrix.conjTranspose_smul, hA.1, star_trivial]
+      simp
+    · change Matrix.trace (r • A) = 0
+      rw [Matrix.trace_smul, hA.2]
+      simp
+  lie_mem' := by
+    intro A B hA hB
+    constructor
+    · change (A * B - B * A).conjTranspose = -(A * B - B * A)
+      calc
+        (A * B - B * A).conjTranspose
+            = B.conjTranspose * A.conjTranspose - A.conjTranspose * B.conjTranspose := by
+                simp [Matrix.conjTranspose_sub, Matrix.conjTranspose_mul]
+        _ = B * A - A * B := by rw [hA.1, hB.1]; simp
+        _ = -(A * B - B * A) := by abel
+    · change Matrix.trace (A * B - B * A) = 0
+      rw [Matrix.trace_sub, Matrix.trace_mul_comm B A]
+      abel
+
+@[simp]
+lemma mem_su3LieSubalgebra_iff (A : Matrix (Fin 3) (Fin 3) ℂ) :
+    A ∈ su3LieSubalgebra ↔ A.conjTranspose = -A ∧ A.trace = 0 :=
+  Iff.rfl
+
+/-- The concrete local `su(3)` model that the remaining subgroup-to-ideal bridge should target. -/
+abbrev SU3LieAlgebraModel : Type := ↥su3LieSubalgebra
+
+/--
+Specialization of the generic reduction lemma to the concrete matrix `su(3)` model.
+
+After this point the remaining work is no longer to choose a Lie algebra model, but to build the
+connected-normal-subgroup-to-Lie-ideal bridge and prove simplicity for this model.
+-/
+theorem no_normal_subgroups_of_su3LieAlgebraBridge
+    [LieAlgebra.IsSimple ℝ SU3LieAlgebraModel]
+    (B : @SU3Assumptions.ConnectedNormalSubgroupSimpleLieAlgebraBridge SU3LieAlgebraModel
+      inferInstance inferInstance inferInstance) :
+    ∀ (H : Subgroup SU3),
+      H.Normal → MillenniumYangMillsDefs.IsConnected (H : Set SU3) → H = ⊥ ∨ H = ⊤ :=
+  SU3Assumptions.no_normal_subgroups_of_simpleLieAlgebraBridge (L := SU3LieAlgebraModel) B
+
 instance : CompactSpace SU3 := SU3Assumptions.compact
 
 noncomputable instance : CompactGaugeGroup SU3 where

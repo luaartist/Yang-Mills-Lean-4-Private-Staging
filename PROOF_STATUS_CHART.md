@@ -73,7 +73,7 @@ Current size markers:
 - `YangMills.lean`: 13 lines
 - `ClayLadderSteps.lean`: 58 lines
 - `ActiveSectorEquivalence.lean`: 536 lines
-- `SU3.lean`: 511 lines
+- `SU3.lean`: 689 lines
 - `Quantum.lean`: 2 lines
 
 These numbers explain the current navigability problem. The repository is no
@@ -178,7 +178,13 @@ Current hard markers:
 - [ExploratoryGenericPrograms.lean](src/ExploratoryGenericPrograms.lean) is an
   explicitly exploratory program layer for generic-in-`G` interface tests, not
   final theorem content.
-- [SU3.lean](src/SU3.lean#L472) and [SU3.lean](src/SU3.lean#L480) still contain
+- [SU3.lean](src/SU3.lean#L542) still contains
+  `SU3Assumptions.no_normal_subgroups` as the remaining local structural axiom.
+  [SU3.lean](src/SU3.lean#L607) now fixes the target Lie algebra as the concrete
+  matrix model `su3LieSubalgebra`, and [SU3.lean](src/SU3.lean#L656) specializes
+  the bridge reduction to `SU3LieAlgebraModel`. The remaining work is therefore
+  the proof of `LieAlgebra.IsSimple ℝ SU3LieAlgebraModel` plus the connected
+  normal subgroup to Lie ideal reflection bridge, not the choice of Lie model.
 
 So the repo is currently a checked scaffold with some finite-dimensional
 proof content, not a finished Clay-level proof.
