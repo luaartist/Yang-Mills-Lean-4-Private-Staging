@@ -173,6 +173,12 @@ Current hard markers:
   `ContinuumLiftObligations`, which is a structure recording what must be shown.
 - [ContinuumMassGapProgram.lean](src/ContinuumMassGapProgram.lean#L77) contains
   `ContinuumMassGapProgram`, which is packaging, not the final Millennium theorem.
+  [ContinuumMassGapProgram.lean](src/ContinuumMassGapProgram.lean#L141) now also
+  exposes the generic `ContinuumQFTQuadraticAlignment`,
+  `ContinuumQFTSpectralUpgrade`, and `ContinuumQFTEndpointFeed` bridge. This is
+  the checked seam from a completed continuum/QFT feed into
+  `CoreYangMillsExistenceAndMassGap`, but it still requires the concrete QFT
+  existence, spectral gap, finite-mass, and quadratic-to-spectral data.
 - [MassGapPackaging.lean](src/MassGapPackaging.lean#L11) defines the abstract
   `HasMassGap` predicate, but does not supply the final Clay-level proof.
 - [ExploratoryGenericPrograms.lean](src/ExploratoryGenericPrograms.lean) is an

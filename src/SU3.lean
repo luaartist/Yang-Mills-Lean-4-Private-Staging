@@ -747,6 +747,20 @@ lemma mem_su3ImageInSl_iff (A : ↥slComplexLieSubalgebra) :
     exact (mem_su3LieSubalgebra_iff (A : Matrix (Fin 3) (Fin 3) ℂ)).2
       ⟨hA, (mem_slComplexLieSubalgebra_iff (A : Matrix (Fin 3) (Fin 3) ℂ)).1 A.property⟩
 
+/-- A standard name for the anti-Hermitian real form inside the real traceless matrix Lie algebra. -/
+noncomputable def antiHermitianRealFormInSl : LieSubalgebra ℝ ↥slComplexLieSubalgebra :=
+  su3ImageInSl
+
+@[simp]
+lemma mem_antiHermitianRealFormInSl_iff (A : ↥slComplexLieSubalgebra) :
+    A ∈ antiHermitianRealFormInSl ↔
+      ((A : Matrix (Fin 3) (Fin 3) ℂ).conjTranspose = -(A : Matrix (Fin 3) (Fin 3) ℂ)) := by
+  exact mem_su3ImageInSl_iff A
+
+theorem su3ImageInSl_eq_antiHermitianRealFormInSl :
+    su3ImageInSl = antiHermitianRealFormInSl := by
+  rfl
+
 @[simp]
 theorem SU3LieAlgebraModel_to_sl_range :
     SU3LieAlgebraModel_to_sl.range = su3ImageInSl :=
@@ -755,6 +769,18 @@ theorem SU3LieAlgebraModel_to_sl_range :
 /-- The concrete `su(3)` model is Lie-equivalent to its image inside the traceless matrices. -/
 noncomputable def SU3LieAlgebraModel_equiv_image : SU3LieAlgebraModel ≃ₗ⁅ℝ⁆ su3ImageInSl :=
   LieSubalgebra.equivOfLe su3LieSubalgebra_le_slComplexLieSubalgebra
+
+/-- Simplicity of the concrete `su(3)` model transports to its image in the traceless matrices. -/
+theorem isSimple_su3ImageInSl_of_isSimple_model
+    [LieAlgebra.IsSimple ℝ SU3LieAlgebraModel] :
+    LieAlgebra.IsSimple ℝ su3ImageInSl :=
+  SU3Assumptions.isSimple_of_lieEquiv SU3LieAlgebraModel_equiv_image
+
+/-- Simplicity of the image in the traceless matrices transports back to the concrete `su(3)` model. -/
+theorem isSimple_model_of_isSimple_su3ImageInSl
+    [LieAlgebra.IsSimple ℝ su3ImageInSl] :
+    LieAlgebra.IsSimple ℝ SU3LieAlgebraModel :=
+  SU3Assumptions.isSimple_of_lieEquiv SU3LieAlgebraModel_equiv_image.symm
 
 /--
 Specialization of the generic reduction lemma to the concrete matrix `su(3)` model.

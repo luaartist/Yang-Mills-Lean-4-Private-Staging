@@ -555,11 +555,16 @@ theorem ContinuumLiftObligations.ofIdentityReflectionBridge_allObligations_of_st
     h_covariance h_symmetry h_clustering h_reconstruction
 
 /--
-Concrete continuum package using the endomorphism algebra on the continuum Hilbert space,
-the identity-reflection OS witness, an actual Schwinger-family witness from the
-continuum field content, a Poincare witness induced by the Wightman representation,
-a positive-energy witness coming from a promoted continuum Hamiltonian, and the
-Wightman locality witness for microcausality.
+Concrete continuum package using an explicit vacuum-cyclicity witness on the
+continuum Hilbert space, the identity-reflection OS witness, an actual
+Schwinger-family witness from the continuum field content, a Poincare witness
+induced by the Wightman representation, a positive-energy witness coming from a
+promoted continuum Hamiltonian, and the Wightman locality witness for
+microcausality.
+
+The universal endomorphism cyclicity instance remains available as exploratory
+scaffolding, but this Clay-facing bridge requires the cyclicity witness to be
+provided explicitly.
 -/
 def ContinuumLiftObligations.ofConcreteIdentityReflectionBridge
     {A : DirectedApproximationSystem}
@@ -580,7 +585,8 @@ def ContinuumLiftObligations.ofConcreteIdentityReflectionBridge
       σ.spectral_gap * continuumNormSq Ψ ≤ continuumEnergy Ψ)
     (h_continuumHamiltonian_positive : continuumHamiltonianLift.operator.IsPositive)
     (schwinger_symmetry :
-      SchwingerSymmetryWitness (EuclideanGreenFunctionWitness.ofWightmanAxioms Φ)) :
+      SchwingerSymmetryWitness (EuclideanGreenFunctionWitness.ofWightmanAxioms Φ))
+    (vacuum_cyclic_in_limit : VacuumCyclicWitness) :
     ContinuumLiftObligations :=
   let os_data :=
     ConcreteOsterwalderSchraderData.ofWightmanCompatibility
@@ -598,8 +604,7 @@ def ContinuumLiftObligations.ofConcreteIdentityReflectionBridge
     (PositiveEnergyWitness.ofPromotedContinuumHamiltonian
       G continuumHamiltonianLift h_continuumHamiltonian_positive)
     (MicrocausalityWitness.ofWightmanAxioms Φ)
-    (VacuumCyclicWitness.ofInstance G.continuumPhysicalSpace
-      (Module.End ℝ G.continuumPhysicalSpace))
+    vacuum_cyclic_in_limit
 
 theorem ContinuumLiftObligations.ofConcreteIdentityReflectionBridge_allObligations
     {A : DirectedApproximationSystem}
@@ -620,20 +625,21 @@ theorem ContinuumLiftObligations.ofConcreteIdentityReflectionBridge_allObligatio
       σ.spectral_gap * continuumNormSq Ψ ≤ continuumEnergy Ψ)
     (h_continuumHamiltonian_positive : continuumHamiltonianLift.operator.IsPositive)
     (schwinger_symmetry :
-      SchwingerSymmetryWitness (EuclideanGreenFunctionWitness.ofWightmanAxioms Φ)) :
+      SchwingerSymmetryWitness (EuclideanGreenFunctionWitness.ofWightmanAxioms Φ))
+    (vacuum_cyclic_in_limit : VacuumCyclicWitness) :
     (ContinuumLiftObligations.ofConcreteIdentityReflectionBridge
       G Φ compatibility σ continuumHamiltonian continuumHamiltonianLift continuumNormSq continuumEnergy
       h_gap_eq_finite h_quadratic_bound h_continuumHamiltonian_positive
-      schwinger_symmetry).osterwalder_schrader.allObligations ∧
+      schwinger_symmetry vacuum_cyclic_in_limit).osterwalder_schrader.allObligations ∧
     (ContinuumLiftObligations.ofConcreteIdentityReflectionBridge
       G Φ compatibility σ continuumHamiltonian continuumHamiltonianLift continuumNormSq continuumEnergy
       h_gap_eq_finite h_quadratic_bound h_continuumHamiltonian_positive
-      schwinger_symmetry).wightman_limit.allObligations := by
+      schwinger_symmetry vacuum_cyclic_in_limit).wightman_limit.allObligations := by
   simpa [ContinuumLiftObligations.ofConcreteIdentityReflectionBridge,
     ConcreteOsterwalderSchraderData.ofWightmanCompatibility,
     ReconstructedHilbertSpaceWitness.holds,
     ReconstructedHilbertSpaceWitness.ofHilbertSpace] using
-    (ContinuumLiftObligations.ofIdentityReflectionBridge_allObligations_of_stepD_instance
+    (ContinuumLiftObligations.ofIdentityReflectionBridge_allObligations
       (A := A) (Alg := Module.End ℝ G.continuumPhysicalSpace) G σ continuumHamiltonian
       continuumNormSq continuumEnergy h_gap_eq_finite h_quadratic_bound
       (EuclideanGreenFunctionWitness.ofWightmanAxioms Φ)
@@ -647,6 +653,7 @@ theorem ContinuumLiftObligations.ofConcreteIdentityReflectionBridge_allObligatio
       (PositiveEnergyWitness.ofPromotedContinuumHamiltonian
         G continuumHamiltonianLift h_continuumHamiltonian_positive)
       (MicrocausalityWitness.ofWightmanAxioms Φ)
+      vacuum_cyclic_in_limit
       (EuclideanCovarianceWitness.ofCompatibility compatibility).invariant_true
       (SchwingerSymmetryWitness.holds_proof schwinger_symmetry)
       (ClusteringWitness.ofCompatibility compatibility).clustering_rate_pos
@@ -674,7 +681,8 @@ noncomputable def ContinuumLiftObligations.ofConcreteQuantumYangMillsTheoryBridg
     (h_quadratic_bound : ∀ Ψ : G.continuumPhysicalSpace,
       σ.spectral_gap * continuumNormSq Ψ ≤ continuumEnergy Ψ)
     (schwinger_symmetry :
-      SchwingerSymmetryWitness (EuclideanGreenFunctionWitness.ofWightmanAxioms Φ)) :
+      SchwingerSymmetryWitness (EuclideanGreenFunctionWitness.ofWightmanAxioms Φ))
+    (vacuum_cyclic_in_limit : VacuumCyclicWitness) :
     ContinuumLiftObligations := by
   let continuumHamiltonian : G.continuumPhysicalSpace → G.continuumPhysicalSpace :=
     WightmanAxioms.hamiltonian (Φ := Φ)
@@ -693,6 +701,7 @@ noncomputable def ContinuumLiftObligations.ofConcreteQuantumYangMillsTheoryBridg
     h_gap_eq_finite h_quadratic_bound
     h_continuumHamiltonian_positive
     schwinger_symmetry
+    vacuum_cyclic_in_limit
 
 theorem ContinuumLiftObligations.ofConcreteQuantumYangMillsTheoryBridge_allObligations
     {A : DirectedApproximationSystem}
@@ -710,15 +719,16 @@ theorem ContinuumLiftObligations.ofConcreteQuantumYangMillsTheoryBridge_allOblig
     (h_quadratic_bound : ∀ Ψ : G.continuumPhysicalSpace,
       σ.spectral_gap * continuumNormSq Ψ ≤ continuumEnergy Ψ)
     (schwinger_symmetry :
-      SchwingerSymmetryWitness (EuclideanGreenFunctionWitness.ofWightmanAxioms Φ)) :
+      SchwingerSymmetryWitness (EuclideanGreenFunctionWitness.ofWightmanAxioms Φ))
+    (vacuum_cyclic_in_limit : VacuumCyclicWitness) :
     (ContinuumLiftObligations.ofConcreteQuantumYangMillsTheoryBridge
       G Φ compatibility σ continuumNormSq continuumEnergy
       h_gap_eq_finite h_quadratic_bound
-      schwinger_symmetry).osterwalder_schrader.allObligations ∧
+      schwinger_symmetry vacuum_cyclic_in_limit).osterwalder_schrader.allObligations ∧
     (ContinuumLiftObligations.ofConcreteQuantumYangMillsTheoryBridge
       G Φ compatibility σ continuumNormSq continuumEnergy
       h_gap_eq_finite h_quadratic_bound
-      schwinger_symmetry).wightman_limit.allObligations := by
+      schwinger_symmetry vacuum_cyclic_in_limit).wightman_limit.allObligations := by
   let continuumHamiltonian : G.continuumPhysicalSpace → G.continuumPhysicalSpace :=
     WightmanAxioms.hamiltonian (Φ := Φ)
   let continuumHamiltonianOperator : LinearOperator G.continuumPhysicalSpace :=
@@ -736,4 +746,5 @@ theorem ContinuumLiftObligations.ofConcreteQuantumYangMillsTheoryBridge_allOblig
       qftHamiltonianLift continuumNormSq continuumEnergy
       h_gap_eq_finite h_quadratic_bound
       h_continuumHamiltonian_positive
-      schwinger_symmetry)
+      schwinger_symmetry
+      vacuum_cyclic_in_limit)
