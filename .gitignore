@@ -6,3 +6,6 @@ lake-packages/
 .lake/
 __pycache__/
 *.pyc
+
+# Local exploratory TorchLean/JEPA bridge scratchpad.
+src/PointCloudBlowup.lean
