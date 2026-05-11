@@ -933,6 +933,63 @@ theorem SU3MillenniumWitness.proves_target
     YangMillsExistenceAndMassGap SU3 := by
   exact GenericMillenniumWitness.proves_target (G := SU3) W
 
+/--
+Concrete feed from the active-sector continuum bridge into the SU(3) Millennium endpoint.
+
+The finite/continuum program carries the inherited gap and reconstruction obligations; the
+endpoint still demands the exact spectral formulation for a concrete SU(3) QFT. This record keeps
+those two sides adjacent so the certificate gap and the QFT claim have to agree explicitly.
+-/
+structure SU3ContinuumEndpointFeed where
+  program : ContinuumMassGapProgramWithActiveSectorEquivalence
+  qft : QuantumYangMillsTheory SU3
+  os_obligations : program.lift_obligations.osterwalder_schrader.allObligations
+  wightman_obligations : program.lift_obligations.wightman_limit.allObligations
+  existence : ClayExistence qft
+  spectralGap :
+    HasMassGapSpectrum SU3 qft program.lift_obligations.uniform_spectral_bound.inherited_gap
+  finiteMass : FiniteMassSpectrum SU3 qft
+
+/-- The endpoint-feed gap is exactly the checked finite projected gap. -/
+theorem SU3ContinuumEndpointFeed.gap_eq_finiteProjectedGap
+    (F : SU3ContinuumEndpointFeed) :
+    F.program.lift_obligations.uniform_spectral_bound.inherited_gap =
+      finiteProjectedGapCertificate.gap :=
+  F.program.lift_obligations.uniform_spectral_bound.inherited_gap_eq_finite_gap
+
+/-- The endpoint-feed gap agrees with the active-sector finite certificate bundled in the program. -/
+theorem SU3ContinuumEndpointFeed.gap_eq_activeSectorBundleGap
+    (F : SU3ContinuumEndpointFeed) :
+    F.program.lift_obligations.uniform_spectral_bound.inherited_gap =
+      F.program.finite_bundle.projected_gap.gap := by
+  calc
+    F.program.lift_obligations.uniform_spectral_bound.inherited_gap =
+        finiteProjectedGapCertificate.gap := F.gap_eq_finiteProjectedGap
+    _ = F.program.finite_bundle.projected_gap.gap := F.program.finite_bundle_gap_eq_current.symm
+
+/-- The continuum side of the endpoint feed has discharged its reconstruction obligations. -/
+theorem SU3ContinuumEndpointFeed.bridge_obligations_hold
+    (F : SU3ContinuumEndpointFeed) :
+    F.program.lift_obligations.osterwalder_schrader.allObligations ∧
+      F.program.lift_obligations.wightman_limit.allObligations := by
+  exact ⟨F.os_obligations, F.wightman_obligations⟩
+
+/-- Convert a concrete continuum endpoint feed into the SU(3)-specialized witness package. -/
+def SU3ContinuumEndpointFeed.toMillenniumWitness
+    (F : SU3ContinuumEndpointFeed) : SU3MillenniumWitness where
+  obligations := genericMillenniumObligationSkeleton SU3
+  qft := F.qft
+  gap := F.program.lift_obligations.uniform_spectral_bound.inherited_gap
+  existence := F.existence
+  spectralGap := F.spectralGap
+  finiteMass := F.finiteMass
+
+/-- A completed SU(3) continuum endpoint feed closes the concrete Millennium endpoint. -/
+theorem SU3ContinuumEndpointFeed.proves_target
+    (F : SU3ContinuumEndpointFeed) :
+    YangMillsExistenceAndMassGap SU3 := by
+  exact F.toMillenniumWitness.proves_target
+
 /-- Interface test: the reverse-direction scaffold can be stated uniformly in `G`. -/
 theorem reverse_direction_scaffold_has_generic_shape
     (G : Type) [CompactSimpleGaugeGroup G] :
