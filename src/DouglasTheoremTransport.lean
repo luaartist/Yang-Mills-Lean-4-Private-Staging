@@ -768,6 +768,55 @@ theorem FullDouglasTransport.completes_a1_from_composite_continuum
     T.a1_jentzsch_from_spectral
     T.a1_continuum_survives_from_step5
 
+/--
+Install the Douglas W5/W6 transport outputs into the hardened endpoint wrapper
+once the two Wightman-limit installation equalities are supplied.
+-/
+def FullDouglasTransport.toHardenedEndpointInputs
+    {G : Type} [CompactSimpleGaugeGroup G] {d : ℕ}
+    {I : MassGapBForwardChain.EndpointInputs G}
+    (T : FullDouglasTransport G I.qft.hilbertSpace d)
+    (w5_installed : I.lift.wightman_limit.vacuum_unique_in_limit =
+      T.w5.toConcrete.toVacuumUniqueWitness)
+    (w6_installed : I.lift.wightman_limit.regularity_in_limit =
+      T.w6.toConcrete.toRegularityWitness) :
+    Tier2HardenedBridge.HardenedEndpointInputs G where
+  base := I
+  w5_data := T.w5.toConcrete
+  w6_data := T.w6.toConcrete
+  w5_installed := w5_installed
+  w6_installed := w6_installed
+
+/--
+From a base endpoint package plus Douglas-installed W5/W6 equalities, recover
+the hardened extended-Wightman obligations required by the endpoint chain.
+-/
+theorem FullDouglasTransport.extended_wightman_from_base_and_install
+    {G : Type} [CompactSimpleGaugeGroup G] {d : ℕ}
+    {I : MassGapBForwardChain.EndpointInputs G}
+    (T : FullDouglasTransport G I.qft.hilbertSpace d)
+    (w5_installed : I.lift.wightman_limit.vacuum_unique_in_limit =
+      T.w5.toConcrete.toVacuumUniqueWitness)
+    (w6_installed : I.lift.wightman_limit.regularity_in_limit =
+      T.w6.toConcrete.toRegularityWitness) :
+    I.lift.wightman_limit.extendedObligations :=
+  (T.toHardenedEndpointInputs (I := I) w5_installed w6_installed).extendedWightmanObligations
+
+/--
+Direct Clay-target closure once a base endpoint package is given and Douglas
+W5/W6 outputs are installed into the same Wightman-limit slot.
+-/
+theorem FullDouglasTransport.proves_target_from_base_and_install
+    {G : Type} [CompactSimpleGaugeGroup G] {d : ℕ}
+    {I : MassGapBForwardChain.EndpointInputs G}
+    (T : FullDouglasTransport G I.qft.hilbertSpace d)
+    (w5_installed : I.lift.wightman_limit.vacuum_unique_in_limit =
+      T.w5.toConcrete.toVacuumUniqueWitness)
+    (w6_installed : I.lift.wightman_limit.regularity_in_limit =
+      T.w6.toConcrete.toRegularityWitness) :
+    YangMillsExistenceAndMassGap G :=
+  (T.toHardenedEndpointInputs (I := I) w5_installed w6_installed).proves_target
+
 /-- The W5 concrete data is valid (non-template source). -/
 theorem FullDouglasTransport.w5_concrete_valid
     {G : Type} [CompactSimpleGaugeGroup G]
