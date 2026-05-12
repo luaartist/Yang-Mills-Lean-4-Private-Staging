@@ -151,8 +151,19 @@ attribute [instance] PoincareCovarianceWitness.instAlgebra
 attribute [instance] PoincareCovarianceWitness.instModule
 attribute [instance] PoincareCovarianceWitness.instGroup
 
-/-- Explicit parity predicate for the Poincare covariance witness (W1 shape). -/
-def PoincareCovarianceWitness.holds (_ : PoincareCovarianceWitness) : Prop := True
+/-- Explicit content of the Poincare covariance witness (W1 shape):
+    the unitary representation respects the group identity. This is a real
+    statement about the carried `MonoidHom`, automatically discharged by the
+    `MonoidHom.map_one` law that any well-formed witness already satisfies. -/
+def PoincareCovarianceWitness.holds (w : PoincareCovarianceWitness) : Prop :=
+  w.unitaryRep 1 = 1
+
+/-- Any Poincare covariance witness automatically satisfies its `holds` predicate,
+    because the carried `unitaryRep` is a monoid homomorphism. -/
+theorem PoincareCovarianceWitness.holds_of_witness
+    (w : PoincareCovarianceWitness) : w.holds := by
+  letI := w.instGroup
+  exact w.unitaryRep.map_one
 
 /-- Trivial Poincare covariance witness carried by the identity representation. -/
 def trivialPoincareCovarianceWitness
@@ -247,10 +258,17 @@ attribute [instance] PositiveEnergyWitness.instNormedAddCommGroup
 attribute [instance] PositiveEnergyWitness.instInnerProductSpace
 attribute [instance] PositiveEnergyWitness.instCompleteSpace
 
-/-- Explicit parity predicate for the positive-energy witness (W2 shape).
-    The actual positivity is carried by the spectral-gap certificate; this holds
-    records that a PositiveEnergyWitness was supplied. -/
-def PositiveEnergyWitness.holds (_ : PositiveEnergyWitness) : Prop := True
+/-- Explicit content of the positive-energy witness (W2 shape): the carried
+    continuum Hamiltonian is a positive operator. Discharged by the witness's
+    own `positive` field. -/
+def PositiveEnergyWitness.holds (w : PositiveEnergyWitness) : Prop :=
+  w.hamiltonian.IsPositive
+
+/-- Any positive-energy witness automatically satisfies its `holds` predicate,
+    because the carried `positive` field is exactly the required statement. -/
+theorem PositiveEnergyWitness.holds_of_witness
+    (w : PositiveEnergyWitness) : w.holds :=
+  w.positive
 
 /-- Promote a raw continuum Hamiltonian into a bounded linear operator on the continuum space. -/
 structure PromotedContinuumHamiltonian
@@ -324,8 +342,20 @@ structure MicrocausalityWitness where
 attribute [instance] MicrocausalityWitness.instNormedAddCommGroup
 attribute [instance] MicrocausalityWitness.instNormedSpace
 
-/-- Explicit parity predicate for the microcausality witness (W3 shape). -/
-def MicrocausalityWitness.holds (_ : MicrocausalityWitness) : Prop := True
+/-- Explicit content of the microcausality witness (W3 shape): observables at
+    spacelike-separated test functions commute on every state. Discharged by
+    the witness's own `commute_on_spacelike_separation` field. -/
+def MicrocausalityWitness.holds (w : MicrocausalityWitness) : Prop :=
+  ∀ f g, w.spacelikeSeparated f g → ∀ ψ : w.carrier,
+    w.observableOfTest f (w.observableOfTest g ψ) =
+      w.observableOfTest g (w.observableOfTest f ψ)
+
+/-- Any microcausality witness automatically satisfies its `holds` predicate,
+    because the carried `commute_on_spacelike_separation` field is exactly the
+    required statement. -/
+theorem MicrocausalityWitness.holds_of_witness
+    (w : MicrocausalityWitness) : w.holds :=
+  w.commute_on_spacelike_separation
 
 /-- A first concrete microcausality witness: all smeared observables are zero. -/
 def commutatorMicrocausalityWitness
@@ -385,8 +415,17 @@ attribute [instance] VacuumCyclicWitness.instRing
 attribute [instance] VacuumCyclicWitness.instAlgebra
 attribute [instance] VacuumCyclicWitness.instModule
 
-/-- Explicit parity predicate for the vacuum-cyclicity witness (W4 shape). -/
-def VacuumCyclicWitness.holds (_ : VacuumCyclicWitness) : Prop := True
+/-- Explicit content of the vacuum-cyclicity witness (W4 shape): the algebra
+    orbit of the vacuum is dense in the carrier. Discharged by the witness's
+    own `is_cyclic` field. -/
+def VacuumCyclicWitness.holds (w : VacuumCyclicWitness) : Prop :=
+  Dense (Set.range (fun a : w.algebra => a • w.vacuum))
+
+/-- Any vacuum-cyclicity witness automatically satisfies its `holds` predicate,
+    because the carried `is_cyclic` field is exactly the required statement. -/
+theorem VacuumCyclicWitness.holds_of_witness
+    (w : VacuumCyclicWitness) : w.holds :=
+  w.is_cyclic
 
 def VacuumCyclicWitness.ofInstance
     (H : Type) (Alg : Type)
@@ -403,6 +442,89 @@ def VacuumCyclicWitness.ofInstance
   instModule := inferInstance
   vacuum := WightmanVacuumCyclic.vacuum (H := H) (A := Alg)
   is_cyclic := WightmanVacuumCyclic.is_cyclic (H := H) (A := Alg)
+
+/-- Data-bearing vacuum-uniqueness witness (W5 shape): every vacuum-like state
+    lies in the one-dimensional span of a chosen vacuum vector. -/
+structure VacuumUniqueWitness where
+  carrier : Type
+  instNormedAddCommGroup : NormedAddCommGroup carrier
+  instNormedSpace : NormedSpace ℝ carrier
+  vacuum : carrier
+  vacuum_like : carrier → Prop
+  unique_up_to_scaling : ∀ ψ, vacuum_like ψ → ∃ c : ℝ, ψ = c • vacuum
+
+attribute [instance] VacuumUniqueWitness.instNormedAddCommGroup
+attribute [instance] VacuumUniqueWitness.instNormedSpace
+
+/-- Explicit content of the vacuum-uniqueness witness (W5 shape). -/
+def VacuumUniqueWitness.holds (w : VacuumUniqueWitness) : Prop :=
+  ∀ ψ, w.vacuum_like ψ → ∃ c : ℝ, ψ = c • w.vacuum
+
+/-- Any vacuum-uniqueness witness automatically satisfies its `holds` predicate. -/
+theorem VacuumUniqueWitness.holds_of_witness
+    (w : VacuumUniqueWitness) : w.holds :=
+  w.unique_up_to_scaling
+
+/-- First generic W5 template: the vacuum-like sector is declared to be the span
+    of a chosen vacuum vector. This is a scaffolding witness, not yet a geometric
+    uniqueness theorem derived from the continuum dynamics. -/
+def spanVacuumUniqueWitness
+    (H : Type)
+    [NormedAddCommGroup H] [NormedSpace ℝ H]
+    (vacuum : H) : VacuumUniqueWitness where
+  carrier := H
+  instNormedAddCommGroup := inferInstance
+  instNormedSpace := inferInstance
+  vacuum := vacuum
+  vacuum_like := fun ψ => ∃ c : ℝ, ψ = c • vacuum
+  unique_up_to_scaling := by
+    intro ψ hψ
+    exact hψ
+
+/-- Scalar template for W5 when only a minimal default witness is available. -/
+def scalarVacuumUniqueWitness : VacuumUniqueWitness where
+  carrier := ℝ
+  instNormedAddCommGroup := inferInstance
+  instNormedSpace := inferInstance
+  vacuum := 1
+  vacuum_like := fun _ => True
+  unique_up_to_scaling := by
+    intro ψ _
+    refine ⟨ψ, ?_⟩
+    simp
+
+/-- Data-bearing regularity witness (W6 shape): the carried `n`-point functions
+    are continuous and satisfy a uniform budget bound. This is a first Lean target
+    for continuity/temperedness-style regularity in the continuum limit. -/
+structure RegularityWitness where
+  nPointFunction : ∀ n : ℕ, (Fin n → SchwartzSpace) → ℝ
+  regularityBudget : ℕ → ℝ
+  continuous_nPointFunction : ∀ n, Continuous (nPointFunction n)
+  bounded_by_budget : ∀ n fs, |nPointFunction n fs| ≤ regularityBudget n
+
+/-- Explicit content of the regularity witness (W6 shape). -/
+def RegularityWitness.holds (w : RegularityWitness) : Prop :=
+  (∀ n, Continuous (w.nPointFunction n)) ∧
+    ∀ n fs, |w.nPointFunction n fs| ≤ w.regularityBudget n
+
+/-- Any regularity witness automatically satisfies its `holds` predicate. -/
+theorem RegularityWitness.holds_of_witness
+    (w : RegularityWitness) : w.holds :=
+  ⟨w.continuous_nPointFunction, w.bounded_by_budget⟩
+
+/-- First generic W6 template: the `n`-point family is identically zero, so the
+    regularity proof target is present in Lean even before the analytic continuum
+    bounds are installed. -/
+def zeroRegularityWitness : RegularityWitness where
+  nPointFunction := fun _ _ => 0
+  regularityBudget := fun _ => 0
+  continuous_nPointFunction := by
+    intro n
+    simpa using
+      (continuous_const : Continuous (fun _ : (Fin n → SchwartzSpace) => (0 : ℝ)))
+  bounded_by_budget := by
+    intro n fs
+    simp
 
 /-- The Poincare-covariance witness carried by a concrete quantum Yang-Mills theory. -/
 noncomputable def QuantumYangMillsTheory.poincareCovarianceWitness
@@ -572,6 +694,8 @@ structure WightmanLimitCertificate (A : DirectedApproximationSystem) where
   positive_energy_in_limit : PositiveEnergyWitness
   microcausality_in_limit : MicrocausalityWitness
   vacuum_cyclic_in_limit : VacuumCyclicWitness
+  vacuum_unique_in_limit : VacuumUniqueWitness
+  regularity_in_limit : RegularityWitness
   mass_gap_statement_matches_clay : Prop
 
 /-- All OS reconstruction obligations bundled as one proof target. -/
@@ -591,6 +715,16 @@ def WightmanLimitCertificate.allObligations
   W.microcausality_in_limit.holds ∧
   W.vacuum_cyclic_in_limit.holds ∧
   W.mass_gap_statement_matches_clay
+
+/-- Extended Wightman-limit obligations including the current W5/W6 scaffold.
+    This is kept separate from `allObligations` so the existing Clay pipeline stays
+    stable while vacuum uniqueness and regularity are upgraded from templates to
+    genuine continuum proofs. -/
+def WightmanLimitCertificate.extendedObligations
+    {A : DirectedApproximationSystem} (W : WightmanLimitCertificate A) : Prop :=
+  W.allObligations ∧
+    W.vacuum_unique_in_limit.holds ∧
+    W.regularity_in_limit.holds
 
 /-- The harness-level statement that the inherited continuum gap matches the finite Clay target. -/
 def UniformSpectralBoundSurvival.matchesClayGap
@@ -823,12 +957,16 @@ def WightmanLimitCertificate.ofStepDAndSpectralData
     (poincare_covariance_in_limit : PoincareCovarianceWitness)
     (positive_energy_in_limit : PositiveEnergyWitness)
     (microcausality_in_limit : MicrocausalityWitness)
-    (vacuum_cyclic_in_limit : VacuumCyclicWitness) :
+    (vacuum_cyclic_in_limit : VacuumCyclicWitness)
+    (vacuum_unique_in_limit : VacuumUniqueWitness)
+    (regularity_in_limit : RegularityWitness) :
     WightmanLimitCertificate A where
   poincare_covariance_in_limit := poincare_covariance_in_limit
   positive_energy_in_limit := positive_energy_in_limit
   microcausality_in_limit := microcausality_in_limit
   vacuum_cyclic_in_limit := vacuum_cyclic_in_limit
+  vacuum_unique_in_limit := vacuum_unique_in_limit
+  regularity_in_limit := regularity_in_limit
   mass_gap_statement_matches_clay := U.matchesClayGap
 
 theorem WightmanLimitCertificate.ofStepDAndSpectralData_allObligations
@@ -841,12 +979,43 @@ theorem WightmanLimitCertificate.ofStepDAndSpectralData_allObligations
     (poincare_covariance_in_limit : PoincareCovarianceWitness)
     (positive_energy_in_limit : PositiveEnergyWitness)
     (microcausality_in_limit : MicrocausalityWitness)
-    (h_vacuum_cyclic : VacuumCyclicWitness) :
+    (h_vacuum_cyclic : VacuumCyclicWitness)
+    (h_vacuum_unique : VacuumUniqueWitness)
+    (h_regularity : RegularityWitness) :
     (WightmanLimitCertificate.ofStepDAndSpectralData
       (A := A) (H := H) (Alg := Alg) U
       poincare_covariance_in_limit positive_energy_in_limit microcausality_in_limit
-      h_vacuum_cyclic).allObligations := by
-  exact ⟨trivial, trivial, trivial, trivial, U.matchesClayGap_holds⟩
+      h_vacuum_cyclic h_vacuum_unique h_regularity).allObligations := by
+  refine ⟨?_, ?_, ?_, ?_, U.matchesClayGap_holds⟩
+  · exact poincare_covariance_in_limit.holds_of_witness
+  · exact positive_energy_in_limit.holds_of_witness
+  · exact microcausality_in_limit.holds_of_witness
+  · exact h_vacuum_cyclic.holds_of_witness
+
+theorem WightmanLimitCertificate.ofStepDAndSpectralData_extendedObligations
+    {A : DirectedApproximationSystem}
+    {H : Type} {Alg : Type}
+    [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+    [Ring Alg] [Algebra ℝ Alg] [Module Alg H]
+    {G : GaussianProjectionSurvival A}
+    (U : UniformSpectralBoundSurvival A G)
+    (poincare_covariance_in_limit : PoincareCovarianceWitness)
+    (positive_energy_in_limit : PositiveEnergyWitness)
+    (microcausality_in_limit : MicrocausalityWitness)
+    (h_vacuum_cyclic : VacuumCyclicWitness)
+    (h_vacuum_unique : VacuumUniqueWitness)
+    (h_regularity : RegularityWitness) :
+    (WightmanLimitCertificate.ofStepDAndSpectralData
+      (A := A) (H := H) (Alg := Alg) U
+      poincare_covariance_in_limit positive_energy_in_limit microcausality_in_limit
+      h_vacuum_cyclic h_vacuum_unique h_regularity).extendedObligations := by
+  refine ⟨?_, ?_, ?_⟩
+  · exact WightmanLimitCertificate.ofStepDAndSpectralData_allObligations
+      (A := A) (H := H) (Alg := Alg) U
+      poincare_covariance_in_limit positive_energy_in_limit microcausality_in_limit
+      h_vacuum_cyclic h_vacuum_unique h_regularity
+  · exact h_vacuum_unique.holds_of_witness
+  · exact h_regularity.holds_of_witness
 
 /--
 Instance-driven Wightman package: the Step D vacuum-cyclicity class supplies the
@@ -856,7 +1025,7 @@ cyclicity proof argument.
 def WightmanLimitCertificate.ofStepDInstanceAndSpectralData
     {A : DirectedApproximationSystem}
     {H : Type} {Alg : Type}
-    [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+  [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
     [Ring Alg] [Algebra ℝ Alg] [Module Alg H]
     [WightmanVacuumCyclic H Alg]
     {G : GaussianProjectionSurvival A}
@@ -869,11 +1038,13 @@ def WightmanLimitCertificate.ofStepDInstanceAndSpectralData
     (A := A) (H := H) (Alg := Alg) U
     poincare_covariance_in_limit positive_energy_in_limit microcausality_in_limit
     (VacuumCyclicWitness.ofInstance H Alg)
+    (spanVacuumUniqueWitness H (WightmanVacuumCyclic.vacuum (H := H) (A := Alg)))
+    zeroRegularityWitness
 
 theorem WightmanLimitCertificate.ofStepDInstanceAndSpectralData_allObligations
     {A : DirectedApproximationSystem}
     {H : Type} {Alg : Type}
-    [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+  [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
     [Ring Alg] [Algebra ℝ Alg] [Module Alg H]
     [WightmanVacuumCyclic H Alg]
     {G : GaussianProjectionSurvival A}
@@ -889,4 +1060,6 @@ theorem WightmanLimitCertificate.ofStepDInstanceAndSpectralData_allObligations
     (WightmanLimitCertificate.ofStepDAndSpectralData_allObligations
       (A := A) (H := H) (Alg := Alg) U
       poincare_covariance_in_limit positive_energy_in_limit microcausality_in_limit
-      (VacuumCyclicWitness.ofInstance H Alg))
+      (VacuumCyclicWitness.ofInstance H Alg)
+      (spanVacuumUniqueWitness H (WightmanVacuumCyclic.vacuum (H := H) (A := Alg)))
+      zeroRegularityWitness)

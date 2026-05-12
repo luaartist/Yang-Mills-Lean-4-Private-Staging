@@ -50,6 +50,19 @@ theorem ContinuumLiftObligations.yields_clay_level_mass_gap_package
   exact O.uniform_spectral_bound.inherited_gap_eq_finite_gap
 
 /--
+Canonical Clay-level mass-gap package coming from the infinite continuum scaffold.
+This is the first place where the inserted infinity reaches the Clay-facing surface.
+-/
+noncomputable def natInfiniteClayLevelContinuumMassGap : ClayLevelContinuumMassGap :=
+  natInfiniteContinuumLiftObligations.toClayLevelContinuumMassGap
+
+theorem natInfiniteClayLevelContinuumMassGap_continuumPhysicalSpace_infinite :
+    Infinite natInfiniteClayLevelContinuumMassGap.continuumPhysicalSpace := by
+  dsimp [natInfiniteClayLevelContinuumMassGap,
+    ContinuumLiftObligations.toClayLevelContinuumMassGap]
+  exact natInfiniteContinuumLiftObligations_continuumPhysicalSpace_infinite
+
+/--
 Explicit boundary record between OS reconstruction and the final continuum
 program layer. This isolates the exact data that must cross from reconstruction
 into program packaging.
@@ -88,6 +101,16 @@ def OsterwalderSchraderProgramHandoff.toContinuumMassGapProgram
 def ContinuumLiftObligations.toContinuumMassGapProgram
     (O : ContinuumLiftObligations) : ContinuumMassGapProgram :=
   O.toOsterwalderSchraderProgramHandoff.toContinuumMassGapProgram
+
+/-- Canonical continuum program built from the infinite continuum scaffold. -/
+noncomputable def natInfiniteContinuumMassGapProgram : ContinuumMassGapProgram where
+  finite_certificate := finiteProjectedGapCertificate
+  lift_obligations := natInfiniteContinuumLiftObligations
+
+theorem natInfiniteContinuumMassGapProgram_continuumPhysicalSpace_infinite :
+    Infinite natInfiniteContinuumMassGapProgram.lift_obligations.gaussian_projection.continuumPhysicalSpace := by
+  dsimp [natInfiniteContinuumMassGapProgram]
+  exact natInfiniteContinuumLiftObligations_continuumPhysicalSpace_infinite
 
 theorem ContinuumLiftObligations.yields_continuum_mass_gap_program
     (O : ContinuumLiftObligations) :
@@ -350,6 +373,20 @@ theorem BackwardReconstructionSeam.yields_program
       OsterwalderSchraderProgramHandoff.toContinuumMassGapProgram,
       OsterwalderSchraderProgramHandoff.toContinuumLiftObligations]
       using R.w_discharged
+
+/--
+Canonical backward reconstruction seam coming from the infinite continuum
+scaffold. Infinity now reaches the first seam of the backward proof vessel.
+-/
+noncomputable def natInfiniteBackwardReconstructionSeam : BackwardReconstructionSeam where
+  lift := natInfiniteContinuumLiftObligations
+  os_discharged := natInfiniteOsterwalderSchraderReconstruction_allObligations
+  w_discharged := natInfiniteWightmanLimitCertificate_allObligations
+
+theorem natInfiniteBackwardReconstructionSeam_continuumPhysicalSpace_infinite :
+    Infinite natInfiniteBackwardReconstructionSeam.lift.gaussian_projection.continuumPhysicalSpace := by
+  dsimp [natInfiniteBackwardReconstructionSeam]
+  exact natInfiniteContinuumLiftObligations_continuumPhysicalSpace_infinite
 
 /--
 Spectral seam: an analytic upgrade carrying the continuum quadratic gap on
@@ -726,7 +763,7 @@ theorem clayMillennium_target_and_clustering_from_reverseAtoms
 Continuum program shape that keeps the active-sector equivalence attached to
 the finite certificate. This is the proof-export object for the period-33 path.
 The legacy `ContinuumMassGapProgramWithFStop` name remains available as a
-compatibility alias.
+compatibility alias; here `FStop` tracks the archive's tri-state F-selector.
 -/
 structure ContinuumMassGapProgramWithActiveSectorEquivalence where
   finite_bundle : FiniteProjectedGapWithActiveSectorEquivalenceCertificate

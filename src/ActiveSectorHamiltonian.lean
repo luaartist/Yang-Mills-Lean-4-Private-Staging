@@ -14,7 +14,8 @@ whose positive-energy sector is the vacuum-excluded periodic witness selector
 The key point is explicit: the vacuum coordinate `0` is not part of this excitation
 subspace, so the positive lower-bound theorem is not allowed to treat the vacuum as
 an excited positive-energy state. The legacy `FStop*` names remain available as
-compatibility aliases while the public wording migrates away from camera jargon.
+compatibility aliases while the public wording migrates to tri-state F-selector
+terminology.
 -/
 
 namespace ActiveSectorHamiltonian

@@ -26,5 +26,6 @@ lean_lib «YangMills» {
     `ModelWitnessCertificates, `ProjectionWitnessCertificates,
     `ActiveSectorHamiltonian, `PeriodicWitnessReindexing, `FStopReindexWitness,
     `SubspaceReindexing,
-    `ActiveSectorEquivalence, `ClayLadderSteps]
+    `ActiveSectorEquivalence, `ClayLadderSteps,
+    `Z3TernaryInvariant]
 }

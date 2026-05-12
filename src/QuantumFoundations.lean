@@ -107,8 +107,13 @@ def FieldStrength (G : Type) [CompactGaugeGroup G] (A : GaugeField G) :
 def YangMillsAction (G : Type) [CompactGaugeGroup G] (A : GaugeField G) : ℝ :=
   A.action
 
-/-- Schwartz space of rapidly decreasing smooth functions. -/
-def SchwartzSpace := SchwartzMap Spacetime ℝ
+/-- Schwartz space of rapidly decreasing smooth functions.
+
+    Declared as `abbrev` so that the `TopologicalSpace`, `AddCommGroup`,
+    `Module ℝ`, etc. instances from `SchwartzMap Spacetime ℝ` propagate
+    transparently to downstream uses (e.g. `Fin n → SchwartzSpace`
+    in the W6 `RegularityWitness`). -/
+abbrev SchwartzSpace := SchwartzMap Spacetime ℝ
 
 /-- Linear operators on a real normed space. -/
 abbrev LinearOperator (H : Type) [NormedAddCommGroup H] [NormedSpace ℝ H] :=

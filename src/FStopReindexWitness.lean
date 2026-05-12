@@ -4,7 +4,10 @@ import ProjectionWitnessCertificates
 # F-Stop Reindex Witness
 
 Legacy compatibility module for the period-33 rank-index bridge. The canonical
-non-camera-jargon surface now lives in `PeriodicWitnessReindexing.lean`.
+non-legacy surface now lives in `PeriodicWitnessReindexing.lean`.
+
+Here `FStop` is legacy shorthand for the archive's tri-state F-control selector
+(`F ∈ {-1, 0, +1}`), not camera wording.
 
 The existing finite Hamiltonian theorem uses the contiguous active block `707..728`.
 The archive's F-stop selector uses the scattered period-33 block `33, 66, ..., 726`
@@ -47,6 +50,11 @@ theorem contiguousPhysicalIndices_card_eq_22 :
 theorem contiguousStillnessCount_eq_707 :
     ProjectionWitnessCertificates.totalStates - contiguousPhysicalIndices.card = 707 := by
   native_decide
+
+/-- Neutral alias for the size of the complement of the contiguous 22-state block. -/
+theorem contiguousComplementCount_eq_707 :
+    ProjectionWitnessCertificates.totalStates - contiguousPhysicalIndices.card = 707 := by
+  exact contiguousStillnessCount_eq_707
 
 theorem contiguousPhysicalIndices_card_eq_vacuumExcludedFStop_card :
     contiguousPhysicalIndices.card =

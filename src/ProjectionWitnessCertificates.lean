@@ -3,7 +3,12 @@ import Mathlib
 /-!
 # Projection Witness Certificates
 
-This file records the arithmetic side of the 22 active / 707 stillness projection.
+This file records the arithmetic side of the 22 active / 707 complement
+partition.
+
+The legacy `fStop*` names come from the archive's tri-state F-control selector
+(`F ∈ {-1, 0, +1}`) and are retained here only for compatibility with older
+proof steps.
 
 The archive repeatedly points to a period-33 selector, but there are two distinct
 22-state conventions:
@@ -143,6 +148,15 @@ theorem fStopStillnessCount_eq_707 : totalStates - fStopActiveIndices.card = 707
 theorem vacuumExcludedStillnessCount_eq_707 :
     totalStates - vacuumExcludedActiveIndices.card = 707 := by
   native_decide
+
+/-- Neutral alias for the size of the complement of the 22-state F-selector block. -/
+theorem fStopComplementCount_eq_707 : totalStates - fStopActiveIndices.card = 707 := by
+  exact fStopStillnessCount_eq_707
+
+/-- Neutral alias for the size of the complement of the vacuum-excluded active block. -/
+theorem vacuumExcludedComplementCount_eq_707 :
+    totalStates - vacuumExcludedActiveIndices.card = 707 := by
+  exact vacuumExcludedStillnessCount_eq_707
 
 theorem fStopActivationRate_num_den :
     (fStopActiveIndices.card, totalStates) = (22, 729) := by

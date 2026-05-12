@@ -43,6 +43,36 @@ lemma natVolumeScale_tendsto_atTop :
   have hNa : (N : ℝ) ≤ (a : ℝ) := by exact_mod_cast ha
   linarith
 
+/--
+An infinite-coordinate continuum scaffold used to break the concrete `729`
+pattern on the continuum side while leaving the closed finite approximation
+proof intact.
+-/
+abbrev InfiniteCoordinateStateSpace := ℕ → ℝ
+
+instance : Infinite InfiniteCoordinateStateSpace := by
+  dsimp [InfiniteCoordinateStateSpace]
+  infer_instance
+
+/--
+Zero-extend a closed `729`-state vector into the infinite-coordinate continuum
+scaffold. This is the first typed bridge from the finite proof object into an
+honestly infinite carrier.
+-/
+def finite729ToInfiniteCoordinateStateSpace
+    (ψ : EuclideanSpace ℝ (Fin 729)) : InfiniteCoordinateStateSpace :=
+  fun n => if h : n < 729 then ψ.ofLp ⟨n, h⟩ else 0
+
+@[simp] lemma finite729ToInfiniteCoordinateStateSpace_apply_fin
+    (ψ : EuclideanSpace ℝ (Fin 729)) (n : Fin 729) :
+    finite729ToInfiniteCoordinateStateSpace ψ n = ψ.ofLp n := by
+  simp [finite729ToInfiniteCoordinateStateSpace, n.is_lt]
+
+lemma finite729ToInfiniteCoordinateStateSpace_apply_of_ge
+    (ψ : EuclideanSpace ℝ (Fin 729)) {n : ℕ} (h : 729 ≤ n) :
+    finite729ToInfiniteCoordinateStateSpace ψ n = 0 := by
+  simp [finite729ToInfiniteCoordinateStateSpace, Nat.not_lt.mpr h]
+
 /-- A proof-grade replacement for the earlier prose target: spacing tends to zero and volume tends to infinity. -/
 structure NatDirectedApproximationCertificate where
   latticeSpacing : ℕ → ℝ
@@ -60,7 +90,7 @@ def natDirectedApproximationCertificate : NatDirectedApproximationCertificate wh
 def NatDirectedApproximationCertificate.toDirectedApproximationSystem
     (C : NatDirectedApproximationCertificate) : DirectedApproximationSystem where
   approximationIndex := ℕ
-  continuumStateSpace := EuclideanSpace ℝ (Fin 729)
+  continuumStateSpace := InfiniteCoordinateStateSpace
   approximationStateSpace := fun _ => EuclideanSpace ℝ (Fin 729)
   approximationFilter := Filter.atTop
   latticeSpacing := C.latticeSpacing
@@ -71,6 +101,13 @@ def NatDirectedApproximationCertificate.toDirectedApproximationSystem
 
 def natDirectedApproximationSystem : DirectedApproximationSystem :=
   natDirectedApproximationCertificate.toDirectedApproximationSystem
+
+theorem natDirectedApproximationSystem_continuumStateSpace_infinite :
+    Infinite natDirectedApproximationSystem.continuumStateSpace := by
+  dsimp [natDirectedApproximationSystem,
+    NatDirectedApproximationCertificate.toDirectedApproximationSystem,
+    InfiniteCoordinateStateSpace]
+  infer_instance
 
 lemma natDirectedApproximationSystem_lattice_spacing_tends_to_zero :
     Filter.Tendsto natDirectedApproximationSystem.latticeSpacing

@@ -6,9 +6,10 @@ import FStopReindexWitness
 Canonical witness-framed bridge data between the contiguous active block
 `707..728` and the vacuum-excluded periodic selector `33, 66, ..., 726`.
 
-This module is the non-camera-jargon public surface for the finite rank-index
-bridge. The legacy `FStopReindexWitness` file and namespace remain available as
-compatibility shims while downstream modules migrate.
+This module is the neutral public surface for the finite rank-index bridge.
+The legacy `FStopReindexWitness` file and namespace remain available as
+compatibility shims; there `FStop` refers to the archive's tri-state F-control
+selector (`F ∈ {-1, 0, +1}`).
 -/
 
 namespace PeriodicWitnessReindexing
@@ -42,6 +43,11 @@ theorem contiguousStillnessCount_eq_707 :
   rw [contiguousActiveIndices_card_eq_22]
   norm_num [ProjectionWitnessCertificates.totalStates,
     ProjectionWitnessCertificates.fStopActiveCount]
+
+/-- Neutral alias for the size of the complement of the contiguous 22-state block. -/
+theorem contiguousComplementCount_eq_707 :
+    ProjectionWitnessCertificates.totalStates - contiguousActiveIndices.card = 707 := by
+  exact contiguousStillnessCount_eq_707
 
 theorem periodicWitnessIndexOfRank_mem (k : ActiveRank) :
     periodicWitnessIndexOfRank k ∈ ProjectionWitnessCertificates.vacuumExcludedActiveIndices := by
