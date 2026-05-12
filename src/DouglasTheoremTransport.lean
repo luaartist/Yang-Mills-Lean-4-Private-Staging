@@ -817,6 +817,74 @@ theorem FullDouglasTransport.proves_target_from_base_and_install
     YangMillsExistenceAndMassGap G :=
   (T.toHardenedEndpointInputs (I := I) w5_installed w6_installed).proves_target
 
+/--
+One-shot run seed: reverse-vessel reconstruction data plus the additional A1 and
+Tier-1 port fields required by `MassGapBForwardChain.EndpointInputs`.
+-/
+structure DouglasEndpointRunSeed (G : Type) [CompactSimpleGaugeGroup G] where
+  Q : ∀ N, Z3TernaryInvariant N
+  a1 : MassGapBMethodology.A1PrimeMethodologyObligations Q
+  reconstruction : BackwardReconstructionSeam
+  a1_gap_eq_lift_gap :
+    a1.toContinuumPersistenceCertificate.continuum_gap.val =
+      reconstruction.lift.uniform_spectral_bound.inherited_gap
+  qft : QuantumYangMillsTheory G
+  alignment : ContinuumQFTQuadraticAlignment G reconstruction.lift qft
+  spectral_port : DouglasTier1Bridge.SpectralExclusionPortSurface G qft
+    reconstruction.lift.uniform_spectral_bound.inherited_gap
+  psi₁ : qft.hilbertSpace
+  psi₂ : qft.hilbertSpace
+  states_distinct : psi₁ ≠ psi₂
+  finite_mass_atom : BackwardFiniteMassAtom G qft
+
+namespace DouglasEndpointRunSeed
+
+variable {G : Type} [CompactSimpleGaugeGroup G]
+
+/-- Collapse the run seed into the existing endpoint-input record. -/
+def toEndpointInputs (S : DouglasEndpointRunSeed G) :
+    MassGapBForwardChain.EndpointInputs G where
+  Q := S.Q
+  a1 := S.a1
+  lift := S.reconstruction.lift
+  h_os := S.reconstruction.os_discharged
+  h_w := S.reconstruction.w_discharged
+  a1_gap_eq_lift_gap := S.a1_gap_eq_lift_gap
+  qft := S.qft
+  alignment := S.alignment
+  spectral_port := S.spectral_port
+  psi₁ := S.psi₁
+  psi₂ := S.psi₂
+  states_distinct := S.states_distinct
+  mass_bound := S.finite_mass_atom.bound
+  mass_bound_pos := S.finite_mass_atom.bound_pos
+  mass_bound_dominates := S.finite_mass_atom.bound_dominates
+
+/-- The run seed alone already closes the Millennium target through the forward chain. -/
+theorem proves_target (S : DouglasEndpointRunSeed G) :
+    YangMillsExistenceAndMassGap G :=
+  S.toEndpointInputs.proves_target
+
+end DouglasEndpointRunSeed
+
+/--
+Direct Clay-target closure from a single run seed and a Douglas transport whose
+W5/W6 outputs are installed into the same Wightman-limit slot.
+-/
+theorem FullDouglasTransport.proves_target_from_run_seed
+    {G : Type} [CompactSimpleGaugeGroup G] {d : ℕ}
+    (S : DouglasEndpointRunSeed G)
+    (T : FullDouglasTransport G S.qft.hilbertSpace d)
+    (w5_installed :
+      S.toEndpointInputs.lift.wightman_limit.vacuum_unique_in_limit =
+        T.w5.toConcrete.toVacuumUniqueWitness)
+    (w6_installed :
+      S.toEndpointInputs.lift.wightman_limit.regularity_in_limit =
+        T.w6.toConcrete.toRegularityWitness) :
+    YangMillsExistenceAndMassGap G :=
+  T.proves_target_from_base_and_install
+    (I := S.toEndpointInputs) w5_installed w6_installed
+
 /-- The W5 concrete data is valid (non-template source). -/
 theorem FullDouglasTransport.w5_concrete_valid
     {G : Type} [CompactSimpleGaugeGroup G]
