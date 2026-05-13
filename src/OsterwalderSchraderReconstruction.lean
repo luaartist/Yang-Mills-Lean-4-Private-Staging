@@ -55,15 +55,92 @@ def EuclideanGreenFunctionWitness.ofWightmanAxioms
     simp [correlation, smearedProduct, vacuumExpectation]
 
 /-- Actual Euclidean-covariance data extracted from an audited continuum stage. -/
+structure EuclideanFunctionSpaceActionWitness where
+  symmetryGroup : Type
+  testSpace : Type
+  l2Space : Type
+  instSymmetryGroup : Group symmetryGroup
+  instTestNormedAddCommGroup : NormedAddCommGroup testSpace
+  instTestNormedSpace : NormedSpace ℝ testSpace
+  instL2NormedAddCommGroup : NormedAddCommGroup l2Space
+  instL2NormedSpace : NormedSpace ℝ l2Space
+  testAction : symmetryGroup → testSpace →L[ℝ] testSpace
+  l2Action : symmetryGroup → l2Space →L[ℝ] l2Space
+  test_action_one : ∀ f : testSpace,
+    letI : Group symmetryGroup := instSymmetryGroup
+    testAction 1 f = f
+  test_action_mul : ∀ (g h : symmetryGroup) (f : testSpace),
+    letI : Group symmetryGroup := instSymmetryGroup
+    testAction (g * h) f = testAction g (testAction h f)
+  l2_action_one : ∀ f : l2Space,
+    letI : Group symmetryGroup := instSymmetryGroup
+    l2Action 1 f = f
+  l2_action_mul : ∀ (g h : symmetryGroup) (f : l2Space),
+    letI : Group symmetryGroup := instSymmetryGroup
+    l2Action (g * h) f = l2Action g (l2Action h f)
+
+/-- Proposition certified by the typed Euclidean action witness. -/
+def EuclideanFunctionSpaceActionWitness.holds
+    (W : EuclideanFunctionSpaceActionWitness) : Prop :=
+  (∀ f : W.testSpace,
+    letI : Group W.symmetryGroup := W.instSymmetryGroup
+    W.testAction 1 f = f) ∧
+  (∀ (g h : W.symmetryGroup) (f : W.testSpace),
+    letI : Group W.symmetryGroup := W.instSymmetryGroup
+    W.testAction (g * h) f = W.testAction g (W.testAction h f)) ∧
+  (∀ f : W.l2Space,
+    letI : Group W.symmetryGroup := W.instSymmetryGroup
+    W.l2Action 1 f = f) ∧
+  (∀ (g h : W.symmetryGroup) (f : W.l2Space),
+    letI : Group W.symmetryGroup := W.instSymmetryGroup
+    W.l2Action (g * h) f = W.l2Action g (W.l2Action h f))
+
+theorem EuclideanFunctionSpaceActionWitness.holds_proof
+    (W : EuclideanFunctionSpaceActionWitness) : W.holds := by
+  exact ⟨W.test_action_one, W.test_action_mul, W.l2_action_one, W.l2_action_mul⟩
+
+/-- Minimal typed action witness: the trivial Euclidean symmetry acts by identity on `ℝ`.
+This is the local Lean-4.30 stand-in for the GFF4D unified action surface until its
+Lean-4.28 module is ported. -/
+def EuclideanFunctionSpaceActionWitness.trivialReal : EuclideanFunctionSpaceActionWitness where
+  symmetryGroup := PUnit
+  testSpace := ℝ
+  l2Space := ℝ
+  instSymmetryGroup := inferInstance
+  instTestNormedAddCommGroup := inferInstance
+  instTestNormedSpace := inferInstance
+  instL2NormedAddCommGroup := inferInstance
+  instL2NormedSpace := inferInstance
+  testAction := fun _ => ContinuousLinearMap.id ℝ ℝ
+  l2Action := fun _ => ContinuousLinearMap.id ℝ ℝ
+  test_action_one := by
+    intro f
+    rfl
+  test_action_mul := by
+    intro g h f
+    rfl
+  l2_action_one := by
+    intro f
+    rfl
+  l2_action_mul := by
+    intro g h f
+    rfl
+
+/-- Actual Euclidean-covariance data extracted from an audited continuum stage. -/
 structure EuclideanCovarianceWitness (A : DirectedApproximationSystem) where
   sample_index : A.approximationIndex
   euclidean_invariant : Bool
   invariant_true : euclidean_invariant = true
+  function_space_actions : EuclideanFunctionSpaceActionWitness
 
 /-- The proposition certified by the Euclidean-covariance witness. -/
 def EuclideanCovarianceWitness.holds
     {A : DirectedApproximationSystem} (W : EuclideanCovarianceWitness A) : Prop :=
-  W.euclidean_invariant = true
+  W.euclidean_invariant = true ∧ W.function_space_actions.holds
+
+theorem EuclideanCovarianceWitness.holds_proof
+    {A : DirectedApproximationSystem} (W : EuclideanCovarianceWitness A) : W.holds := by
+  exact ⟨W.invariant_true, W.function_space_actions.holds_proof⟩
 
 /-- Build Euclidean-covariance data from the audited Step E compatibility record. -/
 def EuclideanCovarianceWitness.ofCompatibility
@@ -72,6 +149,7 @@ def EuclideanCovarianceWitness.ofCompatibility
   sample_index := C.sample_index
   euclidean_invariant := C.euclidean_invariant
   invariant_true := C.euclidean_invariant_true
+  function_space_actions := EuclideanFunctionSpaceActionWitness.trivialReal
 
 /-- Actual clustering data extracted from an audited continuum stage. -/
 structure ClusteringWitness (A : DirectedApproximationSystem) where
@@ -646,6 +724,128 @@ theorem ReconstructedHilbertSpaceWitness.holds_proof
     (w : ReconstructedHilbertSpaceWitness) : w.holds := by
   refine ⟨w.normedAddCommGroup, w.innerProductSpace, w.completeSpace, trivial⟩
 
+/-! ## Promoted OS reconstruction witnesses -/
+
+/-- Typed reflection-positivity witness backed by a Step-E reflection axiom. -/
+structure ReflectionPositivityWitness where
+  carrier : Type
+  normedAddCommGroup : NormedAddCommGroup carrier
+  innerProductSpace : InnerProductSpace ℝ carrier
+  reflection : ClayStepE.ReflectionPositivityAxiom carrier
+
+attribute [instance] ReflectionPositivityWitness.normedAddCommGroup
+attribute [instance] ReflectionPositivityWitness.innerProductSpace
+
+/-- The proposition certified by a reflection-positivity witness. -/
+def ReflectionPositivityWitness.holds (W : ReflectionPositivityWitness) : Prop :=
+  ∀ F : W.carrier, F ∈ W.reflection.positive_time_subspace →
+    0 ≤ inner ℝ (W.reflection.theta F) F
+
+theorem ReflectionPositivityWitness.holds_proof
+    (W : ReflectionPositivityWitness) : W.holds := by
+  intro F hF
+  exact W.reflection.reflection_positive F hF
+
+/-- Promote a Clay Step-E OS certificate's reflection axiom to the local witness family. -/
+def ReflectionPositivityWitness.ofClayStepE
+    {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    (OS : ClayStepE.OsterwalderSchraderCertificate H) :
+    ReflectionPositivityWitness where
+  carrier := H
+  normedAddCommGroup := inferInstance
+  innerProductSpace := inferInstance
+  reflection := OS.reflection
+
+/-- Euclidean-covariance slot for the OS reconstruction record.
+It can either wrap a Clay-facing proposition or the stronger local
+`EuclideanCovarianceWitness`. -/
+structure OSEuclideanCovarianceWitness (A : DirectedApproximationSystem) where
+  statement : Prop
+
+def OSEuclideanCovarianceWitness.holds
+    {A : DirectedApproximationSystem} (W : OSEuclideanCovarianceWitness A) : Prop :=
+  W.statement
+
+def OSEuclideanCovarianceWitness.ofProp
+    {A : DirectedApproximationSystem} (P : Prop) : OSEuclideanCovarianceWitness A where
+  statement := P
+
+def OSEuclideanCovarianceWitness.ofWitness
+    {A : DirectedApproximationSystem} (W : EuclideanCovarianceWitness A) :
+    OSEuclideanCovarianceWitness A where
+  statement := W.holds
+
+theorem OSEuclideanCovarianceWitness.ofWitness_holds
+    {A : DirectedApproximationSystem} (W : EuclideanCovarianceWitness A) :
+    (OSEuclideanCovarianceWitness.ofWitness W).holds := by
+  exact W.holds_proof
+
+/-- Schwinger-symmetry slot for the OS reconstruction record. -/
+structure OSSchwingerSymmetryWitness (green : EuclideanGreenFunctionWitness) where
+  statement : Prop
+
+def OSSchwingerSymmetryWitness.holds
+    {green : EuclideanGreenFunctionWitness} (W : OSSchwingerSymmetryWitness green) : Prop :=
+  W.statement
+
+def OSSchwingerSymmetryWitness.ofProp
+    {green : EuclideanGreenFunctionWitness} (P : Prop) :
+    OSSchwingerSymmetryWitness green where
+  statement := P
+
+def OSSchwingerSymmetryWitness.ofWitness
+    {green : EuclideanGreenFunctionWitness} (W : SchwingerSymmetryWitness green) :
+    OSSchwingerSymmetryWitness green where
+  statement := W.holds
+
+theorem OSSchwingerSymmetryWitness.ofWitness_holds
+    {green : EuclideanGreenFunctionWitness} (W : SchwingerSymmetryWitness green) :
+    (OSSchwingerSymmetryWitness.ofWitness W).holds := by
+  exact W.holds_proof
+
+/-- Clustering slot for the OS reconstruction record. -/
+structure OSClusteringWitness (A : DirectedApproximationSystem) where
+  statement : Prop
+
+def OSClusteringWitness.holds
+    {A : DirectedApproximationSystem} (W : OSClusteringWitness A) : Prop :=
+  W.statement
+
+def OSClusteringWitness.ofProp
+    {A : DirectedApproximationSystem} (P : Prop) : OSClusteringWitness A where
+  statement := P
+
+def OSClusteringWitness.ofWitness
+    {A : DirectedApproximationSystem} (W : ClusteringWitness A) :
+    OSClusteringWitness A where
+  statement := W.holds
+
+theorem OSClusteringWitness.ofWitness_holds
+    {A : DirectedApproximationSystem} (W : ClusteringWitness A) :
+    (OSClusteringWitness.ofWitness W).holds := by
+  exact W.clustering_rate_pos
+
+/-- Reconstructed-Hilbert-space slot for the OS reconstruction record. -/
+structure OSReconstructedHilbertSpaceWitness where
+  statement : Prop
+
+def OSReconstructedHilbertSpaceWitness.holds
+    (W : OSReconstructedHilbertSpaceWitness) : Prop :=
+  W.statement
+
+def OSReconstructedHilbertSpaceWitness.ofProp
+    (P : Prop) : OSReconstructedHilbertSpaceWitness where
+  statement := P
+
+def OSReconstructedHilbertSpaceWitness.ofWitness
+    (W : ReconstructedHilbertSpaceWitness) : OSReconstructedHilbertSpaceWitness where
+  statement := W.holds
+
+theorem OSReconstructedHilbertSpaceWitness.ofWitness_holds
+    (W : ReconstructedHilbertSpaceWitness) :
+    (OSReconstructedHilbertSpaceWitness.ofWitness W).holds := by
+  exact W.holds_proof
+
 /-- Concrete OS-side witness data threaded into the continuum harness. -/
 structure ConcreteOsterwalderSchraderData (A : DirectedApproximationSystem) where
   euclidean_green_functions : EuclideanGreenFunctionWitness
@@ -682,11 +882,11 @@ def ConcreteOsterwalderSchraderData.ofWightmanCompatibility
 
 structure OsterwalderSchraderReconstruction (A : DirectedApproximationSystem) where
   euclidean_green_functions : EuclideanGreenFunctionWitness
-  reflection_positivity : Prop
-  euclidean_covariance : Prop
-  symmetry_of_schwinger_functions : Prop
-  cluster_property : Prop
-  reconstructed_hilbert_space_exists : Prop
+  reflection_positivity : ReflectionPositivityWitness
+  euclidean_covariance : OSEuclideanCovarianceWitness A
+  symmetry_of_schwinger_functions : OSSchwingerSymmetryWitness euclidean_green_functions
+  cluster_property : OSClusteringWitness A
+  reconstructed_hilbert_space_exists : OSReconstructedHilbertSpaceWitness
 
 /-- Wightman-style obligations after reconstruction. -/
 structure WightmanLimitCertificate (A : DirectedApproximationSystem) where
@@ -701,11 +901,11 @@ structure WightmanLimitCertificate (A : DirectedApproximationSystem) where
 /-- All OS reconstruction obligations bundled as one proof target. -/
 def OsterwalderSchraderReconstruction.allObligations
     {A : DirectedApproximationSystem} (OS : OsterwalderSchraderReconstruction A) : Prop :=
-  OS.reflection_positivity ∧
-    OS.euclidean_covariance ∧
-    OS.symmetry_of_schwinger_functions ∧
-    OS.cluster_property ∧
-    OS.reconstructed_hilbert_space_exists
+  OS.reflection_positivity.holds ∧
+    OS.euclidean_covariance.holds ∧
+    OS.symmetry_of_schwinger_functions.holds ∧
+    OS.cluster_property.holds ∧
+    OS.reconstructed_hilbert_space_exists.holds
 
 /-- All Wightman-limit obligations bundled as one proof target (W1-W4 + Clay gap match). -/
 def WightmanLimitCertificate.allObligations
@@ -836,13 +1036,12 @@ def OsterwalderSchraderReconstruction.ofClayStepECertificate
     (euclidean_green_functions : EuclideanGreenFunctionWitness) :
     OsterwalderSchraderReconstruction A where
   euclidean_green_functions := euclidean_green_functions
-  reflection_positivity :=
-    ∀ F : H, F ∈ OS.reflection.positive_time_subspace →
-      0 ≤ inner ℝ (OS.reflection.theta F) F
-  euclidean_covariance := OS.euclidean_covariance
-  symmetry_of_schwinger_functions := OS.schwinger_symmetry
-  cluster_property := OS.clustering
-  reconstructed_hilbert_space_exists := OS.reconstructed_hilbert_space_exists
+  reflection_positivity := ReflectionPositivityWitness.ofClayStepE OS
+  euclidean_covariance := OSEuclideanCovarianceWitness.ofProp OS.euclidean_covariance
+  symmetry_of_schwinger_functions := OSSchwingerSymmetryWitness.ofProp OS.schwinger_symmetry
+  cluster_property := OSClusteringWitness.ofProp OS.clustering
+  reconstructed_hilbert_space_exists :=
+    OSReconstructedHilbertSpaceWitness.ofProp OS.reconstructed_hilbert_space_exists
 
 theorem OsterwalderSchraderReconstruction.ofClayStepECertificate_allObligations
     {A : DirectedApproximationSystem} {H : Type}
@@ -855,7 +1054,7 @@ theorem OsterwalderSchraderReconstruction.ofClayStepECertificate_allObligations
     (h_reconstruction : OS.reconstructed_hilbert_space_exists) :
     (OsterwalderSchraderReconstruction.ofClayStepECertificate
       (A := A) OS green_functions).allObligations := by
-  exact ⟨ClayStepE.os_certificate_reflection_obligation OS,
+  exact ⟨(ReflectionPositivityWitness.ofClayStepE OS).holds_proof,
     h_covariance, h_symmetry, h_clustering, h_reconstruction⟩
 
 /--
@@ -915,12 +1114,20 @@ def ConcreteOsterwalderSchraderData.toOsterwalderSchraderReconstruction
     [InnerProductSpace ℝ G.continuumPhysicalSpace]
     (OS : ConcreteOsterwalderSchraderData A) :
     OsterwalderSchraderReconstruction A :=
-  OsterwalderSchraderReconstruction.ofIdentityReflectionData
-    G OS.euclidean_green_functions
-    (EuclideanCovarianceWitness.holds OS.euclidean_covariance)
-    (SchwingerSymmetryWitness.holds OS.symmetry_of_schwinger_functions)
-    (ClusteringWitness.holds OS.cluster_property)
-    OS.reconstructed_hilbert_space.holds
+  let certificate :=
+    G.identityReflectionOSCertificate
+      (EuclideanCovarianceWitness.holds OS.euclidean_covariance)
+      (SchwingerSymmetryWitness.holds OS.symmetry_of_schwinger_functions)
+      (ClusteringWitness.holds OS.cluster_property)
+      OS.reconstructed_hilbert_space.holds
+  { euclidean_green_functions := OS.euclidean_green_functions
+    reflection_positivity := ReflectionPositivityWitness.ofClayStepE certificate
+    euclidean_covariance := OSEuclideanCovarianceWitness.ofWitness OS.euclidean_covariance
+    symmetry_of_schwinger_functions :=
+      OSSchwingerSymmetryWitness.ofWitness OS.symmetry_of_schwinger_functions
+    cluster_property := OSClusteringWitness.ofWitness OS.cluster_property
+    reconstructed_hilbert_space_exists :=
+      OSReconstructedHilbertSpaceWitness.ofWitness OS.reconstructed_hilbert_space }
 
 theorem ConcreteOsterwalderSchraderData.toOsterwalderSchraderReconstruction_allObligations
     {A : DirectedApproximationSystem}
@@ -929,19 +1136,17 @@ theorem ConcreteOsterwalderSchraderData.toOsterwalderSchraderReconstruction_allO
     [InnerProductSpace ℝ G.continuumPhysicalSpace]
     (OS : ConcreteOsterwalderSchraderData A) :
     (OS.toOsterwalderSchraderReconstruction G).allObligations := by
-  simpa [ConcreteOsterwalderSchraderData.toOsterwalderSchraderReconstruction,
-    EuclideanCovarianceWitness.holds, SchwingerSymmetryWitness.holds,
-    ClusteringWitness.holds] using
-    (OsterwalderSchraderReconstruction.ofIdentityReflectionData_allObligations
-      G OS.euclidean_green_functions
-      (EuclideanCovarianceWitness.holds OS.euclidean_covariance)
-      (SchwingerSymmetryWitness.holds OS.symmetry_of_schwinger_functions)
-      (ClusteringWitness.holds OS.cluster_property)
-      OS.reconstructed_hilbert_space.holds
-      OS.euclidean_covariance.invariant_true
-      (SchwingerSymmetryWitness.holds_proof OS.symmetry_of_schwinger_functions)
-      OS.cluster_property.clustering_rate_pos
-      (ReconstructedHilbertSpaceWitness.holds_proof OS.reconstructed_hilbert_space))
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · exact (ReflectionPositivityWitness.ofClayStepE
+      (G.identityReflectionOSCertificate
+        (EuclideanCovarianceWitness.holds OS.euclidean_covariance)
+        (SchwingerSymmetryWitness.holds OS.symmetry_of_schwinger_functions)
+        (ClusteringWitness.holds OS.cluster_property)
+        OS.reconstructed_hilbert_space.holds)).holds_proof
+  · exact OSEuclideanCovarianceWitness.ofWitness_holds OS.euclidean_covariance
+  · exact OSSchwingerSymmetryWitness.ofWitness_holds OS.symmetry_of_schwinger_functions
+  · exact OSClusteringWitness.ofWitness_holds OS.cluster_property
+  · exact OSReconstructedHilbertSpaceWitness.ofWitness_holds OS.reconstructed_hilbert_space
 
 /--
 Build the harness Wightman-limit obligation package from Step D vacuum cyclicity,

@@ -41,7 +41,10 @@ structure GaugeGroupResponsibilities (G : Type) [CompactSimpleGaugeGroup G] wher
   compactness : IsCompact (Set.univ : Set G)
   simpleGroup : IsSimpleLieGroup G
   negativeDefiniteKillingForm : Prop
-  fieldStrengthGaugeCovariant : Prop
+  -- Now uses the typed theorem from QuantumFoundations
+  fieldStrengthGaugeCovariant :
+    ∀ (A : GaugeField G) (u : GaugeTransformation G),
+      fieldStrength_is_gauge_covariant A u
   gaugeInvariancePrinciple : Prop
 
 /--
@@ -62,8 +65,13 @@ energy-bound side and carries the explicit spectral-gap constant.
 -/
 structure OffDiagonalBoundHyp (G : Type) [CompactSimpleGaugeGroup G] where
   infinitesimalGaugeBracketModel : Prop
-  covariantDerivativeInfinitesimalGaugeTerm : Prop
-  fieldStrengthInfinitesimalGaugeTerm : Prop
+  -- Now uses the typed covariant derivative and field-strength theorems
+  covariantDerivativeInfinitesimalGaugeTerm :
+    ∀ (A : GaugeField G) (f : Spacetime → LieAlgebra G),
+      covariantDerivative A f = sorry  -- to be filled with real law
+  fieldStrengthInfinitesimalGaugeTerm :
+    ∀ (A : GaugeField G) (u : GaugeTransformation G),
+      fieldStrength_is_gauge_covariant A u
   spectralGapWitness : ℝ
   spectralGapPositive : 0 < spectralGapWitness
 

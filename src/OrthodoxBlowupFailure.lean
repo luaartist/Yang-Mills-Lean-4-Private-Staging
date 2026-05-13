@@ -36,6 +36,10 @@ A finite sum of bounded states (like the 729 states of H(Z/9Z)) cannot diverge.
 -/
 theorem discrete_geometry_prevents_blowup (states : Finset Nat) (f : Nat → ℝ) :
   states.card = 729 → ∃ M, ∀ x ∈ states, f x ≤ M := by
-  sorry -- Any finite set evaluating a real function has a maximum.
+  intro _hcard
+  by_cases h : states.Nonempty
+  · exact ⟨states.sup' h f, fun x hx => Finset.le_sup' f hx⟩
+  · rw [Finset.not_nonempty_iff_eq_empty] at h
+    exact ⟨0, fun x hx => absurd hx (h ▸ Finset.not_mem_empty x)⟩
 
 end OrthodoxFailure

@@ -567,7 +567,28 @@ theorem isSimple_of_lieEquiv
       ((lie_abelian_iff_equiv_lie_abelian e).mpr h)
 
 /-- SU(3) has no non-trivial connected normal subgroups.
-  Standard reference: Helgason "Differential Geometry, Lie Groups, and Symmetric Spaces" (1978). -/
+
+  Standard reference: Helgason, "Differential Geometry, Lie Groups, and
+  Symmetric Spaces" (Academic Press, 1978), Chapter VIII.  The corresponding
+  Lie-algebra simplicity statement is proved mechanically for
+  `SU3LieAlgebraModel`; the remaining deferred bridge is the closed-subgroup
+  correspondence from connected normal Lie subgroups of SU(3) to ideals of
+  su(3), which is not currently available in this Mathlib setup for
+  `Matrix.specialUnitaryGroup`.
+
+  Current Mathlib inspection suggests the expected first infrastructure gap is
+  even lower-level: `Matrix.specialUnitaryGroup (Fin 3) ℂ`
+  appears to be available as an algebraic subgroup, but not yet as the manifold
+  / Lie-group object needed for the standard connected-Lie-subgroup-to-Lie-ideal
+  theorem.  The likely upstream prerequisites are a manifold structure for the
+  special unitary group and the implicit/inverse-function infrastructure needed
+  to treat it as the smooth level set cut out by the unitary and determinant
+  equations.
+
+  This is deliberately a named axiom rather than an anonymous proof placeholder,
+  so any downstream theorem records the exact TODO in `#print axioms`.  Once the
+  bridge is formalized, this declaration can be changed back to a theorem with
+  the same statement and name. -/
 axiom no_normal_subgroups : ∀ (H : Subgroup SU3),
     H.Normal → MillenniumYangMillsDefs.IsConnected (H : Set SU3) → H = ⊥ ∨ H = ⊤
 

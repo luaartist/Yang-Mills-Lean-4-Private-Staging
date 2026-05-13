@@ -3,6 +3,7 @@
 *.bin
 *.ckpt
 external_repos/
+local_data/
 lake-packages/
 .lake/
 __pycache__/
