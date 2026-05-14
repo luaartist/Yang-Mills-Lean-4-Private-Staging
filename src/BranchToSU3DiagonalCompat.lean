@@ -92,4 +92,26 @@ theorem toAddCircleTorus2_weylSwap12Angle (theta : TorusAngle) :
       SU3.weylSwap12Torus (toAddCircleTorus2 theta) := by
   exact SU3.toAddCircleTorus2_weylSwap12Angle theta
 
+/-- Bundled Step-2 witness for `(0 1)`: diagonal permutation and quotient-torus action. -/
+theorem weylSwap01_shared_parameter_witness (theta : TorusAngle) :
+    ∃ σ : Equiv.Perm (Fin 3),
+      (SU3.diagonalTorusMatrix theta).submatrix σ σ =
+        SU3.diagonalTorusMatrix (SU3.weylSwap01Angle theta) ∧
+      toAddCircleTorus2 (SU3.weylSwap01Angle theta) =
+        SU3.weylSwap01Torus (toAddCircleTorus2 theta) := by
+  rcases diagonalTorusMatrix_weylSwap01_has_perm_witness theta with ⟨σ, hσ⟩
+  refine ⟨σ, hσ, ?_⟩
+  exact toAddCircleTorus2_weylSwap01Angle theta
+
+/-- Bundled Step-2 witness for `(1 2)`: diagonal permutation and quotient-torus action. -/
+theorem weylSwap12_shared_parameter_witness (theta : TorusAngle) :
+    ∃ σ : Equiv.Perm (Fin 3),
+      (SU3.diagonalTorusMatrix theta).submatrix σ σ =
+        SU3.diagonalTorusMatrix (SU3.weylSwap12Angle theta) ∧
+      toAddCircleTorus2 (SU3.weylSwap12Angle theta) =
+        SU3.weylSwap12Torus (toAddCircleTorus2 theta) := by
+  rcases diagonalTorusMatrix_weylSwap12_has_perm_witness theta with ⟨σ, hσ⟩
+  refine ⟨σ, hσ, ?_⟩
+  exact toAddCircleTorus2_weylSwap12Angle theta
+
 end BranchToSU3DiagonalCompat
