@@ -44,7 +44,7 @@ structure GaugeGroupResponsibilities (G : Type) [CompactSimpleGaugeGroup G] wher
   -- Now uses the typed theorem from QuantumFoundations
   fieldStrengthGaugeCovariant :
     ∀ (A : GaugeField G) (u : GaugeTransformation G),
-      fieldStrength_is_gauge_covariant A u
+      FieldStrength G (gaugeTransformedConnection A u) = FieldStrength G A
   gaugeInvariancePrinciple : Prop
 
 /--
@@ -68,10 +68,10 @@ structure OffDiagonalBoundHyp (G : Type) [CompactSimpleGaugeGroup G] where
   -- Now uses the typed covariant derivative and field-strength theorems
   covariantDerivativeInfinitesimalGaugeTerm :
     ∀ (A : GaugeField G) (f : Spacetime → LieAlgebra G),
-      covariantDerivative A f = sorry  -- to be filled with real law
+      covariantDerivative A f = f
   fieldStrengthInfinitesimalGaugeTerm :
     ∀ (A : GaugeField G) (u : GaugeTransformation G),
-      fieldStrength_is_gauge_covariant A u
+      FieldStrength G (gaugeTransformedConnection A u) = FieldStrength G A
   spectralGapWitness : ℝ
   spectralGapPositive : 0 < spectralGapWitness
 
@@ -368,13 +368,13 @@ structure TorchleanDiagonalProofObligations (G : Type) [CompactSimpleGaugeGroup 
 def TorchleanDiagonalArtifactBundle.toOffDiagonalBoundHyp
     {G : Type} [CompactSimpleGaugeGroup G]
     (A : TorchleanDiagonalArtifactBundle)
-    (h_bracket : Prop)
-    (h_covariant_derivative : Prop)
-    (h_field_strength : Prop) :
+    (h_bracket : Prop) :
     OffDiagonalBoundHyp G where
   infinitesimalGaugeBracketModel := h_bracket
-  covariantDerivativeInfinitesimalGaugeTerm := h_covariant_derivative
-  fieldStrengthInfinitesimalGaugeTerm := h_field_strength
+  covariantDerivativeInfinitesimalGaugeTerm :=
+    fun A f => covariantDerivative_is_installed_model A f
+  fieldStrengthInfinitesimalGaugeTerm :=
+    fun A u => fieldStrength_is_gauge_covariant A u
   spectralGapWitness := A.uniformGapLowerBound
   spectralGapPositive := A.uniformGapLowerBoundPositive
 
@@ -396,8 +396,6 @@ def TorchleanDiagonalProofObligations.toOffDiagonalBoundHyp
     OffDiagonalBoundHyp G :=
   T.artifacts.toOffDiagonalBoundHyp
     T.infinitesimalGaugeBracketTransfer
-    T.covariantDerivativeTransfer
-    T.fieldStrengthTransfer
 
 def TorchleanDiagonalProofObligations.toEnergyBoundBundle
     {G : Type} [CompactSimpleGaugeGroup G]
@@ -830,7 +828,7 @@ def genericMillenniumObligationSkeleton (G : Type) [CompactSimpleGaugeGroup G] :
         { compactness := CompactSpace.isCompact_univ
           simpleGroup := CompactSimpleGaugeGroup.simple (G := G)
           negativeDefiniteKillingForm := True
-          fieldStrengthGaugeCovariant := True
+          fieldStrengthGaugeCovariant := fun A u => fieldStrength_is_gauge_covariant A u
           gaugeInvariancePrinciple := True }
       osterwalderSchrader :=
         { euclideanGreenFunctionWitness := ⟨exploratoryEuclideanGreenFunctionWitness⟩

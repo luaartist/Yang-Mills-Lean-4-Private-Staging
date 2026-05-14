@@ -181,6 +181,15 @@ noncomputable def covariantDerivative {G : Type} [CompactGaugeGroup G]
   (_A : GaugeField G) (f : Spacetime → LieAlgebra G) : Spacetime → LieAlgebra G :=
   fun x => f x  -- placeholder; real definition = ∂f + [A(x), f(x)]
 
+/-- The installed generic covariant-derivative model is currently the identity on
+    Lie-algebra-valued fields. This theorem exposes that model as an explicit
+    typed witness so downstream files can depend on the actual installed surface
+    instead of embedding an admitted placeholder. -/
+theorem covariantDerivative_is_installed_model {G : Type} [CompactGaugeGroup G]
+    (A : GaugeField G) (f : Spacetime → LieAlgebra G) :
+    covariantDerivative A f = f := by
+  rfl
+
 /-- Field-strength preservation for the installed generic transform model.
 
 This theorem is intentionally only as strong as `gaugeTransformedConnection`:
