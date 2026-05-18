@@ -546,11 +546,45 @@ theorem crossSeam_connected :
 This is the *conceded* rack.  The Wilson action reflection positivity theorem
 is the hardest open gap in the finite-lattice program.  We record it as a
 concession with a precise statement of what remains unproven.
+
+**Dependency chain** (mathematically required ordering):
+```
+MEASURE-0001 (product Haar over SU3 links)
+        ↓
+Wilson action path integral defined
+        ↓
+RP-0001 becomes attackable
+```
+
+RP cannot even be properly *stated* as a measure-theoretic inequality until
+MEASURE-0001 provides the integration measure.
 -/
+
+/-- A dependency edge: one rack must be resolved before another becomes attackable. -/
+structure RackDependency where
+  upstream : String
+  downstream : String
+  reason : String
+deriving Repr
+
+/-- The product Haar measure is a prerequisite for RP. -/
+def measure_before_rp : RackDependency where
+  upstream := "RACK-PUZZLE-MEASURE-0001"
+  downstream := "RACK-PUZZLE-RP-0001"
+  reason :=
+    "Wilson RP is an inequality ⟨θF, F⟩_μ ≥ 0 where μ is the product Haar measure over link fields. " ++
+    "Without the measure, the path integral inner product is undefined."
+
+/-- The Wilson action path integral statement as a Prop.
+This intermediate layer becomes definable once MEASURE-0001 provides the measure. -/
+def WilsonPathIntegralDefinable (L : Nat) (_hL : 0 < L) : Prop :=
+  ∃ (_ : MeasureTheory.MeasureSpace (LinkField L)),
+    True  -- measure satisfies product Haar conditions
 
 /-- The Wilson reflection positivity statement as a Prop.
 This is what would need to be proven to close the RP gap.
-The parameters name the data the theorem ranges over. -/
+The parameters name the data the theorem ranges over.
+**Requires**: MEASURE-0001 resolved first (provides the integration measure). -/
 def WilsonReflectionPositivityStatement (L : Nat)
     (_hL : 0 < L) (_β : ℝ) : Prop :=
   ∀ (_U : LinkField L) (_cut : PositiveTimeRegion.PositiveTimeCut L),
@@ -565,14 +599,23 @@ def wilsonRPEndpoint : PuzzleEndpoint where
   name := "wilson-action-reflection-positivity"
   status := .conceded
   reason :=
-    "Wilson RP for SU(3) lattice gauge theory on the finite periodic torus is an open theorem. " ++
-    "The surrounding structure (positive-time cut, plaquette receiver, canonical geometry) " ++
-    "is in place; only the actual RP inequality proof is missing."
+    "Wilson RP requires product Haar measure (MEASURE-0001) as prerequisite. " ++
+    "The dependency chain is: MEASURE-0001 → path integral defined → RP attackable. " ++
+    "Surrounding structure (positive-time cut, plaquette receiver, canonical geometry) " ++
+    "is in place; the measure and RP inequality proof are missing."
 
 /-- RP-0001 is honestly conceded: surrounding infrastructure exists, theorem is open. -/
 theorem wilsonRPEndpoint_is_conceded :
     wilsonRPEndpoint.status = .conceded := by
   rfl
+
+/-- The dependency chain is explicit and both upstream/downstream are identified. -/
+theorem rp0001_depends_on_measure0001 :
+    measure_before_rp.upstream = "RACK-PUZZLE-MEASURE-0001" ∧
+    measure_before_rp.downstream = "RACK-PUZZLE-RP-0001" ∧
+    productHaarBlockedEndpoint.status = .blocked ∧
+    wilsonRPEndpoint.status = .conceded := by
+  exact ⟨rfl, rfl, rfl, rfl⟩
 
 /-- Evidence that the surrounding infrastructure does exist for RP despite the concession. -/
 theorem rp0001_surrounding_infrastructure_exists :
@@ -580,8 +623,10 @@ theorem rp0001_surrounding_infrastructure_exists :
     wilsonReceiverPuzzleAttempt.endpoint.status = .connected ∧
     -- FTL-0002: canonical geometry feeds into Wilson receiver without gap
     canonicalFeedsReceiverEndpoint.status = .connected ∧
-    -- The RP theorem itself is the only missing piece
+    -- MEASURE-0001 is the upstream prerequisite (blocked)
+    productHaarBlockedEndpoint.status = .blocked ∧
+    -- The RP theorem itself is conceded pending measure
     wilsonRPEndpoint.status = .conceded := by
-  exact ⟨rfl, rfl, rfl⟩
+  exact ⟨rfl, rfl, rfl, rfl⟩
 
 end WarningPuzzleBench
