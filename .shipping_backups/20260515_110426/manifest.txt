@@ -1,0 +1,3 @@
+created_at: Fri May 15 11:04:26 UTC 2026
+reason: before public face and packaging refinement
+missing_candidates: app.py public/index.html public/assets/styles.css public/assets/lean4-automata.js public/internal/offline-dashboard.html public/internal/offline-dashboard.css docs/public-face-design-schema.md docs/packaging-surfaces.md

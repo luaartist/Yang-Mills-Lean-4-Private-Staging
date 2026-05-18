@@ -9,11 +9,19 @@ require torchlean from "./lake-packages/torchlean"
 
 @[default_target]
 lean_lib «YangMills» {
-  srcDir := "src"
-  roots := #[`SU3Simplicity, `YangMills, `ModelConstants,
+  srcDir := "src/YangMills"
+  roots := #[`ModelHamiltonian, `SU3Simplicity, `YangMills, `ModelConstants, `TorusPrimitives,
     `FiniteSigmaConstants, `BridgeToClay, `Quantum, `QuantumFoundations,
-    `QuantumWightman, `Millennium, `SU3, `SU3Weights, `SU3Bias,
+    `QuantumWightman, `MillenniumCore, `Millennium, `SU3, `SU3Weights, `SU3Bias,
     `SU3WeightBiasCompass,
+    `DynamicFluxSeed,
+    `PointCloudBlowup,
+    `FiniteTorusReflection,
+    `PositiveTimeRegion,
+    `FiniteLatticeLinks,
+    `FiniteTorusCanonical,
+    `PureYangMillsConstructionObligations,
+    `DynamicFluxClayBridge,
     `SU3QuantumMeshBiasProbe,
     `SU3FlavorLatticeMap,
     `SU3CompassAxiomHarness,
@@ -44,6 +52,13 @@ lean_lib «YangMills» {
     `ThreeComponentGaugeExtension,
     `GaugeCovariance,
     `LGTBridge,
+    `WarningExchangeConnector,
+    `PointCloudBlowupWarningConnector,
+    `SU3TorusConnector,
+    `SU3SimplicityWarningConnector,
+    `WarningWorkbench,
+    `WarningPuzzleBench,
+    `ConnectorInteroperabilityContract,
     `DouglasTheoremTransport,
     `OsterwalderSchraderCertificates,
     `ModelWitnessCertificates, `ProjectionWitnessCertificates,

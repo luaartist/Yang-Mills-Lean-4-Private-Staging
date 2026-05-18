@@ -1,0 +1,478 @@
+1. ActiveSectorEquivalence.lean
+2. ActiveSectorHamiltonian.lean
+3. BranchToSU3DiagonalCompat.lean
+4. BridgeToClay.lean
+5. ClayLadderSteps.lean
+6. ClayStandardRouteBridge.lean
+7. ContinuumMassGapProgram.lean
+8. DirectedApproximation.lean
+9. DirectedLimitCertificates.lean
+10. DouglasTheoremTransport.lean
+11. DouglasTier1Bridge.lean
+12. DouglasTier3Bridge.lean
+13. ExploratoryGenericPrograms.lean
+14. FiniteSigmaConstants.lean
+15. FStopReindexWitness.lean
+16. GaugeCovariance.lean
+17. GaussianFlowSurgery.lean
+18. GaussianFreeSupportProbe.lean
+19. KappaWeaveTopology.lean
+20. LGTBridge.lean
+21. MassGapB4DVortexBridge.lean
+22. MassGapBForwardChain.lean
+23. MassGapBMethodologyBridge.lean
+24. MassGapPackaging.lean
+25. MassGapTheorem.lean
+26. Millennium.lean
+27. ModelConstants.lean
+28. ModelWitnessCertificates.lean
+29. OrthodoxBlowupFailure.lean
+30. OsterwalderSchraderCertificates.lean
+31. OsterwalderSchraderReconstruction.lean
+32. PeriodicWitnessReindexing.lean
+33. PointCloudBlowup.lean
+34. ProjectedGapCertificates.lean
+35. ProjectionWitnessCertificates.lean
+36. Quantum.lean
+37. QuantumFoundations.lean
+38. QuantumInfinityHarness.lean
+39. QuantumMeshStructural.lean
+40. QuantumWightman.lean
+41. SpectralGapCertificates.lean
+42. SU3.lean
+43. SU3ActiveRankRepresentation.lean
+44. SU3AdjointLemmas.lean
+45. SU3Bias.lean
+46. SU3CompassAxiomHarness.lean
+47. SU3DiagonalTorus.lean
+48. SU3DiagonalTorusWeyl.lean
+49. SU3FlavorLatticeMap.lean
+50. SU3QuantumMeshBiasProbe.lean
+51. SU3Simplicity.lean
+52. SU3WeightBiasCompass.lean
+53. SU3Weights.lean
+54. SubspaceReindexing.lean
+55. ThreeComponentGaugeExtension.lean
+56. Tier2HardenedBridge.lean
+57. TorusAddCircleBridge.lean
+58. TorusBranchInvariant.lean
+59. TorusChart4D.lean
+60. VortexTheoryConnector.lean
+61. WightmanVacuumCyclic.lean
+62. YangMills.lean
+63. Z3TernaryInvariant.lean
+
+Yang-Mills Mass Gap: Lean 4 Dependency Architecture
+
+This document outlines the complete interlinked node mapping for formalizing the Yang-Mills Mass Gap problem in Lean 4.
+
+To satisfy the Lean compiler, the project must form a Directed Acyclic Graph (DAG). Lower-level files (Foundations) have no project-level dependencies (only Mathlib), while higher-level files integrate multiple branches of the mathematical structure.
+
+Below is the exhaustive import mapping, detailing how the 63 files connect logically.
+
+Current-state audit overlay
+
+This file started as the ideal or canonical tree. It now also records the current repository state.
+
+Audit legend
+
+should be: the canonical role in the intended DAG.
+
+is: the role the current checked-in Lean file actually serves, based on its real imports and declarations.
+
+was: what the earlier proof-map text or older project intuition treated the file as.
+
+High-level repo status
+
+should be: a strict upward DAG from foundations to Millennium, with torus/SU(3)/LGT/spectral branches meeting only in the higher bridge layers.
+
+is: the torus/Weyl branch is semantically the cleanest part of the repo, but several files currently import backward from higher layers, and several bridge/harness files act as aggregators rather than narrow DAG steps.
+
+was: the earlier map assumed the compiler-facing tree already matched the ideal 8-level architecture and had no circular or reverse dependency pressure.
+
+Current classification summary
+
+Files presently in the right role: FiniteSigmaConstants, ModelConstants, QuantumFoundations, Quantum, SU3, SU3AdjointLemmas, SU3Weights, SU3WeightBiasCompass, SU3Bias, LGTBridge, QuantumMeshStructural, DirectedLimitCertificates, SpectralGapCertificates, PeriodicWitnessReindexing, SubspaceReindexing, FStopReindexWitness, MassGapBMethodologyBridge, MassGapB4DVortexBridge, MassGapBForwardChain, Tier2HardenedBridge, DouglasTier3Bridge, DouglasTheoremTransport, ClayStandardRouteBridge, ContinuumMassGapProgram, Millennium, SU3DiagonalTorusWeyl, VortexTheoryConnector.
+
+Files with role drift or reverse imports: YangMills, ActiveSectorHamiltonian, DirectedApproximation, ProjectedGapCertificates, SU3DiagonalTorus, TorusChart4D, TorusBranchInvariant, DouglasTier1Bridge, MassGapTheorem.
+
+Files acting as aggregators or needing decomposition: ClayLadderSteps, OsterwalderSchraderReconstruction, QuantumInfinityHarness, ExploratoryGenericPrograms, GaussianFreeSupportProbe.
+
+Legacy or placeholder-heavy surfaces: KappaWeaveTopology, SU3CompassAxiomHarness, OrthodoxBlowupFailure, PointCloudBlowup.
+
+Thin files to review for merge or sharper naming: BranchToSU3DiagonalCompat, SU3QuantumMeshBiasProbe.
+
+Level 1: Foundations & Axioms
+
+These are the root nodes. They establish base physics constants and QFT axioms. They rely only on standard Lean 4 / Mathlib imports.
+
+FiniteSigmaConstants.lean
+
+ModelConstants.lean
+
+QuantumFoundations.lean
+
+OsterwalderSchraderReconstruction.lean
+
+Imports: QuantumFoundations
+
+OsterwalderSchraderCertificates.lean
+
+Imports: OsterwalderSchraderReconstruction
+
+Quantum.lean
+
+Imports: QuantumFoundations
+
+WightmanVacuumCyclic.lean
+
+Imports: Quantum
+
+QuantumWightman.lean
+
+Imports: WightmanVacuumCyclic
+
+Level 1 audit
+
+should be: pure foundation files with only Mathlib or lower-level axiom surfaces, no project-level backedges.
+
+is: FiniteSigmaConstants, ModelConstants, and QuantumFoundations do fit this role. Quantum is still a clean wrapper layer. The Wightman / OS part no longer matches the map: QuantumWightman actually imports QuantumFoundations, WightmanVacuumCyclic imports Mathlib directly, OsterwalderSchraderCertificates imports DirectedLimitCertificates, and OsterwalderSchraderReconstruction is no longer foundational at all because it imports YangMills, BridgeToClay, ProjectedGapCertificates, DirectedApproximation, GaussianFlowSurgery, WightmanVacuumCyclic, and ClayLadderSteps.
+
+was: the old map treated OsterwalderSchraderReconstruction and its certificates as part of the base axiom stack.
+
+Action note: split the OS layer into a true low-level axiom/reconstruction core and a higher reconstruction bridge; keep the current broad OsterwalderSchraderReconstruction file out of the foundation tier.
+
+Level 2: SU(3) Gauge Group Topology
+
+This layer defines the specific non-abelian Lie group metrics required for Yang-Mills.
+
+SU3.lean
+
+Imports: ModelConstants
+
+SU3Simplicity.lean
+
+Imports: SU3
+
+SU3AdjointLemmas.lean
+
+Imports: SU3
+
+SU3Weights.lean
+
+Imports: SU3
+
+SU3WeightBiasCompass.lean
+
+Imports: SU3Weights
+
+SU3Bias.lean
+
+Imports: SU3WeightBiasCompass
+
+SU3DiagonalTorus.lean
+
+Imports: SU3
+
+SU3DiagonalTorusWeyl.lean
+
+Imports: SU3DiagonalTorus
+
+SU3ActiveRankRepresentation.lean
+
+Imports: SU3DiagonalTorusWeyl, SU3AdjointLemmas
+
+BranchToSU3DiagonalCompat.lean
+
+Imports: SU3ActiveRankRepresentation
+
+Level 2 audit
+
+should be: the SU(3) group-theoretic layer plus the diagonal torus and Weyl interfaces, with no dependence on higher bridge files.
+
+is: SU3, SU3AdjointLemmas, SU3Weights, SU3WeightBiasCompass, SU3Bias, and SU3Simplicity are in the right family. SU3DiagonalTorusWeyl is correctly serving as the explicit Weyl witness layer. SU3DiagonalTorus has drifted because it imports MassGapB4DVortexBridge just to reuse torus-angle material. BranchToSU3DiagonalCompat is small and currently acts as a compatibility wrapper rather than a major level anchor. SU3ActiveRankRepresentation now imports Quantum plus active-sector files, so it is not purely a low SU(3) topology node anymore.
+
+was: the earlier map treated the whole diagonal-torus chain as a clean Level 2 block.
+
+Action note: extract torus-angle primitives downward; keep SU3DiagonalTorus independent of MassGapB4DVortexBridge. Review whether BranchToSU3DiagonalCompat should remain a separate compatibility file or merge into the torus/Weyl seam.
+
+Level 3: Gauge Theory & Continuous Manifolds
+
+Bridging the group theory into 4D spacetime and defining topological invariants.
+
+YangMills.lean
+
+Imports: SU3, QuantumWightman
+
+ThreeComponentGaugeExtension.lean
+
+Imports: YangMills
+
+GaugeCovariance.lean
+
+Imports: ThreeComponentGaugeExtension, SU3AdjointLemmas
+
+TorusChart4D.lean
+
+Imports: YangMills
+
+TorusBranchInvariant.lean
+
+Imports: TorusChart4D, BranchToSU3DiagonalCompat
+
+TorusAddCircleBridge.lean
+
+Imports: TorusBranchInvariant
+
+KappaWeaveTopology.lean
+
+Imports: TorusChart4D
+
+Z3TernaryInvariant.lean
+
+Imports: KappaWeaveTopology, SU3Simplicity
+
+Level 3 audit
+
+should be: Yang-Mills, continuous gauge/manifold objects, torus geometry, and branch invariants, still below lattice and bridge assembly.
+
+is: ThreeComponentGaugeExtension and GaugeCovariance are close to that role. The torus branch is mathematically coherent but structurally drifted: TorusChart4D imports MassGapB4DVortexBridge, TorusBranchInvariant imports Z3TernaryInvariant, and TorusAddCircleBridge imports TorusChart4D directly rather than a slimmer torus-branch invariant seam. YangMills itself has drifted upward because it imports ActiveSectorHamiltonian, ActiveSectorEquivalence, SU3ActiveRankRepresentation, SU3AdjointLemmas, SU3, and MassGapPackaging. Z3TernaryInvariant is no longer a small topological invariant leaf; it now leans on OsterwalderSchraderReconstruction and DirectedApproximation.
+
+was: the earlier map treated YangMills as an early theory file and the torus path as strictly below the bridge layers.
+
+Action note: this is the main torus-first cleanup target. TorusChart4D and SU3DiagonalTorus should stop importing Level 7 material; the MassGapB4DVortexBridge family should depend on torus files, not the reverse. TorusAddCircleBridge should probably sit on a trimmed torus core plus branch invariant split.
+
+Level 4: Lattice Discretization (LGT)
+
+Handling the transition from continuous spacetime to discrete meshes for rigorous approximation.
+
+QuantumMeshStructural.lean
+
+Imports: Quantum, ModelConstants
+
+SU3FlavorLatticeMap.lean
+
+Imports: SU3, QuantumMeshStructural
+
+LGTBridge.lean
+
+Imports: YangMills, SU3FlavorLatticeMap
+
+SU3QuantumMeshBiasProbe.lean
+
+Imports: SU3Bias, LGTBridge
+
+DirectedApproximation.lean
+
+Imports: LGTBridge
+
+DirectedLimitCertificates.lean
+
+Imports: DirectedApproximation
+
+PointCloudBlowup.lean
+
+Imports: DirectedApproximation, TorusChart4D
+
+OrthodoxBlowupFailure.lean
+
+Imports: PointCloudBlowup
+
+Level 4 audit
+
+should be: discretization, lattice approximation, directed systems, and blowup approximants below the spectral gap layer.
+
+is: QuantumMeshStructural and LGTBridge are aligned. SU3FlavorLatticeMap is a narrow lattice adapter. DirectedLimitCertificates is still a good small certificate file, but DirectedApproximation has drifted upward because it imports ClayLadderSteps. SU3QuantumMeshBiasProbe is extremely thin and looks mergeable into SU3Bias or SU3FlavorLatticeMap. PointCloudBlowup remains a genuine exploratory blowup file with remaining sorrys. OrthodoxBlowupFailure is now more of a legacy negative-result or placeholder file than a clean ladder step.
+
+was: the earlier map treated DirectedApproximation and blowup files as a smooth Level 4 chain.
+
+Action note: move DirectedApproximation back below the bridge layer, or rename/split it if it is meant to be a ladder-aware approximation harness. Keep PointCloudBlowup marked exploratory and later-priority, consistent with the torus-first plan.
+
+Level 5: Hamiltonian Dynamics & Flow Surgeries
+
+Proving behaviors of the quantum fields, isolating active sectors, and applying mathematical surgeries.
+
+ActiveSectorHamiltonian.lean
+
+Imports: LGTBridge, SU3ActiveRankRepresentation
+
+ActiveSectorEquivalence.lean
+
+Imports: ActiveSectorHamiltonian, GaugeCovariance
+
+GaussianFlowSurgery.lean
+
+Imports: ActiveSectorHamiltonian, Z3TernaryInvariant
+
+GaussianFreeSupportProbe.lean
+
+Imports: GaussianFlowSurgery, WightmanVacuumCyclic
+
+VortexTheoryConnector.lean
+
+Imports: GaussianFlowSurgery, KappaWeaveTopology
+
+Level 5 audit
+
+should be: active-sector Hamiltonians, equivalence results, flow surgery, and closely related dynamic connectors.
+
+is: ActiveSectorEquivalence, GaussianFlowSurgery, and VortexTheoryConnector mostly fit this layer. ActiveSectorHamiltonian has drifted because it imports BridgeToClay. GaussianFreeSupportProbe is not a simple dynamic lemma file anymore; it aggregates SU3CompassAxiomHarness, DouglasTier3Bridge, MassGapB4DVortexBridge, and GaussianFlowSurgery, so it behaves like a cross-layer harness.
+
+was: the earlier map treated GaussianFreeSupportProbe as a small post-surgery support lemma and VortexTheoryConnector as depending only on mid-level dynamics.
+
+Action note: keep ActiveSectorEquivalence and GaussianFlowSurgery as real Level 5 anchors. Treat GaussianFreeSupportProbe as a higher harness or split it into a true Gaussian-support core plus a later bridge file.
+
+Level 6: Spectral Analysis (The Mass Gap Core)
+
+The mathematical core proving the spectrum bounds ($E > 0$). These files heavily interlink the dynamics with continuous topology.
+
+ProjectedGapCertificates.lean
+
+Imports: ActiveSectorEquivalence
+
+ProjectionWitnessCertificates.lean
+
+Imports: ProjectedGapCertificates
+
+SpectralGapCertificates.lean
+
+Imports: ProjectionWitnessCertificates, DirectedLimitCertificates
+
+PeriodicWitnessReindexing.lean
+
+Imports: SpectralGapCertificates, TorusAddCircleBridge
+
+SubspaceReindexing.lean
+
+Imports: PeriodicWitnessReindexing
+
+FStopReindexWitness.lean
+
+Imports: SubspaceReindexing
+
+QuantumInfinityHarness.lean
+
+Imports: SpectralGapCertificates, QuantumWightman
+
+SU3CompassAxiomHarness.lean
+
+Imports: QuantumInfinityHarness, SU3WeightBiasCompass
+
+Level 6 audit
+
+should be: spectral certificates, reindexing, subspace decompositions, infinity harnesses, and the immediate mass-gap core.
+
+is: SpectralGapCertificates, PeriodicWitnessReindexing, SubspaceReindexing, and FStopReindexWitness are correctly shaped. ProjectionWitnessCertificates and ModelWitnessCertificates are not empty stubs; they contain concrete arithmetic witness data, so the old map understated them. ProjectedGapCertificates has drifted upward because it imports BridgeToClay and ModelWitnessCertificates in addition to active-sector files. QuantumInfinityHarness is now a major aggregator spanning YangMills, BridgeToClay, ProjectedGapCertificates, DirectedApproximation, GaussianFlowSurgery, OsterwalderSchraderReconstruction, ActiveSectorEquivalence, SubspaceReindexing, ModelWitnessCertificates, WightmanVacuumCyclic, ClayLadderSteps, and Z3TernaryInvariant. SU3CompassAxiomHarness is explicitly an axiom harness, not a neutral spectral theorem file.
+
+was: the earlier map treated this layer as a compact spectral core with a simple infinity harness and lightweight witness files.
+
+Action note: keep the certificate and reindexing cluster. Split QuantumInfinityHarness if possible, and keep SU3CompassAxiomHarness visibly quarantined as an axiom carrier rather than letting it read like a completed theorem surface.
+
+Level 7: Clay Millennium Standards Bridges
+
+Mapping the localized proofs to the accepted global mathematical standards required by the Clay Mathematics Institute.
+
+MassGapBMethodologyBridge.lean
+
+Imports: FStopReindexWitness, OsterwalderSchraderCertificates
+
+MassGapB4DVortexBridge.lean
+
+Imports: MassGapBMethodologyBridge, VortexTheoryConnector
+
+MassGapBForwardChain.lean
+
+Imports: MassGapB4DVortexBridge
+
+DouglasTier1Bridge.lean
+
+Imports: MassGapBForwardChain
+
+Tier2HardenedBridge.lean
+
+Imports: DouglasTier1Bridge, OrthodoxBlowupFailure
+
+DouglasTier3Bridge.lean
+
+Imports: Tier2HardenedBridge, SU3CompassAxiomHarness
+
+DouglasTheoremTransport.lean
+
+Imports: DouglasTier3Bridge
+
+ClayLadderSteps.lean
+
+Imports: DouglasTheoremTransport
+
+ClayStandardRouteBridge.lean
+
+Imports: ClayLadderSteps, GaussianFreeSupportProbe
+
+BridgeToClay.lean
+
+Imports: ClayStandardRouteBridge
+
+Level 7 audit
+
+should be: the bridge layer that packages the lower mathematics into Clay-facing or external-fuel-facing interfaces without reintroducing lower-level backedges.
+
+is: MassGapBMethodologyBridge, MassGapB4DVortexBridge, MassGapBForwardChain, Tier2HardenedBridge, DouglasTier3Bridge, DouglasTheoremTransport, ClayStandardRouteBridge, and BridgeToClay are all recognizable bridge files. ClayLadderSteps, however, acts as an aggregator. DouglasTier1Bridge has a serious placement problem because it imports Millennium, creating a top-level feedback path that the canonical map said should not exist.
+
+was: the earlier map treated this whole layer as a clean upward chain with no risk of circularity.
+
+Action note: the highest-priority bridge cleanup is removing the Millennium dependency from DouglasTier1Bridge or deferring that binding to a later file. ClayLadderSteps should either be split into narrower bridge stages or renamed to make its assembly role explicit.
+
+Level 8: Top-Level Theorem Assembly
+
+The absolute summit of the DAG. These files pull the massively interlinked structure together into the final theorem statement.
+
+ModelWitnessCertificates.lean
+
+Imports: BridgeToClay, FiniteSigmaConstants
+
+ExploratoryGenericPrograms.lean
+
+Imports: ModelWitnessCertificates
+
+ContinuumMassGapProgram.lean
+
+Imports: ExploratoryGenericPrograms
+
+MassGapPackaging.lean
+
+Imports: ContinuumMassGapProgram, SU3QuantumMeshBiasProbe
+
+MassGapTheorem.lean
+
+Imports: MassGapPackaging
+
+Millennium.lean (The Root Node)
+
+Imports: MassGapTheorem
+
+Level 8 audit
+
+should be: the final theorem/program assembly surfaces and nothing beneath them should need to import them.
+
+is: Millennium is still the clean summit statement layer, and ContinuumMassGapProgram is close to a real top assembly node. ExploratoryGenericPrograms is accurately named but structurally acts as a wide aggregator. MassGapPackaging is still a packaging node. MassGapTheorem has drifted because it imports ModelConstants, BridgeToClay, Quantum, YangMills, and Millennium rather than standing as a strictly final theorem wrapper. The current map direction around Millennium and MassGapTheorem is therefore not the actual compiler-facing one.
+
+was: the earlier map treated ModelWitnessCertificates as a top bridge import file and Millennium as depending only on MassGapTheorem in a simple last step.
+
+Action note: keep Millennium as the top node. Rebuild the path below it so MassGapTheorem does not participate in a circular-feeling bridge stack, and keep ExploratoryGenericPrograms clearly marked exploratory rather than canonical.
+
+Note: This architecture ensures there are no circular dependencies, which would immediately crash the Lean 4 compiler. The flow strictly moves upward from Foundation to Millennium.
+
+Current note
+
+should be: the statement above should be literally true in the checked-in import graph.
+
+is: the current repository still builds, but the checked-in import graph does not match the ideal tree in several places. The main mismatches are reverse imports around the torus branch, an upward-drifted YangMills / active-sector / projected-gap path, a very broad QuantumInfinityHarness / OsterwalderSchraderReconstruction / ClayLadderSteps cluster, and the DouglasTier1Bridge import of Millennium.
+
+was: this map read as if it were already a verified compiler-accurate DAG.
+
+Recommended refactor order
+
+1. Torus-first cleanup: move torus-angle / shell primitives below MassGapB4DVortexBridge, then make TorusChart4D and SU3DiagonalTorus depend downward only.
+2. Remove the DouglasTier1Bridge -> Millennium dependency.
+3. Slim or split QuantumInfinityHarness, OsterwalderSchraderReconstruction, ClayLadderSteps, and GaussianFreeSupportProbe.
+4. Reclassify PointCloudBlowup, OrthodoxBlowupFailure, KappaWeaveTopology, and SU3CompassAxiomHarness as exploratory or quarantined support files in the map.

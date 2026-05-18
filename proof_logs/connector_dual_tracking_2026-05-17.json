@@ -1,0 +1,750 @@
+{
+  "summary": {
+    "total_files": 66,
+    "source_candidates": 28,
+    "connector_candidates": 14,
+    "sources_with_any_chain": 14,
+    "sources_missing_some_targets": 27,
+    "targets": [
+      "Millennium.lean",
+      "MillenniumCore.lean",
+      "Quantum.lean"
+    ]
+  },
+  "triage_rows": [
+    {
+      "source": "BranchToSU3DiagonalCompat.lean",
+      "intended_role": "source_cluster_candidate",
+      "has_any_chain": true,
+      "reachable_targets": [
+        "Quantum.lean"
+      ],
+      "missing_targets": [
+        "Millennium.lean",
+        "MillenniumCore.lean"
+      ],
+      "next_action": "promote_bridge"
+    },
+    {
+      "source": "BridgeToClay.lean",
+      "intended_role": "source_cluster_candidate",
+      "has_any_chain": true,
+      "reachable_targets": [
+        "Quantum.lean"
+      ],
+      "missing_targets": [
+        "Millennium.lean",
+        "MillenniumCore.lean"
+      ],
+      "next_action": "promote_bridge"
+    },
+    {
+      "source": "ClayLadderSteps.lean",
+      "intended_role": "source_cluster_candidate",
+      "has_any_chain": true,
+      "reachable_targets": [
+        "Quantum.lean"
+      ],
+      "missing_targets": [
+        "Millennium.lean",
+        "MillenniumCore.lean"
+      ],
+      "next_action": "promote_bridge"
+    },
+    {
+      "source": "ClayStandardRouteBridge.lean",
+      "intended_role": "source_cluster_candidate",
+      "has_any_chain": true,
+      "reachable_targets": [
+        "MillenniumCore.lean",
+        "Quantum.lean"
+      ],
+      "missing_targets": [
+        "Millennium.lean"
+      ],
+      "next_action": "promote_bridge"
+    },
+    {
+      "source": "ContinuumMassGapProgram.lean",
+      "intended_role": "source_cluster_candidate",
+      "has_any_chain": true,
+      "reachable_targets": [
+        "MillenniumCore.lean",
+        "Quantum.lean"
+      ],
+      "missing_targets": [
+        "Millennium.lean"
+      ],
+      "next_action": "promote_bridge"
+    },
+    {
+      "source": "GaugeCovariance.lean",
+      "intended_role": "source_cluster_candidate",
+      "has_any_chain": true,
+      "reachable_targets": [
+        "Quantum.lean"
+      ],
+      "missing_targets": [
+        "Millennium.lean",
+        "MillenniumCore.lean"
+      ],
+      "next_action": "promote_bridge"
+    },
+    {
+      "source": "MassGapB4DVortexBridge.lean",
+      "intended_role": "source_cluster_candidate",
+      "has_any_chain": true,
+      "reachable_targets": [
+        "MillenniumCore.lean",
+        "Quantum.lean"
+      ],
+      "missing_targets": [
+        "Millennium.lean"
+      ],
+      "next_action": "promote_bridge"
+    },
+    {
+      "source": "MassGapBForwardChain.lean",
+      "intended_role": "source_cluster_candidate",
+      "has_any_chain": true,
+      "reachable_targets": [
+        "MillenniumCore.lean",
+        "Quantum.lean"
+      ],
+      "missing_targets": [
+        "Millennium.lean"
+      ],
+      "next_action": "promote_bridge"
+    },
+    {
+      "source": "MassGapBMethodologyBridge.lean",
+      "intended_role": "source_cluster_candidate",
+      "has_any_chain": true,
+      "reachable_targets": [
+        "MillenniumCore.lean",
+        "Quantum.lean"
+      ],
+      "missing_targets": [
+        "Millennium.lean"
+      ],
+      "next_action": "promote_bridge"
+    },
+    {
+      "source": "MassGapPackaging.lean",
+      "intended_role": "source_cluster_candidate",
+      "has_any_chain": true,
+      "reachable_targets": [
+        "Quantum.lean"
+      ],
+      "missing_targets": [
+        "Millennium.lean",
+        "MillenniumCore.lean"
+      ],
+      "next_action": "promote_bridge"
+    },
+    {
+      "source": "MassGapTheorem.lean",
+      "intended_role": "source_cluster_candidate",
+      "has_any_chain": true,
+      "reachable_targets": [
+        "Millennium.lean",
+        "MillenniumCore.lean",
+        "Quantum.lean"
+      ],
+      "missing_targets": [],
+      "next_action": "stabilize_api"
+    },
+    {
+      "source": "SU3.lean",
+      "intended_role": "source_cluster_candidate",
+      "has_any_chain": false,
+      "reachable_targets": [],
+      "missing_targets": [
+        "Millennium.lean",
+        "MillenniumCore.lean",
+        "Quantum.lean"
+      ],
+      "next_action": "promote_bridge"
+    },
+    {
+      "source": "SU3ActiveRankRepresentation.lean",
+      "intended_role": "source_cluster_candidate",
+      "has_any_chain": true,
+      "reachable_targets": [
+        "Quantum.lean"
+      ],
+      "missing_targets": [
+        "Millennium.lean",
+        "MillenniumCore.lean"
+      ],
+      "next_action": "promote_bridge"
+    },
+    {
+      "source": "SU3AdjointLemmas.lean",
+      "intended_role": "source_cluster_candidate",
+      "has_any_chain": false,
+      "reachable_targets": [],
+      "missing_targets": [
+        "Millennium.lean",
+        "MillenniumCore.lean",
+        "Quantum.lean"
+      ],
+      "next_action": "promote_bridge"
+    },
+    {
+      "source": "SU3Bias.lean",
+      "intended_role": "source_cluster_candidate",
+      "has_any_chain": false,
+      "reachable_targets": [],
+      "missing_targets": [
+        "Millennium.lean",
+        "MillenniumCore.lean",
+        "Quantum.lean"
+      ],
+      "next_action": "promote_bridge"
+    },
+    {
+      "source": "SU3CompassAxiomHarness.lean",
+      "intended_role": "source_cluster_candidate",
+      "has_any_chain": true,
+      "reachable_targets": [
+        "Quantum.lean"
+      ],
+      "missing_targets": [
+        "Millennium.lean",
+        "MillenniumCore.lean"
+      ],
+      "next_action": "promote_bridge"
+    },
+    {
+      "source": "SU3DiagonalTorus.lean",
+      "intended_role": "source_cluster_candidate",
+      "has_any_chain": false,
+      "reachable_targets": [],
+      "missing_targets": [
+        "Millennium.lean",
+        "MillenniumCore.lean",
+        "Quantum.lean"
+      ],
+      "next_action": "promote_bridge"
+    },
+    {
+      "source": "SU3DiagonalTorusWeyl.lean",
+      "intended_role": "source_cluster_candidate",
+      "has_any_chain": false,
+      "reachable_targets": [],
+      "missing_targets": [
+        "Millennium.lean",
+        "MillenniumCore.lean",
+        "Quantum.lean"
+      ],
+      "next_action": "promote_bridge"
+    },
+    {
+      "source": "SU3FlavorLatticeMap.lean",
+      "intended_role": "source_cluster_candidate",
+      "has_any_chain": false,
+      "reachable_targets": [],
+      "missing_targets": [
+        "Millennium.lean",
+        "MillenniumCore.lean",
+        "Quantum.lean"
+      ],
+      "next_action": "promote_bridge"
+    },
+    {
+      "source": "SU3QuantumMeshBiasProbe.lean",
+      "intended_role": "source_cluster_candidate",
+      "has_any_chain": false,
+      "reachable_targets": [],
+      "missing_targets": [
+        "Millennium.lean",
+        "MillenniumCore.lean",
+        "Quantum.lean"
+      ],
+      "next_action": "promote_bridge"
+    },
+    {
+      "source": "SU3Simplicity.lean",
+      "intended_role": "source_cluster_candidate",
+      "has_any_chain": false,
+      "reachable_targets": [],
+      "missing_targets": [
+        "Millennium.lean",
+        "MillenniumCore.lean",
+        "Quantum.lean"
+      ],
+      "next_action": "promote_bridge"
+    },
+    {
+      "source": "SU3WeightBiasCompass.lean",
+      "intended_role": "source_cluster_candidate",
+      "has_any_chain": false,
+      "reachable_targets": [],
+      "missing_targets": [
+        "Millennium.lean",
+        "MillenniumCore.lean",
+        "Quantum.lean"
+      ],
+      "next_action": "promote_bridge"
+    },
+    {
+      "source": "SU3Weights.lean",
+      "intended_role": "source_cluster_candidate",
+      "has_any_chain": false,
+      "reachable_targets": [],
+      "missing_targets": [
+        "Millennium.lean",
+        "MillenniumCore.lean",
+        "Quantum.lean"
+      ],
+      "next_action": "promote_bridge"
+    },
+    {
+      "source": "ThreeComponentGaugeExtension.lean",
+      "intended_role": "source_cluster_candidate",
+      "has_any_chain": false,
+      "reachable_targets": [],
+      "missing_targets": [
+        "Millennium.lean",
+        "MillenniumCore.lean",
+        "Quantum.lean"
+      ],
+      "next_action": "promote_bridge"
+    },
+    {
+      "source": "TorusAddCircleBridge.lean",
+      "intended_role": "source_cluster_candidate",
+      "has_any_chain": false,
+      "reachable_targets": [],
+      "missing_targets": [
+        "Millennium.lean",
+        "MillenniumCore.lean",
+        "Quantum.lean"
+      ],
+      "next_action": "promote_bridge"
+    },
+    {
+      "source": "TorusBranchInvariant.lean",
+      "intended_role": "source_cluster_candidate",
+      "has_any_chain": true,
+      "reachable_targets": [
+        "Quantum.lean"
+      ],
+      "missing_targets": [
+        "Millennium.lean",
+        "MillenniumCore.lean"
+      ],
+      "next_action": "promote_bridge"
+    },
+    {
+      "source": "TorusChart4D.lean",
+      "intended_role": "source_cluster_candidate",
+      "has_any_chain": false,
+      "reachable_targets": [],
+      "missing_targets": [
+        "Millennium.lean",
+        "MillenniumCore.lean",
+        "Quantum.lean"
+      ],
+      "next_action": "promote_bridge"
+    },
+    {
+      "source": "TorusPrimitives.lean",
+      "intended_role": "source_cluster_candidate",
+      "has_any_chain": false,
+      "reachable_targets": [],
+      "missing_targets": [
+        "Millennium.lean",
+        "MillenniumCore.lean",
+        "Quantum.lean"
+      ],
+      "next_action": "promote_bridge"
+    }
+  ],
+  "reachable_paths": {
+    "BranchToSU3DiagonalCompat.lean": {
+      "Quantum.lean": [
+        "BranchToSU3DiagonalCompat.lean",
+        "TorusBranchInvariant.lean",
+        "Z3TernaryInvariant.lean",
+        "OsterwalderSchraderReconstruction.lean",
+        "BridgeToClay.lean",
+        "Quantum.lean"
+      ]
+    },
+    "BridgeToClay.lean": {
+      "Quantum.lean": [
+        "BridgeToClay.lean",
+        "Quantum.lean"
+      ]
+    },
+    "ClayLadderSteps.lean": {
+      "Quantum.lean": [
+        "ClayLadderSteps.lean",
+        "BridgeToClay.lean",
+        "Quantum.lean"
+      ]
+    },
+    "ClayStandardRouteBridge.lean": {
+      "MillenniumCore.lean": [
+        "ClayStandardRouteBridge.lean",
+        "Tier2HardenedBridge.lean",
+        "MassGapBForwardChain.lean",
+        "ContinuumMassGapProgram.lean",
+        "MillenniumCore.lean"
+      ],
+      "Quantum.lean": [
+        "ClayStandardRouteBridge.lean",
+        "Tier2HardenedBridge.lean",
+        "MassGapBForwardChain.lean",
+        "ContinuumMassGapProgram.lean",
+        "MillenniumCore.lean",
+        "Quantum.lean"
+      ]
+    },
+    "ContinuumMassGapProgram.lean": {
+      "MillenniumCore.lean": [
+        "ContinuumMassGapProgram.lean",
+        "MillenniumCore.lean"
+      ],
+      "Quantum.lean": [
+        "ContinuumMassGapProgram.lean",
+        "MillenniumCore.lean",
+        "Quantum.lean"
+      ]
+    },
+    "GaugeCovariance.lean": {
+      "Quantum.lean": [
+        "GaugeCovariance.lean",
+        "SU3ActiveRankRepresentation.lean",
+        "Quantum.lean"
+      ]
+    },
+    "MassGapB4DVortexBridge.lean": {
+      "MillenniumCore.lean": [
+        "MassGapB4DVortexBridge.lean",
+        "Tier2HardenedBridge.lean",
+        "MassGapBForwardChain.lean",
+        "ContinuumMassGapProgram.lean",
+        "MillenniumCore.lean"
+      ],
+      "Quantum.lean": [
+        "MassGapB4DVortexBridge.lean",
+        "BridgeToClay.lean",
+        "Quantum.lean"
+      ]
+    },
+    "MassGapBForwardChain.lean": {
+      "MillenniumCore.lean": [
+        "MassGapBForwardChain.lean",
+        "ContinuumMassGapProgram.lean",
+        "MillenniumCore.lean"
+      ],
+      "Quantum.lean": [
+        "MassGapBForwardChain.lean",
+        "ContinuumMassGapProgram.lean",
+        "MillenniumCore.lean",
+        "Quantum.lean"
+      ]
+    },
+    "MassGapBMethodologyBridge.lean": {
+      "MillenniumCore.lean": [
+        "MassGapBMethodologyBridge.lean",
+        "DouglasTier1Bridge.lean",
+        "MillenniumCore.lean"
+      ],
+      "Quantum.lean": [
+        "MassGapBMethodologyBridge.lean",
+        "DouglasTier1Bridge.lean",
+        "MillenniumCore.lean",
+        "Quantum.lean"
+      ]
+    },
+    "MassGapPackaging.lean": {
+      "Quantum.lean": [
+        "MassGapPackaging.lean",
+        "Quantum.lean"
+      ]
+    },
+    "MassGapTheorem.lean": {
+      "Millennium.lean": [
+        "MassGapTheorem.lean",
+        "Millennium.lean"
+      ],
+      "MillenniumCore.lean": [
+        "MassGapTheorem.lean",
+        "Millennium.lean",
+        "MillenniumCore.lean"
+      ],
+      "Quantum.lean": [
+        "MassGapTheorem.lean",
+        "Quantum.lean"
+      ]
+    },
+    "SU3.lean": {},
+    "SU3ActiveRankRepresentation.lean": {
+      "Quantum.lean": [
+        "SU3ActiveRankRepresentation.lean",
+        "Quantum.lean"
+      ]
+    },
+    "SU3AdjointLemmas.lean": {},
+    "SU3Bias.lean": {},
+    "SU3CompassAxiomHarness.lean": {
+      "Quantum.lean": [
+        "SU3CompassAxiomHarness.lean",
+        "QuantumInfinityHarness.lean",
+        "BridgeToClay.lean",
+        "Quantum.lean"
+      ]
+    },
+    "SU3DiagonalTorus.lean": {},
+    "SU3DiagonalTorusWeyl.lean": {},
+    "SU3FlavorLatticeMap.lean": {},
+    "SU3QuantumMeshBiasProbe.lean": {},
+    "SU3Simplicity.lean": {},
+    "SU3WeightBiasCompass.lean": {},
+    "SU3Weights.lean": {},
+    "ThreeComponentGaugeExtension.lean": {},
+    "TorusAddCircleBridge.lean": {},
+    "TorusBranchInvariant.lean": {
+      "Quantum.lean": [
+        "TorusBranchInvariant.lean",
+        "Z3TernaryInvariant.lean",
+        "OsterwalderSchraderReconstruction.lean",
+        "BridgeToClay.lean",
+        "Quantum.lean"
+      ]
+    },
+    "TorusChart4D.lean": {},
+    "TorusPrimitives.lean": {}
+  },
+  "unreachable_targets": {
+    "BranchToSU3DiagonalCompat.lean": [
+      "Millennium.lean",
+      "MillenniumCore.lean"
+    ],
+    "BridgeToClay.lean": [
+      "Millennium.lean",
+      "MillenniumCore.lean"
+    ],
+    "ClayLadderSteps.lean": [
+      "Millennium.lean",
+      "MillenniumCore.lean"
+    ],
+    "ClayStandardRouteBridge.lean": [
+      "Millennium.lean"
+    ],
+    "ContinuumMassGapProgram.lean": [
+      "Millennium.lean"
+    ],
+    "GaugeCovariance.lean": [
+      "Millennium.lean",
+      "MillenniumCore.lean"
+    ],
+    "MassGapB4DVortexBridge.lean": [
+      "Millennium.lean"
+    ],
+    "MassGapBForwardChain.lean": [
+      "Millennium.lean"
+    ],
+    "MassGapBMethodologyBridge.lean": [
+      "Millennium.lean"
+    ],
+    "MassGapPackaging.lean": [
+      "Millennium.lean",
+      "MillenniumCore.lean"
+    ],
+    "SU3.lean": [
+      "Millennium.lean",
+      "MillenniumCore.lean",
+      "Quantum.lean"
+    ],
+    "SU3ActiveRankRepresentation.lean": [
+      "Millennium.lean",
+      "MillenniumCore.lean"
+    ],
+    "SU3AdjointLemmas.lean": [
+      "Millennium.lean",
+      "MillenniumCore.lean",
+      "Quantum.lean"
+    ],
+    "SU3Bias.lean": [
+      "Millennium.lean",
+      "MillenniumCore.lean",
+      "Quantum.lean"
+    ],
+    "SU3CompassAxiomHarness.lean": [
+      "Millennium.lean",
+      "MillenniumCore.lean"
+    ],
+    "SU3DiagonalTorus.lean": [
+      "Millennium.lean",
+      "MillenniumCore.lean",
+      "Quantum.lean"
+    ],
+    "SU3DiagonalTorusWeyl.lean": [
+      "Millennium.lean",
+      "MillenniumCore.lean",
+      "Quantum.lean"
+    ],
+    "SU3FlavorLatticeMap.lean": [
+      "Millennium.lean",
+      "MillenniumCore.lean",
+      "Quantum.lean"
+    ],
+    "SU3QuantumMeshBiasProbe.lean": [
+      "Millennium.lean",
+      "MillenniumCore.lean",
+      "Quantum.lean"
+    ],
+    "SU3Simplicity.lean": [
+      "Millennium.lean",
+      "MillenniumCore.lean",
+      "Quantum.lean"
+    ],
+    "SU3WeightBiasCompass.lean": [
+      "Millennium.lean",
+      "MillenniumCore.lean",
+      "Quantum.lean"
+    ],
+    "SU3Weights.lean": [
+      "Millennium.lean",
+      "MillenniumCore.lean",
+      "Quantum.lean"
+    ],
+    "ThreeComponentGaugeExtension.lean": [
+      "Millennium.lean",
+      "MillenniumCore.lean",
+      "Quantum.lean"
+    ],
+    "TorusAddCircleBridge.lean": [
+      "Millennium.lean",
+      "MillenniumCore.lean",
+      "Quantum.lean"
+    ],
+    "TorusBranchInvariant.lean": [
+      "Millennium.lean",
+      "MillenniumCore.lean"
+    ],
+    "TorusChart4D.lean": [
+      "Millennium.lean",
+      "MillenniumCore.lean",
+      "Quantum.lean"
+    ],
+    "TorusPrimitives.lean": [
+      "Millennium.lean",
+      "MillenniumCore.lean",
+      "Quantum.lean"
+    ]
+  },
+  "connector_rank": [
+    {
+      "file": "BridgeToClay.lean",
+      "path_frequency": 5,
+      "is_named_connector_candidate": true
+    },
+    {
+      "file": "ContinuumMassGapProgram.lean",
+      "path_frequency": 5,
+      "is_named_connector_candidate": true
+    },
+    {
+      "file": "MillenniumCore.lean",
+      "path_frequency": 4,
+      "is_named_connector_candidate": true
+    },
+    {
+      "file": "MassGapBForwardChain.lean",
+      "path_frequency": 3,
+      "is_named_connector_candidate": false
+    },
+    {
+      "file": "Tier2HardenedBridge.lean",
+      "path_frequency": 3,
+      "is_named_connector_candidate": true
+    },
+    {
+      "file": "DouglasTier1Bridge.lean",
+      "path_frequency": 2,
+      "is_named_connector_candidate": true
+    },
+    {
+      "file": "OsterwalderSchraderReconstruction.lean",
+      "path_frequency": 2,
+      "is_named_connector_candidate": false
+    },
+    {
+      "file": "Z3TernaryInvariant.lean",
+      "path_frequency": 2,
+      "is_named_connector_candidate": false
+    },
+    {
+      "file": "Millennium.lean",
+      "path_frequency": 1,
+      "is_named_connector_candidate": false
+    },
+    {
+      "file": "QuantumInfinityHarness.lean",
+      "path_frequency": 1,
+      "is_named_connector_candidate": false
+    },
+    {
+      "file": "SU3ActiveRankRepresentation.lean",
+      "path_frequency": 1,
+      "is_named_connector_candidate": false
+    },
+    {
+      "file": "TorusBranchInvariant.lean",
+      "path_frequency": 1,
+      "is_named_connector_candidate": false
+    }
+  ],
+  "source_candidates": [
+    "BranchToSU3DiagonalCompat.lean",
+    "BridgeToClay.lean",
+    "ClayLadderSteps.lean",
+    "ClayStandardRouteBridge.lean",
+    "ContinuumMassGapProgram.lean",
+    "GaugeCovariance.lean",
+    "MassGapB4DVortexBridge.lean",
+    "MassGapBForwardChain.lean",
+    "MassGapBMethodologyBridge.lean",
+    "MassGapPackaging.lean",
+    "MassGapTheorem.lean",
+    "SU3.lean",
+    "SU3ActiveRankRepresentation.lean",
+    "SU3AdjointLemmas.lean",
+    "SU3Bias.lean",
+    "SU3CompassAxiomHarness.lean",
+    "SU3DiagonalTorus.lean",
+    "SU3DiagonalTorusWeyl.lean",
+    "SU3FlavorLatticeMap.lean",
+    "SU3QuantumMeshBiasProbe.lean",
+    "SU3Simplicity.lean",
+    "SU3WeightBiasCompass.lean",
+    "SU3Weights.lean",
+    "ThreeComponentGaugeExtension.lean",
+    "TorusAddCircleBridge.lean",
+    "TorusBranchInvariant.lean",
+    "TorusChart4D.lean",
+    "TorusPrimitives.lean"
+  ],
+  "connector_candidates": [
+    "BridgeToClay.lean",
+    "ClayStandardRouteBridge.lean",
+    "ContinuumMassGapProgram.lean",
+    "DouglasTheoremTransport.lean",
+    "DouglasTier1Bridge.lean",
+    "DouglasTier3Bridge.lean",
+    "ExploratoryGenericPrograms.lean",
+    "LGTBridge.lean",
+    "MassGapB4DVortexBridge.lean",
+    "MassGapBMethodologyBridge.lean",
+    "MassGapPackaging.lean",
+    "MillenniumCore.lean",
+    "Tier2HardenedBridge.lean",
+    "TorusAddCircleBridge.lean"
+  ]
+}

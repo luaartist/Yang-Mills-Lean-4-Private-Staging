@@ -1,0 +1,954 @@
+diff --git a/lakefile.lean b/lakefile.lean
+index 7440580..d5b68fe 100644
+--- a/lakefile.lean
++++ b/lakefile.lean
+@@ -10,9 +10,9 @@ require torchlean from "./lake-packages/torchlean"
+ @[default_target]
+ lean_lib «YangMills» {
+   srcDir := "src"
+-  roots := #[`SU3Simplicity, `YangMills, `ModelConstants,
++  roots := #[`ModelHamiltonian, `SU3Simplicity, `YangMills, `ModelConstants, `TorusPrimitives,
+     `FiniteSigmaConstants, `BridgeToClay, `Quantum, `QuantumFoundations,
+-    `QuantumWightman, `Millennium, `SU3, `SU3Weights, `SU3Bias,
++    `QuantumWightman, `MillenniumCore, `Millennium, `SU3, `SU3Weights, `SU3Bias,
+     `SU3WeightBiasCompass,
+     `SU3QuantumMeshBiasProbe,
+     `SU3FlavorLatticeMap,
+diff --git a/src/ActiveSectorEquivalence.lean b/src/ActiveSectorEquivalence.lean
+index e5a9335..a44366e 100644
+--- a/src/ActiveSectorEquivalence.lean
++++ b/src/ActiveSectorEquivalence.lean
+@@ -1,3 +1,4 @@
++import ModelHamiltonian
+ import ActiveSectorHamiltonian
+ import SubspaceReindexing
+ 
+diff --git a/src/ActiveSectorHamiltonian.lean b/src/ActiveSectorHamiltonian.lean
+index be2597a..74b4039 100644
+--- a/src/ActiveSectorHamiltonian.lean
++++ b/src/ActiveSectorHamiltonian.lean
+@@ -1,4 +1,4 @@
+-import BridgeToClay
++import ModelHamiltonian
+ import ProjectionWitnessCertificates
+ 
+ open MillenniumYangMillsDefs Real
+diff --git a/src/BridgeToClay.lean b/src/BridgeToClay.lean
+index 070b23b..08c63d2 100644
+--- a/src/BridgeToClay.lean
++++ b/src/BridgeToClay.lean
+@@ -1,5 +1,6 @@
+ import Quantum
+ import ModelConstants
++import ModelHamiltonian
+ import SU3
+ 
+ set_option maxRecDepth 3000
+@@ -27,223 +28,6 @@ noncomputable def gell_mann_generator (i : Fin 8) : Matrix (Fin 3) (Fin 3) ℂ :
+ noncomputable def flavor_to_generator (f : ℕ) : Matrix (Fin 3) (Fin 3) ℂ :=
+   gell_mann_generator ⟨f % 8, Nat.mod_lt f (by decide)⟩
+ 
+-def basisVector (i : Fin 729) : EuclideanSpace ℝ (Fin 729) :=
+-  WithLp.equiv 2 _ |>.symm (Pi.single i 1)
+ 
+-noncomputable def Model4FieldOperators : OperatorValuedDistribution (EuclideanSpace ℝ (Fin 729)) :=
+-  fun _f => {
+-    toFun := fun ψ => ∑ i : Fin 729, inner ℝ ψ (basisVector i) • basisVector i
+-    map_add' := by
+-      intro ψ φ
+-      simp only [inner_add_left]
+-      rw [← Finset.sum_add_distrib]
+-      congr 1
+-      ext i : 1
+-      rw [add_smul]
+-    map_smul' := by
+-      intro c ψ
+-      simp_rw [inner_smul_left]
+-      rw [Finset.smul_sum]
+-      congr 1
+-      ext i : 1
+-      rw [smul_smul]
+-      congr 1
+-  }
+ 
+-noncomputable def Δ_gap : ℝ := -Real.log (singular_values[1]! / singular_values[0]!)
+ 
+-lemma Δ_gap_pos : 0 < Δ_gap := by
+-  unfold Δ_gap; rw [neg_pos]
+-  exact Real.log_neg (by unfold singular_values; norm_num) (by unfold singular_values; norm_num)
+-
+-noncomputable def Model4Vacuum : EuclideanSpace ℝ (Fin 729) :=
+-  (EuclideanSpace.equiv (Fin 729) ℝ).symm (fun i => if i = 0 then 1 else 0)
+-
+-noncomputable def vacuum_coupling    : ℝ := 1.0
+-noncomputable def state_fluctuation  : ℝ := 1.0
+-noncomputable def self_interaction   : ℝ := 0.8
+-noncomputable def harmonic_decay     : ℝ := 0.1
+-noncomputable def confinement_cutoff : ℝ := 50.0
+-
+-noncomputable def sector_energy (i : Fin 729) : ℝ :=
+-  if i = 0 then
+-    (0 : ℝ)
+-  else if i.val < 707 then
+-    0
+-  else
+-    self_interaction + state_fluctuation + vacuum_coupling - harmonic_decay
+-
+-lemma sector_energy_nonneg (i : Fin 729) : 0 ≤ sector_energy i := by
+-  dsimp [sector_energy, self_interaction, state_fluctuation, vacuum_coupling, harmonic_decay]
+-  split_ifs <;> norm_num
+-
+-noncomputable def Model4Hamiltonian : LinearOperator (EuclideanSpace ℝ (Fin 729)) :=
+-  LinearMap.toContinuousLinearMap
+-    { toFun := fun ψ => WithLp.equiv 2 _ |>.symm
+-        (fun i : Fin 729 => sector_energy i * (WithLp.equiv 2 _ ψ) i)
+-      map_add' := by
+-        intro x y
+-        ext i
+-        dsimp [WithLp.equiv]
+-        change sector_energy i * (x.ofLp i + y.ofLp i) = (sector_energy i * x.ofLp i) + (sector_energy i * y.ofLp i)
+-        ring
+-      map_smul' := by
+-        intro c x
+-        ext i
+-        dsimp [WithLp.equiv]
+-        change sector_energy i * (c * x.ofLp i) = c * (sector_energy i * x.ofLp i)
+-        ring }
+-
+-lemma Model4Hamiltonian_vacuum_zero : Model4Hamiltonian Model4Vacuum = 0 := by
+-  ext i
+-  dsimp [Model4Hamiltonian, Model4Vacuum, WithLp.equiv]
+-  have hz : sector_energy 0 = 0 := by rfl
+-  change sector_energy i * (if i = 0 then 1 else 0) = 0
+-  split_ifs with h
+-  · rw [h, hz]; ring
+-  · ring
+-
+-noncomputable def active_mass_gap : ℝ := self_interaction + state_fluctuation + vacuum_coupling - harmonic_decay
+-
+-def activePhysicalSubspace : Submodule ℝ (EuclideanSpace ℝ (Fin 729)) where
+-  carrier := {ψ | ∀ i, i.val < 707 → ψ.ofLp i = 0}
+-  zero_mem' := by
+-    intro i _hi
+-    simp
+-  add_mem' := by
+-    intro ψ φ hψ hφ i hi
+-    simp [hψ i hi, hφ i hi]
+-  smul_mem' := by
+-    intro c ψ hψ i hi
+-    simp [hψ i hi]
+-
+-lemma activePhysicalSubspace_condition (ψ : activePhysicalSubspace) :
+-    ∀ i, i.val < 707 → (ψ : EuclideanSpace ℝ (Fin 729)).ofLp i = 0 :=
+-  ψ.property
+-
+-lemma Model4Hamiltonian_apply_active (ψ : EuclideanSpace ℝ (Fin 729))
+-    (h_active : ∀ i, i.val < 707 → ψ.ofLp i = 0) :
+-    Model4Hamiltonian ψ = active_mass_gap • ψ := by
+-  ext i
+-  dsimp [Model4Hamiltonian, WithLp.equiv]
+-  have h_val := h_active i
+-  dsimp [sector_energy, active_mass_gap]
+-  split_ifs with h_zero h_conf
+-  · rw [h_zero] at h_val
+-    have hz : (0:Fin 729).val < 707 := by norm_num
+-    have h0 := h_val hz
+-    -- Instead of rw h_zero, just rw h0 makes it 0 * 0 = active_mass_gap * 0
+-    rw [h_zero, h0]
+-    ring
+-  · have h0 := h_val h_conf
+-    rw [h0]
+-    ring
+-  · rfl
+-
+-lemma Model4Hamiltonian_preserves_active (ψ : activePhysicalSubspace) :
+-    Model4Hamiltonian (ψ : EuclideanSpace ℝ (Fin 729)) ∈ activePhysicalSubspace := by
+-  intro i hi
+-  dsimp [Model4Hamiltonian, WithLp.equiv]
+-  have hψ := activePhysicalSubspace_condition ψ i hi
+-  rw [hψ]
+-  ring
+-
+-noncomputable def Model4PhysicalHamiltonian : LinearOperator activePhysicalSubspace :=
+-  LinearMap.toContinuousLinearMap
+-    { toFun := fun ψ =>
+-        ⟨Model4Hamiltonian (ψ : EuclideanSpace ℝ (Fin 729)),
+-          Model4Hamiltonian_preserves_active ψ⟩
+-      map_add' := by
+-        intro ψ φ
+-        apply Subtype.ext
+-        exact map_add Model4Hamiltonian (ψ : EuclideanSpace ℝ (Fin 729))
+-          (φ : EuclideanSpace ℝ (Fin 729))
+-      map_smul' := by
+-        intro c ψ
+-        apply Subtype.ext
+-        exact map_smul Model4Hamiltonian c (ψ : EuclideanSpace ℝ (Fin 729)) }
+-
+-lemma Model4PhysicalHamiltonian_apply (ψ : activePhysicalSubspace) :
+-    Model4PhysicalHamiltonian ψ = active_mass_gap • ψ := by
+-  apply Subtype.ext
+-  exact Model4Hamiltonian_apply_active (ψ : EuclideanSpace ℝ (Fin 729))
+-    (activePhysicalSubspace_condition ψ)
+-
+-noncomputable def massGapDerived : ℝ := Real.log (3/2 : ℝ)
+-
+-lemma Model4_mass_gap_ineq (ψ : EuclideanSpace ℝ (Fin 729))
+-    (h_active : ∀ i, i.val < 707 → ψ.ofLp i = 0) :
+-    (‖Model4Hamiltonian ψ‖ : ℝ) = active_mass_gap * ‖ψ‖ := by
+-  have heq : Model4Hamiltonian ψ = active_mass_gap • ψ := Model4Hamiltonian_apply_active ψ h_active
+-  rw [heq, norm_smul]
+-  have h_pos : 0 ≤ active_mass_gap := by
+-    change 0 ≤ 0.8 + 1.0 + 1.0 - 0.1
+-    norm_num
+-  have h_abs : ‖active_mass_gap‖ = active_mass_gap := Real.norm_of_nonneg h_pos
+-  rw [h_abs]
+-
+-lemma Model4_mass_gap_bound (ψ : EuclideanSpace ℝ (Fin 729))
+-    (h_active : ∀ i, i.val < 707 → ψ.ofLp i = 0) :
+-    active_mass_gap * inner ℝ ψ ψ = inner ℝ (Model4Hamiltonian ψ) ψ := by
+-  have heq : Model4Hamiltonian ψ = active_mass_gap • ψ := Model4Hamiltonian_apply_active ψ h_active
+-  rw [heq]
+-  rw [inner_smul_left]
+-  rfl
+-
+-lemma Model4Hamiltonian_selfAdjoint : IsSelfAdjoint Model4Hamiltonian := by
+-  apply LinearMap.IsSymmetric.isSelfAdjoint
+-  intro x y
+-  dsimp [Model4Hamiltonian, WithLp.equiv]
+-  simp [inner, mul_assoc, mul_comm, mul_left_comm]
+-
+-lemma Model4Hamiltonian_positive : Model4Hamiltonian.IsPositive := by
+-  rw [ContinuousLinearMap.isPositive_iff']
+-  constructor
+-  · exact Model4Hamiltonian_selfAdjoint
+-  · intro x
+-    dsimp [Model4Hamiltonian, WithLp.equiv]
+-    simp [inner, mul_comm, mul_left_comm]
+-    apply Finset.sum_nonneg
+-    intro i _hi
+-    have hE : 0 ≤ sector_energy i := sector_energy_nonneg i
+-    have hx : 0 ≤ x.ofLp i * x.ofLp i := mul_self_nonneg (x.ofLp i)
+-    nlinarith
+-
+-instance instNontrivialHilbert : Nontrivial (EuclideanSpace ℝ (Fin 729)) :=
+-  inferInstance
+-
+-structure YangMillsVacuum (n : ℕ) where
+-  hilbertSpace : Type
+-  [normedAddCommGroup : NormedAddCommGroup hilbertSpace]
+-  [innerProd : InnerProductSpace ℝ hilbertSpace]
+-  vacuum_state : hilbertSpace
+-  H            : LinearOperator hilbertSpace
+-  H_vac_zero   : H vacuum_state = 0
+-  physicalSpace : Submodule ℝ hilbertSpace
+-  mass_gap     : ℝ
+-  gap_pos      : 0 < mass_gap
+-  mass_gap_eq  : ∀ ψ : hilbertSpace, ψ ∈ physicalSpace →
+-                    mass_gap * inner ℝ ψ ψ ≤ inner ℝ (H ψ) ψ
+-  localOperators : Type
+-  localOperators_locality : localOperators
+-
+-noncomputable instance Model4Theory : YangMillsVacuum 729 where
+-  hilbertSpace := EuclideanSpace ℝ (Fin 729)
+-  normedAddCommGroup := inferInstance
+-  innerProd    := PiLp.innerProductSpace (fun _ => ℝ)
+-  vacuum_state := Model4Vacuum
+-  H            := Model4Hamiltonian
+-  H_vac_zero   := Model4Hamiltonian_vacuum_zero
+-  physicalSpace := activePhysicalSubspace
+-  mass_gap     : ℝ := active_mass_gap
+-  gap_pos      := by
+-    change 0 < 0.8 + 1.0 + 1.0 - 0.1
+-    norm_num
+-  mass_gap_eq  := by
+-    intro ψ hψ
+-    rw [Model4_mass_gap_bound ψ hψ]
+-  localOperators := Unit
+-  localOperators_locality := ()
+-
+-instance Model4Theory.nontrivial : Nontrivial (Model4Theory.hilbertSpace) :=
+-  instNontrivialHilbert
+diff --git a/src/ContinuumMassGapProgram.lean b/src/ContinuumMassGapProgram.lean
+index c973e2c..ee7e708 100644
+--- a/src/ContinuumMassGapProgram.lean
++++ b/src/ContinuumMassGapProgram.lean
+@@ -1,5 +1,5 @@
+ import QuantumInfinityHarness
+-import Millennium
++import MillenniumCore
+ 
+ open MillenniumYangMills MillenniumYangMillsDefs
+ 
+diff --git a/src/DirectedApproximation.lean b/src/DirectedApproximation.lean
+index b9c3058..67888d7 100644
+--- a/src/DirectedApproximation.lean
++++ b/src/DirectedApproximation.lean
+@@ -1,5 +1,5 @@
++import DirectedLimitCertificates
+ import Mathlib
+-import ClayLadderSteps
+ 
+ noncomputable section
+ 
+diff --git a/src/DouglasTier1Bridge.lean b/src/DouglasTier1Bridge.lean
+index 958c147..cb68a95 100644
+--- a/src/DouglasTier1Bridge.lean
++++ b/src/DouglasTier1Bridge.lean
+@@ -1,5 +1,5 @@
+ import OsterwalderSchraderReconstruction
+-import Millennium
++import MillenniumCore
+ 
+ open MillenniumYangMillsDefs
+ 
+diff --git a/src/ExploratoryGenericPrograms.lean b/src/ExploratoryGenericPrograms.lean
+index 8565f4e..f808b5e 100644
+--- a/src/ExploratoryGenericPrograms.lean
++++ b/src/ExploratoryGenericPrograms.lean
+@@ -1,4 +1,4 @@
+-import Millennium
++import MillenniumCore
+ import ProjectedGapCertificates
+ import DirectedLimitCertificates
+ import ModelWitnessCertificates
+diff --git a/src/MassGapB4DVortexBridge.lean b/src/MassGapB4DVortexBridge.lean
+index 5e3abab..0293f09 100644
+--- a/src/MassGapB4DVortexBridge.lean
++++ b/src/MassGapB4DVortexBridge.lean
+@@ -1,4 +1,5 @@
+ import Tier2HardenedBridge
++import TorusPrimitives
+ import BridgeToClay
+ 
+ open BigOperators MillenniumYangMills MillenniumYangMillsDefs
+@@ -18,58 +19,12 @@ reach, torus-derived inner vacuum geometry, gravitational non-emptiness, and
+ the reverse 457 meson alignment.
+ -/
+ 
+-/-- The Mass-Gap-B flavor index used by the existing finite model. -/
+-abbrev Flavor729 := Fin 729
+ 
+-/-- A minimal coordinate model for the 4D OS shell geometry. -/
+-abbrev FourPoint := Fin 4 → ℝ
+ 
+-/-- The 16-vertex combinatorial 4D hypercube. -/
+-abbrev HypercubeVertex4D := Fin 4 → Fin 2
+ 
+-/-- Two angular coordinates for the inner torus chart. -/
+-abbrev TorusAngle := Fin 2 → ℝ
+ 
+-/-- The finite flavor count is exactly the 729-sector count. -/
+-theorem flavor_cardinality : Fintype.card Flavor729 = 729 := by
+-  simp [Flavor729]
+ 
+-/-- The moving 4D hypercube has 16 vertices before any dynamics are attached. -/
+-theorem hypercube4D_vertex_cardinality : Fintype.card HypercubeVertex4D = 16 := by
+-  simp [HypercubeVertex4D]
+ 
+-/-- Squared Euclidean radius in the explicit four-coordinate shell model. -/
+-def sqNorm4 (x : FourPoint) : ℝ :=
+-  ∑ i : Fin 4, x i ^ 2
+-
+-/-- Closed natural-sphere shell bound. -/
+-def insideNaturalSphere (radius : ℝ) (x : FourPoint) : Prop :=
+-  sqNorm4 x ≤ radius ^ 2
+-
+-/-- Boundary of the natural-sphere shell. -/
+-def onNaturalSphere (radius : ℝ) (x : FourPoint) : Prop :=
+-  sqNorm4 x = radius ^ 2
+-
+-theorem onNaturalSphere.inside {radius : ℝ} {x : FourPoint}
+-    (h : onNaturalSphere radius x) : insideNaturalSphere radius x :=
+-  le_of_eq h
+-
+-/-- The 4D OS shell surface reached by the kappa vortex. -/
+-structure OSShell4D where
+-  radius : ℝ
+-  radius_pos : 0 < radius
+-  flavorEmbedding : Flavor729 → FourPoint
+-  flavor_inside_shell : ∀ f, insideNaturalSphere radius (flavorEmbedding f)
+-  boundary_flavor : ∃ f, onNaturalSphere radius (flavorEmbedding f)
+-
+-namespace OSShell4D
+-
+-theorem boundary_is_inside (S : OSShell4D) :
+-    ∃ f, insideNaturalSphere S.radius (S.flavorEmbedding f) := by
+-  rcases S.boundary_flavor with ⟨f, hf⟩
+-  exact ⟨f, hf.inside⟩
+-
+-end OSShell4D
+ 
+ /-- A kappa-speed profile for all 729 flavors. -/
+ structure KappaSpeedProfile where
+@@ -128,35 +83,6 @@ theorem has_motion {shell : OSShell4D} (M : HypercubeMotion4D shell) :
+ 
+ end HypercubeMotion4D
+ 
+-/--
+-The inner vacuum torus: topologically charted as a torus, contained in the OS
+-shell, modeled as locally flat, but not physically empty because the field is
+-not identically zero.
+--/
+-structure InnerVacuumTorus (shell : OSShell4D) where
+-  majorRadius : ℝ
+-  minorRadius : ℝ
+-  majorRadius_pos : 0 < majorRadius
+-  minorRadius_pos : 0 < minorRadius
+-  minor_lt_major : minorRadius < majorRadius
+-  chart : TorusAngle → FourPoint
+-  chart_inside_shell : ∀ theta, insideNaturalSphere shell.radius (chart theta)
+-  flatVacuumChart : TorusAngle → FourPoint
+-  gravitationalField : FourPoint → ℝ
+-  gravitational_nonempty : ∃ x, gravitationalField x ≠ 0
+-
+-namespace InnerVacuumTorus
+-
+-theorem vacuum_not_empty {shell : OSShell4D} (T : InnerVacuumTorus shell) :
+-    ∃ x, T.gravitationalField x ≠ 0 :=
+-  T.gravitational_nonempty
+-
+-theorem major_radius_positive {shell : OSShell4D} (T : InnerVacuumTorus shell) :
+-    0 < T.majorRadius :=
+-  T.majorRadius_pos
+-
+-end InnerVacuumTorus
+-
+ /-- The observed 457 MeV scale, written dimensionlessly as GeV. -/
+ def meson457GeV : ℝ :=
+   (457 : ℝ) / 1000
+diff --git a/src/MassGapTheorem.lean b/src/MassGapTheorem.lean
+index 328d541..a7ae214 100644
+--- a/src/MassGapTheorem.lean
++++ b/src/MassGapTheorem.lean
+@@ -1,5 +1,5 @@
+ import ModelConstants
+-import BridgeToClay
++import ModelHamiltonian
+ import Quantum
+ import YangMills
+ import Millennium
+diff --git a/src/Millennium.lean b/src/Millennium.lean
+index 2feb8e7..e99617e 100644
+--- a/src/Millennium.lean
++++ b/src/Millennium.lean
+@@ -1,179 +1 @@
+-import Quantum
+-
+-namespace MillenniumYangMills
+-
+-open LieGroup MillenniumYangMillsDefs
+-
+-/-!
+-# Yang-Mills Existence and Mass Gap Problem
+-
+-This file states the Clay Millennium problem “Yang–Mills existence and mass gap”
+-in Lean.
+-
+-The problem asks to prove that for any compact simple gauge group `G`, a non-trivial quantum
+-Yang–Mills theory exists on `ℝ⁴` and has a mass gap `Δ > 0`.
+-
+-In the Clay writeup, the Hamiltonian `H` has a **mass gap** `Δ` if it has no spectrum in the
+-interval `(0, Δ)`.
+-
+-## References
+-- Jaffe, A., & Witten, E. "Quantum Yang-Mills Theory"
+-- Streater & Wightman (1964): "PCT, Spin and Statistics, and All That"
+-- Osterwalder & Schrader (1973, 1975): "Axioms for Euclidean Green's functions"
+--/
+-
+-/-!
+-We do not formalize the spectral theory of the Hamiltonian operator here, so we use a standard
+-“quadratic form” inequality that implies a spectral gap above the vacuum when combined with
+-self-adjointness and positivity hypotheses already packaged in `WightmanAxioms`
+-from `Quantum.lean`.
+--/
+-
+-/-- A non-trivial theory: the Hilbert space has at least two distinct states. -/
+-def NontrivialTheory {G : Type} [CompactGaugeGroup G] (qft : QuantumYangMillsTheory G) : Prop :=
+-  Nontrivial qft.hilbertSpace
+-
+-/--
+-Mass gap (Lean-level stand-in for “no spectrum in (0,Δ)”).
+-
+-This is phrased in terms of the Hamiltonian from the Wightman axioms:
+-`H := qft.wightman.hamiltonian` and vacuum `Ω := qft.wightman.vacuum`.
+--/
+-def HasMassGap (G : Type) [CompactGaugeGroup G]
+-    (qft : QuantumYangMillsTheory G) (Δ : ℝ) : Prop :=
+-  Δ > 0 ∧
+-    ∀ ψ : qft.hilbertSpace,
+-      inner ℝ ψ qft.wightman.vacuum = 0 →
+-        Δ * inner ℝ ψ ψ ≤ inner ℝ (qft.wightman.hamiltonian ψ) ψ
+-
+-/--
+-Mass gap in the form used in the Clay statement: the Hamiltonian has no spectrum in `(0, Δ)`.
+-
+-Here `spectrum ℝ qft.wightman.hamiltonian` is Mathlib's spectrum of a bounded operator.
+--/
+-def HasMassGapSpectrum (G : Type) [CompactGaugeGroup G]
+-    (qft : QuantumYangMillsTheory G) (Δ : ℝ) : Prop :=
+-  Δ > 0 ∧ Disjoint (spectrum ℝ qft.wightman.hamiltonian) (Set.Ioo 0 Δ)
+-
+-/--
+-Concrete spectral-exclusion certificate for the Hamiltonian.
+-
+-This is the exact Mathlib-spectrum side of the mass-gap claim: every spectral value is
+-either the vacuum value `0` or lies at/above the claimed gap.
+--/
+-structure HamiltonianSpectralExclusionCertificate
+-    (G : Type) [CompactGaugeGroup G]
+-    (qft : QuantumYangMillsTheory G) (Δ : ℝ) where
+-  gap_pos : 0 < Δ
+-  spectrum_exclusion :
+-    ∀ E, E ∈ spectrum ℝ qft.wightman.hamiltonian → E = 0 ∨ Δ ≤ E
+-
+-/-- A Hamiltonian spectral-exclusion certificate gives the Clay spectral gap statement. -/
+-theorem HamiltonianSpectralExclusionCertificate.to_hasMassGapSpectrum
+-    {G : Type} [CompactGaugeGroup G]
+-    {qft : QuantumYangMillsTheory G} {Δ : ℝ}
+-    (C : HamiltonianSpectralExclusionCertificate G qft Δ) :
+-    HasMassGapSpectrum G qft Δ := by
+-  constructor
+-  · exact C.gap_pos
+-  · rw [Set.disjoint_left]
+-    intro E hE hInterval
+-    rcases C.spectrum_exclusion E hE with hVacuum | hAboveGap
+-    · exact (lt_irrefl (0 : ℝ)) (by simpa [hVacuum] using hInterval.1)
+-    · exact (not_lt_of_ge hAboveGap) hInterval.2
+-
+-/--
+-The “mass” `m` as described in the Clay writeup: the supremum of the admissible spectral gaps.
+-
+-This is a definition only (no properties are proved here).
+--/
+-noncomputable def Mass (G : Type) [CompactGaugeGroup G] (qft : QuantumYangMillsTheory G) : ℝ :=
+-  sSup {Δ : ℝ | HasMassGapSpectrum G qft Δ}
+-
+-/--
+-“Existence” requirements highlighted in the Clay statement.
+-
+-In this development, these are carried as *data + laws* inside `QuantumYangMillsTheory`:
+-- Wightman axioms (`qft.wightman`)
+-- Local-operator correspondence (`qft.localOperators`)
+-- Short-distance agreement (`qft.shortDistance`)
+-- Stress tensor (`qft.stressTensor`)
+-- Operator product expansion (`qft.operatorProductExpansion`)
+-
+-So the remaining non-vacuity condition we explicitly require is that the theory is non-trivial.
+--/
+-def ClayExistence {G : Type} [CompactGaugeGroup G] (qft : QuantumYangMillsTheory G) : Prop :=
+-  NontrivialTheory qft
+-
+-/--
+-The Clay writeup defines the “mass” `m` as the supremum of possible mass gaps and requires `m < ∞`.
+-
+-We model “finite mass” as a (non-sharp) global upper bound on the gaps witnessed by `HasMassGap`.
+--/
+-def FiniteMass (G : Type) [CompactGaugeGroup G] (qft : QuantumYangMillsTheory G) : Prop :=
+-  ∃ m : ℝ, m > 0 ∧ ∀ Δ : ℝ, HasMassGap G qft Δ → Δ ≤ m
+-
+-/--
+-Finite mass condition corresponding to the Clay definition of “mass” as the supremum of gaps.
+-
+-We record this as the existence of an upper bound on all spectral gaps.
+--/
+-def FiniteMassSpectrum (G : Type) [CompactGaugeGroup G] (qft : QuantumYangMillsTheory G) : Prop :=
+-  ∃ m : ℝ, m > 0 ∧ ∀ Δ : ℝ, HasMassGapSpectrum G qft Δ → Δ ≤ m
+-
+-/--
+-Clustering estimate from the Clay writeup (equation (2), stated as a `Prop`).
+-
+-We model `O(⃗x) = U(⃗x) O U(⃗x)⁻¹` using the spatial translation representation
+-`U := qft.wightman.spaceTranslation`.
+--/
+-def ClusteringProperty (G : Type) [CompactGaugeGroup G]
+-    (qft : QuantumYangMillsTheory G) (Δ : ℝ) : Prop :=
+-  ∀ C : ℝ, 0 < C → C < Δ →
+-    ∀ O : LinearOperator qft.hilbertSpace,
+-      IsCentered qft.wightman.vacuum O →
+-        ∃ R : ℝ, 0 ≤ R ∧
+-          ∀ x y : Space,
+-            R ≤ dist x y →
+-              |vacuumExpectation qft.wightman.vacuum
+-                    ((localOperatorAt qft.wightman.spaceTranslation x O).comp
+-                      (localOperatorAt qft.wightman.spaceTranslation y O))| ≤
+-                Real.exp (-C * dist x y)
+-
+-/--
+-The Clay writeup notes that a mass gap implies clustering; we record this as a statement.
+--/
+-def MassGapImpliesClustering (G : Type) [CompactGaugeGroup G]
+-    (qft : QuantumYangMillsTheory G) : Prop :=
+-  ∀ Δ : ℝ, HasMassGapSpectrum G qft Δ → ClusteringProperty G qft Δ
+-
+-/-- Core endpoint available once the compact gauge-group witness data is supplied. -/
+-def CoreYangMillsExistenceAndMassGap (G : Type) [CompactGaugeGroup G] : Prop :=
+-  ∃ (qft : QuantumYangMillsTheory G) (Δ : ℝ),
+-    ClayExistence qft ∧ HasMassGapSpectrum G qft Δ ∧ FiniteMassSpectrum G qft
+-
+-/-- # The Yang–Mills existence and mass gap problem statement. -/
+-def YangMillsExistenceAndMassGap (G : Type) [CompactSimpleGaugeGroup G] : Prop :=
+-  CoreYangMillsExistenceAndMassGap G
+-
+-/-- Introduce the core endpoint from a concrete quantum Yang-Mills witness. -/
+-theorem core_yangMillsExistenceAndMassGap_of_witness
+-    {G : Type} [CompactGaugeGroup G]
+-    {qft : QuantumYangMillsTheory G} {Δ : ℝ}
+-    (hExistence : ClayExistence qft)
+-    (hGap : HasMassGapSpectrum G qft Δ)
+-    (hFinite : FiniteMassSpectrum G qft) :
+-    CoreYangMillsExistenceAndMassGap G := by
+-  exact ⟨qft, Δ, hExistence, hGap, hFinite⟩
+-
+-/-- Introduce the Millennium target from a concrete quantum Yang-Mills witness. -/
+-theorem yangMillsExistenceAndMassGap_of_witness
+-    {G : Type} [CompactSimpleGaugeGroup G]
+-    {qft : QuantumYangMillsTheory G} {Δ : ℝ}
+-    (hExistence : ClayExistence qft)
+-    (hGap : HasMassGapSpectrum G qft Δ)
+-    (hFinite : FiniteMassSpectrum G qft) :
+-    YangMillsExistenceAndMassGap G := by
+-  exact core_yangMillsExistenceAndMassGap_of_witness hExistence hGap hFinite
+-
+-end MillenniumYangMills
++import MillenniumCore
+diff --git a/src/ProjectedGapCertificates.lean b/src/ProjectedGapCertificates.lean
+index cd320f2..584377f 100644
+--- a/src/ProjectedGapCertificates.lean
++++ b/src/ProjectedGapCertificates.lean
+@@ -1,5 +1,5 @@
++import ModelHamiltonian
+ import Mathlib
+-import BridgeToClay
+ import ActiveSectorEquivalence
+ import SubspaceReindexing
+ import ModelWitnessCertificates
+diff --git a/src/SU3DiagonalTorus.lean b/src/SU3DiagonalTorus.lean
+index 90a12cb..8a44a47 100644
+--- a/src/SU3DiagonalTorus.lean
++++ b/src/SU3DiagonalTorus.lean
+@@ -1,5 +1,5 @@
+ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+-import MassGapB4DVortexBridge
++import TorusPrimitives
+ import SU3
+ 
+ open Matrix
+diff --git a/src/SU3Simplicity.lean b/src/SU3Simplicity.lean
+index 83374ea..f352470 100644
+--- a/src/SU3Simplicity.lean
++++ b/src/SU3Simplicity.lean
+@@ -45,8 +45,7 @@ theorem gellMannMatrix_conjTranspose (k : Fin 8) :
+   fin_cases k <;> fin_cases i <;> fin_cases j <;>
+     simp [SU3.gellMannMatrix, star_zero, star_one, star_neg,
+       star_mul', star_inv₀, Complex.conj_I, Complex.conj_ofReal,
+-      star_natCast, star_ofNat] <;>
+-    ring
++      star_ofNat]
+ 
+ /-- Each `iλ_k` is skew-Hermitian: `(iλ_k)† = -iλ_k`. -/
+ theorem iGellMann_skew_hermitian (k : Fin 8) :
+@@ -84,21 +83,21 @@ theorem bracket_iGellMann_5_0 :
+     ⁅iGellMannBasis 5, iGellMannBasis 0⁆ = (1 : ℝ) • iGellMannBasis 4 := by
+   apply Subtype.ext
+   simp only [iGellMannBasis, iGellMann, LieSubalgebra.coe_bracket,
+-    LieRing.of_associative_ring_bracket, Submodule.coe_smul_of_tower]
++    LieRing.of_associative_ring_bracket]
+   ext i j
+   fin_cases i <;> fin_cases j <;>
+-    simp [SU3.gellMannMatrix, Matrix.mul_apply, Fin.sum_univ_three] <;>
+-    ring
++    simp [SU3.gellMannMatrix]
+ 
+ /-- `[iλ_3, iλ_0] = 1 · iλ_6`. -/
+ theorem bracket_iGellMann_3_0 :
+     ⁅iGellMannBasis 3, iGellMannBasis 0⁆ = (1 : ℝ) • iGellMannBasis 6 := by
+   apply Subtype.ext
+   simp only [iGellMannBasis, iGellMann, LieSubalgebra.coe_bracket,
+-    LieRing.of_associative_ring_bracket, Submodule.coe_smul_of_tower]
++    LieRing.of_associative_ring_bracket]
+   ext i j
+   fin_cases i <;> fin_cases j <;>
+-    simp [SU3.gellMannMatrix, Matrix.mul_apply, Fin.sum_univ_three] <;>
++    simp [SU3.gellMannMatrix]
++  all_goals
+     ring
+ 
+ /-- `[iλ_6, iλ_0] = -1 · iλ_3`. -/
+@@ -106,44 +105,40 @@ theorem bracket_iGellMann_6_0 :
+     ⁅iGellMannBasis 6, iGellMannBasis 0⁆ = (-1 : ℝ) • iGellMannBasis 3 := by
+   apply Subtype.ext
+   simp only [iGellMannBasis, iGellMann, LieSubalgebra.coe_bracket,
+-    LieRing.of_associative_ring_bracket, Submodule.coe_smul_of_tower]
++    LieRing.of_associative_ring_bracket]
+   ext i j
+   fin_cases i <;> fin_cases j <;>
+-    simp [SU3.gellMannMatrix, Matrix.mul_apply, Fin.sum_univ_three] <;>
+-    ring
++    simp [SU3.gellMannMatrix]
+ 
+ /-- `[iλ_4, iλ_0] = -1 · iλ_5`. -/
+ theorem bracket_iGellMann_4_0 :
+     ⁅iGellMannBasis 4, iGellMannBasis 0⁆ = (-1 : ℝ) • iGellMannBasis 5 := by
+   apply Subtype.ext
+   simp only [iGellMannBasis, iGellMann, LieSubalgebra.coe_bracket,
+-    LieRing.of_associative_ring_bracket, Submodule.coe_smul_of_tower]
++    LieRing.of_associative_ring_bracket]
+   ext i j
+   fin_cases i <;> fin_cases j <;>
+-    simp [SU3.gellMannMatrix, Matrix.mul_apply, Fin.sum_univ_three] <;>
+-    ring
++    simp [SU3.gellMannMatrix]
+ 
+ /-- `[iλ_5, iλ_3] = 1 · iλ_1` (uses iλ_3 on right). -/
+ theorem bracket_iGellMann_5_3 :
+     ⁅iGellMannBasis 5, iGellMannBasis 3⁆ = (1 : ℝ) • iGellMannBasis 1 := by
+   apply Subtype.ext
+   simp only [iGellMannBasis, iGellMann, LieSubalgebra.coe_bracket,
+-    LieRing.of_associative_ring_bracket, Submodule.coe_smul_of_tower]
++    LieRing.of_associative_ring_bracket]
+   ext i j
+   fin_cases i <;> fin_cases j <;>
+-    simp [SU3.gellMannMatrix, Matrix.mul_apply, Fin.sum_univ_three] <;>
+-    ring
++    simp [SU3.gellMannMatrix]
+ 
+ /-- `[iλ_1, iλ_0] = 2 · iλ_2` (uses iλ_0 on right). -/
+ theorem bracket_iGellMann_1_0 :
+     ⁅iGellMannBasis 1, iGellMannBasis 0⁆ = (2 : ℝ) • iGellMannBasis 2 := by
+   apply Subtype.ext
+   simp only [iGellMannBasis, iGellMann, LieSubalgebra.coe_bracket,
+-    LieRing.of_associative_ring_bracket, Submodule.coe_smul_of_tower]
++    LieRing.of_associative_ring_bracket]
+   ext i j
+   fin_cases i <;> fin_cases j <;>
+-    simp [SU3.gellMannMatrix, Matrix.mul_apply, Fin.sum_univ_three] <;>
+-    ring
++    simp [SU3.gellMannMatrix]
+ 
+ /-- `[iλ_3, iλ_4] = -iλ_2 - √3·iλ_7`.
+     This is the key multi-term bracket that finally connects to the second Cartan
+@@ -155,12 +150,12 @@ theorem bracket_iGellMann_3_4 :
+       (-1 : ℝ) • iGellMannBasis 2 + (-Real.sqrt 3) • iGellMannBasis 7 := by
+   apply Subtype.ext
+   simp only [iGellMannBasis, iGellMann, LieSubalgebra.coe_bracket,
+-    LieRing.of_associative_ring_bracket, Submodule.coe_smul_of_tower]
++    LieRing.of_associative_ring_bracket]
+   -- Compute both sides entrywise; the off-diagonal blocks give -iλ₂,
+   -- the (2,2) diagonal gives the -√3·iλ_7 term after field simplification.
+   ext i j
+   fin_cases i <;> fin_cases j <;>
+-    simp [SU3.gellMannMatrix, Matrix.mul_apply] <;>
++    simp [SU3.gellMannMatrix] <;>
+     ring_nf
+   all_goals
+     -- Remaining diagonal entries: cancel the explicit `√3 * (√3)⁻¹` factor.
+@@ -417,13 +412,12 @@ theorem ad2_sum (v : Fin 8 → ℝ) :
+       (∑ k : Fin 8, ad2Vec v k • iGellMannBasis k : SU3LieAlgebraModel) := by
+   apply Subtype.ext
+   simp only [iGellMannBasis, iGellMann, LieSubalgebra.coe_bracket,
+-    LieRing.of_associative_ring_bracket, Submodule.coe_smul_of_tower]
++    LieRing.of_associative_ring_bracket]
+   ext i j
+   fin_cases i <;> fin_cases j <;>
+-    simp [ad2Vec, SU3.gellMannMatrix, Matrix.mul_apply, Fin.sum_univ_three,
+-      Fin.sum_univ_eight]
++    simp [ad2Vec, SU3.gellMannMatrix, Fin.sum_univ_eight]
+   all_goals
+-    ring_nf <;> simp [Complex.I_sq] <;> ring
++    ring_nf; simp [Complex.I_sq]
+ 
+ /-- Bracketing a coordinate sum with `iλ₇` applies `ad7Vec` to the coordinates. -/
+ theorem ad7_sum (v : Fin 8 → ℝ) :
+@@ -432,14 +426,13 @@ theorem ad7_sum (v : Fin 8 → ℝ) :
+       (∑ k : Fin 8, ad7Vec v k • iGellMannBasis k : SU3LieAlgebraModel) := by
+   apply Subtype.ext
+   simp only [iGellMannBasis, iGellMann, LieSubalgebra.coe_bracket,
+-    LieRing.of_associative_ring_bracket, Submodule.coe_smul_of_tower]
++    LieRing.of_associative_ring_bracket]
+   ext i j
+   fin_cases i <;> fin_cases j <;>
+-    simp [ad7Vec, SU3.gellMannMatrix, Matrix.mul_apply, Fin.sum_univ_three,
+-      Fin.sum_univ_eight]
++    simp [ad7Vec, SU3.gellMannMatrix, Fin.sum_univ_eight]
+   all_goals
+     have h_sqrtC : (Real.sqrt 3 : ℂ) ≠ 0 := by norm_num
+-    field_simp [h_sqrtC] <;> ring_nf <;> simp [Complex.I_sq] <;> ring
++    field_simp [h_sqrtC]; ring_nf; simp [Complex.I_sq]
+ 
+ /-- The polynomial `ad(iλ₂) * (ad(iλ₂)^2 + 1)` isolates the `iλ₀/iλ₁` plane. -/
+ theorem ad2_project_01 (v : Fin 8 → ℝ) :
+@@ -450,7 +443,7 @@ theorem ad2_project_01 (v : Fin 8 → ℝ) :
+       (-6 * v 1) • iGellMannBasis 0 + (6 * v 0) • iGellMannBasis 1 := by
+   rw [ad2_sum v, ad2_sum (ad2Vec v), ad2_sum (ad2Vec (ad2Vec v))]
+   apply Subtype.ext
+-  simp only [iGellMannBasis, iGellMann, Submodule.coe_smul_of_tower]
++  simp only [iGellMannBasis, iGellMann]
+   ext i j
+   fin_cases i <;> fin_cases j <;>
+     simp [ad2Vec, SU3.gellMannMatrix, Fin.sum_univ_eight]
+@@ -471,13 +464,13 @@ theorem project_34_from_vec (v : Fin 8 → ℝ) :
+   rw [ad7_sum v, ad7_sum (ad7Vec v), ad7_sum (ad7Vec (ad7Vec v)),
+     ad2_sum (ad7Vec (ad7Vec (ad7Vec v)))]
+   apply Subtype.ext
+-  simp only [iGellMannBasis, iGellMann, Submodule.coe_smul_of_tower]
++  simp only [iGellMannBasis, iGellMann]
+   ext i j
+   fin_cases i <;> fin_cases j <;>
+     simp [ad2Vec, ad7Vec, SU3.gellMannMatrix, Fin.sum_univ_eight]
+   all_goals
+     have h_sqrtC : (Real.sqrt 3 : ℂ) ≠ 0 := by norm_num
+-    field_simp [h_sqrtC] <;> ring_nf <;> simp [Complex.I_sq] <;> ring
++    field_simp [h_sqrtC]; ring_nf; simp [Complex.I_sq]
+ 
+ /-- A Cartan polynomial isolates the `iλ₅/iλ₆` root plane. -/
+ theorem project_56_from_vec (v : Fin 8 → ℝ) :
+@@ -490,25 +483,25 @@ theorem project_56_from_vec (v : Fin 8 → ℝ) :
+   rw [ad7_sum v, ad7_sum (ad7Vec v), ad7_sum (ad7Vec (ad7Vec v)),
+     ad2_sum (ad7Vec (ad7Vec (ad7Vec v)))]
+   apply Subtype.ext
+-  simp only [iGellMannBasis, iGellMann, Submodule.coe_smul_of_tower]
++  simp only [iGellMannBasis, iGellMann]
+   ext i j
+   fin_cases i <;> fin_cases j <;>
+     simp [ad2Vec, ad7Vec, SU3.gellMannMatrix, Fin.sum_univ_eight]
+   all_goals
+     have h_sqrtC : (Real.sqrt 3 : ℂ) ≠ 0 := by norm_num
+-    field_simp [h_sqrtC] <;> ring_nf <;> simp [Complex.I_sq] <;> ring
++    field_simp [h_sqrtC]; ring_nf; simp [Complex.I_sq]
+ 
+ lemma bracket_2_combo_01 (a b : ℝ) :
+     ⁅iGellMannBasis 2, a • iGellMannBasis 0 + b • iGellMannBasis 1⁆ =
+       (2 * b) • iGellMannBasis 0 + (-2 * a) • iGellMannBasis 1 := by
+   apply Subtype.ext
+   simp only [iGellMannBasis, iGellMann, LieSubalgebra.coe_bracket,
+-    LieRing.of_associative_ring_bracket, Submodule.coe_smul_of_tower]
++    LieRing.of_associative_ring_bracket]
+   ext i j
+   fin_cases i <;> fin_cases j <;>
+-    simp [SU3.gellMannMatrix, Matrix.mul_apply, Fin.sum_univ_three]
++    simp [SU3.gellMannMatrix]
+   all_goals
+-    ring_nf <;> simp [Complex.I_sq] <;> ring
++    ring_nf; simp [Complex.I_sq]
+ 
+ /-- A nonzero vector in the `iλ₀/iλ₁` plane generates `iλ₀` inside an ideal. -/
+ lemma ideal_contains_nonzero_01_combo (I : LieIdeal ℝ SU3LieAlgebraModel)
+@@ -533,12 +526,12 @@ lemma ideal_contains_nonzero_01_combo (I : LieIdeal ℝ SU3LieAlgebraModel)
+     dsimp [Y]
+     rw [bracket_2_combo_01]
+     apply Subtype.ext
+-    simp only [iGellMannBasis, iGellMann, Submodule.coe_smul_of_tower]
++    simp only [iGellMannBasis, iGellMann]
+     ext i j
+     fin_cases i <;> fin_cases j <;>
+       simp [SU3.gellMannMatrix]
+     all_goals
+-      field_simp [hdenC, hden2C, hdenC'] <;> ring_nf <;> simp [Complex.I_sq] <;> ring
++      field_simp [hdenC, hden2C, hdenC']; ring_nf; simp [Complex.I_sq]
+   simpa [h_eq] using hcombo
+ 
+ /-- A nonzero vector in the `iλ₃/iλ₄` plane generates `iλ₀` inside an ideal. -/
+@@ -552,12 +545,12 @@ lemma ideal_contains_nonzero_34_combo (I : LieIdeal ℝ SU3LieAlgebraModel)
+     dsimp [Y, Z]
+     apply Subtype.ext
+     simp only [iGellMannBasis, iGellMann, LieSubalgebra.coe_bracket,
+-      LieRing.of_associative_ring_bracket, Submodule.coe_smul_of_tower]
++      LieRing.of_associative_ring_bracket]
+     ext i j
+     fin_cases i <;> fin_cases j <;>
+-      simp [SU3.gellMannMatrix, Matrix.mul_apply, Fin.sum_univ_three]
++      simp [SU3.gellMannMatrix]
+     all_goals
+-      ring_nf <;> simp [Complex.I_sq] <;> ring
++      ring_nf; simp [Complex.I_sq]
+   rw [h_eq] at hD
+   have hscaled := I.toSubmodule.smul_mem ((a ^ 2 + b ^ 2)⁻¹) hD
+   rw [smul_smul, inv_mul_cancel₀ hnz, one_smul] at hscaled
+@@ -574,12 +567,12 @@ lemma ideal_contains_nonzero_56_combo (I : LieIdeal ℝ SU3LieAlgebraModel)
+     dsimp [Y, Z]
+     apply Subtype.ext
+     simp only [iGellMannBasis, iGellMann, LieSubalgebra.coe_bracket,
+-      LieRing.of_associative_ring_bracket, Submodule.coe_smul_of_tower]
++      LieRing.of_associative_ring_bracket]
+     ext i j
+     fin_cases i <;> fin_cases j <;>
+-      simp [SU3.gellMannMatrix, Matrix.mul_apply, Fin.sum_univ_three]
++      simp [SU3.gellMannMatrix]
+     all_goals
+-      ring_nf <;> simp [Complex.I_sq] <;> ring
++      ring_nf; simp [Complex.I_sq]
+   rw [h_eq] at hD
+   have hscaled := I.toSubmodule.smul_mem ((a ^ 2 + b ^ 2)⁻¹) hD
+   rw [smul_smul, inv_mul_cancel₀ hnz, one_smul] at hscaled
+@@ -590,38 +583,38 @@ lemma bracket_1_combo_27 (a b : ℝ) :
+       (-2 * a) • iGellMannBasis 0 := by
+   apply Subtype.ext
+   simp only [iGellMannBasis, iGellMann, LieSubalgebra.coe_bracket,
+-    LieRing.of_associative_ring_bracket, Submodule.coe_smul_of_tower]
++    LieRing.of_associative_ring_bracket]
+   ext i j
+   fin_cases i <;> fin_cases j <;>
+-    simp [SU3.gellMannMatrix, Matrix.mul_apply, Fin.sum_univ_three]
++    simp [SU3.gellMannMatrix]
+   all_goals
+     have h_sqrtC : (Real.sqrt 3 : ℂ) ≠ 0 := by norm_num
+-    field_simp [h_sqrtC] <;> ring_nf <;> simp [Complex.I_sq] <;> ring
++    field_simp [h_sqrtC]; ring_nf; simp [Complex.I_sq]
+ 
+ lemma bracket_3_e7 (b : ℝ) :
+     ⁅iGellMannBasis 3, b • iGellMannBasis 7⁆ =
+       (Real.sqrt 3 * b) • iGellMannBasis 4 := by
+   apply Subtype.ext
+   simp only [iGellMannBasis, iGellMann, LieSubalgebra.coe_bracket,
+-    LieRing.of_associative_ring_bracket, Submodule.coe_smul_of_tower]
++    LieRing.of_associative_ring_bracket]
+   ext i j
+   fin_cases i <;> fin_cases j <;>
+-    simp [SU3.gellMannMatrix, Matrix.mul_apply, Fin.sum_univ_three]
++    simp [SU3.gellMannMatrix]
+   all_goals
+     have h_sqrtC : (Real.sqrt 3 : ℂ) ≠ 0 := by norm_num
+-    field_simp [h_sqrtC] <;> ring_nf <;> simp [Complex.I_sq] <;> ring
++    field_simp [h_sqrtC]; ring_nf; simp [Complex.I_sq]
+ 
+ lemma bracket_5_e4 (c : ℝ) :
+     ⁅iGellMannBasis 5, c • iGellMannBasis 4⁆ =
+       (-c) • iGellMannBasis 0 := by
+   apply Subtype.ext
+   simp only [iGellMannBasis, iGellMann, LieSubalgebra.coe_bracket,
+-    LieRing.of_associative_ring_bracket, Submodule.coe_smul_of_tower]
++    LieRing.of_associative_ring_bracket]
+   ext i j
+   fin_cases i <;> fin_cases j <;>
+-    simp [SU3.gellMannMatrix, Matrix.mul_apply, Fin.sum_univ_three]
++    simp [SU3.gellMannMatrix]
+   all_goals
+-    ring_nf <;> simp [Complex.I_sq] <;> ring
++    ring_nf; simp [Complex.I_sq]
+ 
+ /-- A nonzero vector in the Cartan `iλ₂/iλ₇` plane generates `iλ₀` inside an ideal. -/
+ lemma ideal_contains_nonzero_27_combo (I : LieIdeal ℝ SU3LieAlgebraModel)
+diff --git a/src/TorusChart4D.lean b/src/TorusChart4D.lean
+index a4dcb7d..66f18cc 100644
+--- a/src/TorusChart4D.lean
++++ b/src/TorusChart4D.lean
+@@ -1,5 +1,5 @@
+ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+-import MassGapB4DVortexBridge
++import TorusPrimitives
+ 
+ open BigOperators
+ 
+diff --git a/src/YangMills.lean b/src/YangMills.lean
+index 4069d76..8e1f5d6 100644
+--- a/src/YangMills.lean
++++ b/src/YangMills.lean
+@@ -3,7 +3,6 @@ import ActiveSectorEquivalence
+ import SU3ActiveRankRepresentation
+ import SU3AdjointLemmas
+ import SU3
+-import MassGapPackaging
+ 
+ /-!
+   Formalization of the Yang-Mills Mass Gap General Theory.

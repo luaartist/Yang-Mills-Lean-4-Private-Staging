@@ -1,0 +1,13 @@
+*.safetensors
+*.pt
+*.bin
+*.ckpt
+external_repos/
+local_data/
+lake-packages/
+.lake/
+__pycache__/
+*.pyc
+
+# Local exploratory TorchLean/JEPA bridge scratchpad.
+src/PointCloudBlowup.lean

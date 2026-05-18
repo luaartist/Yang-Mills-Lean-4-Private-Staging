@@ -1,5 +1,5 @@
 import QuantumInfinityHarness
-import Millennium
+import MillenniumCore
 
 open MillenniumYangMills MillenniumYangMillsDefs
 

@@ -1,0 +1,498 @@
+⚠ [8374/8395] Replayed SU3Simplicity
+warning: src/YangMills/SU3Simplicity.lean:48:6: This simp argument is unused:
+  star_natCast
+
+Hint: Omit it from the simp argument list.
+  simp [SU3.gellMannMatrix, star_zero, star_one, star_neg, star_mul', star_inv₀, Complex.conj_I,
+  ̲  ̲ ̲ ̲ ̲ ̲Complex.conj_ofReal, s̵t̵a̵r̵_̵n̵a̵t̵C̵a̵s̵t̵,̵ ̵star_ofNat]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:86:41: This simp argument is unused:
+  Submodule.coe_smul_of_tower
+
+Hint: Omit it from the simp argument list.
+  simp only [iGellMannBasis, iGellMann, LieSubalgebra.coe_bracket,
+      LieRing.of_associative_ring_bracket,̵ ̵S̵u̵b̵m̵o̵d̵u̵l̵e̵.̵c̵o̵e̵_̵s̵m̵u̵l̵_̵o̵f̵_̵t̵o̵w̵e̵r̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:89:30: This simp argument is unused:
+  Matrix.mul_apply
+
+Hint: Omit it from the simp argument list.
+  simp [SU3.gellMannMatrix, M̵a̵t̵r̵i̵x̵.̵m̵u̵l̵_̵a̵p̵p̵l̵y̵,̵ ̵Fin.sum_univ_three]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:89:48: This simp argument is unused:
+  Fin.sum_univ_three
+
+Hint: Omit it from the simp argument list.
+  simp [SU3.gellMannMatrix, Matrix.mul_apply,̵ ̵F̵i̵n̵.̵s̵u̵m̵_̵u̵n̵i̵v̵_̵t̵h̵r̵e̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:90:4: 'ring' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: src/YangMills/SU3Simplicity.lean:90:4: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: src/YangMills/SU3Simplicity.lean:97:41: This simp argument is unused:
+  Submodule.coe_smul_of_tower
+
+Hint: Omit it from the simp argument list.
+  simp only [iGellMannBasis, iGellMann, LieSubalgebra.coe_bracket,
+      LieRing.of_associative_ring_bracket,̵ ̵S̵u̵b̵m̵o̵d̵u̵l̵e̵.̵c̵o̵e̵_̵s̵m̵u̵l̵_̵o̵f̵_̵t̵o̵w̵e̵r̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:100:30: This simp argument is unused:
+  Matrix.mul_apply
+
+Hint: Omit it from the simp argument list.
+  simp [SU3.gellMannMatrix, M̵a̵t̵r̵i̵x̵.̵m̵u̵l̵_̵a̵p̵p̵l̵y̵,̵ ̵Fin.sum_univ_three]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:100:48: This simp argument is unused:
+  Fin.sum_univ_three
+
+Hint: Omit it from the simp argument list.
+  simp [SU3.gellMannMatrix, Matrix.mul_apply,̵ ̵F̵i̵n̵.̵s̵u̵m̵_̵u̵n̵i̵v̵_̵t̵h̵r̵e̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:101:4: 'ring' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: src/YangMills/SU3Simplicity.lean:101:4: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: src/YangMills/SU3Simplicity.lean:108:41: This simp argument is unused:
+  Submodule.coe_smul_of_tower
+
+Hint: Omit it from the simp argument list.
+  simp only [iGellMannBasis, iGellMann, LieSubalgebra.coe_bracket,
+      LieRing.of_associative_ring_bracket,̵ ̵S̵u̵b̵m̵o̵d̵u̵l̵e̵.̵c̵o̵e̵_̵s̵m̵u̵l̵_̵o̵f̵_̵t̵o̵w̵e̵r̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:111:30: This simp argument is unused:
+  Matrix.mul_apply
+
+Hint: Omit it from the simp argument list.
+  simp [SU3.gellMannMatrix, M̵a̵t̵r̵i̵x̵.̵m̵u̵l̵_̵a̵p̵p̵l̵y̵,̵ ̵Fin.sum_univ_three]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:111:48: This simp argument is unused:
+  Fin.sum_univ_three
+
+Hint: Omit it from the simp argument list.
+  simp [SU3.gellMannMatrix, Matrix.mul_apply,̵ ̵F̵i̵n̵.̵s̵u̵m̵_̵u̵n̵i̵v̵_̵t̵h̵r̵e̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:112:4: 'ring' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: src/YangMills/SU3Simplicity.lean:112:4: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: src/YangMills/SU3Simplicity.lean:119:41: This simp argument is unused:
+  Submodule.coe_smul_of_tower
+
+Hint: Omit it from the simp argument list.
+  simp only [iGellMannBasis, iGellMann, LieSubalgebra.coe_bracket,
+      LieRing.of_associative_ring_bracket,̵ ̵S̵u̵b̵m̵o̵d̵u̵l̵e̵.̵c̵o̵e̵_̵s̵m̵u̵l̵_̵o̵f̵_̵t̵o̵w̵e̵r̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:122:30: This simp argument is unused:
+  Matrix.mul_apply
+
+Hint: Omit it from the simp argument list.
+  simp [SU3.gellMannMatrix, M̵a̵t̵r̵i̵x̵.̵m̵u̵l̵_̵a̵p̵p̵l̵y̵,̵ ̵Fin.sum_univ_three]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:122:48: This simp argument is unused:
+  Fin.sum_univ_three
+
+Hint: Omit it from the simp argument list.
+  simp [SU3.gellMannMatrix, Matrix.mul_apply,̵ ̵F̵i̵n̵.̵s̵u̵m̵_̵u̵n̵i̵v̵_̵t̵h̵r̵e̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:123:4: 'ring' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: src/YangMills/SU3Simplicity.lean:123:4: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: src/YangMills/SU3Simplicity.lean:130:41: This simp argument is unused:
+  Submodule.coe_smul_of_tower
+
+Hint: Omit it from the simp argument list.
+  simp only [iGellMannBasis, iGellMann, LieSubalgebra.coe_bracket,
+      LieRing.of_associative_ring_bracket,̵ ̵S̵u̵b̵m̵o̵d̵u̵l̵e̵.̵c̵o̵e̵_̵s̵m̵u̵l̵_̵o̵f̵_̵t̵o̵w̵e̵r̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:133:30: This simp argument is unused:
+  Matrix.mul_apply
+
+Hint: Omit it from the simp argument list.
+  simp [SU3.gellMannMatrix, M̵a̵t̵r̵i̵x̵.̵m̵u̵l̵_̵a̵p̵p̵l̵y̵,̵ ̵Fin.sum_univ_three]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:133:48: This simp argument is unused:
+  Fin.sum_univ_three
+
+Hint: Omit it from the simp argument list.
+  simp [SU3.gellMannMatrix, Matrix.mul_apply,̵ ̵F̵i̵n̵.̵s̵u̵m̵_̵u̵n̵i̵v̵_̵t̵h̵r̵e̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:134:4: 'ring' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: src/YangMills/SU3Simplicity.lean:134:4: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: src/YangMills/SU3Simplicity.lean:141:41: This simp argument is unused:
+  Submodule.coe_smul_of_tower
+
+Hint: Omit it from the simp argument list.
+  simp only [iGellMannBasis, iGellMann, LieSubalgebra.coe_bracket,
+      LieRing.of_associative_ring_bracket,̵ ̵S̵u̵b̵m̵o̵d̵u̵l̵e̵.̵c̵o̵e̵_̵s̵m̵u̵l̵_̵o̵f̵_̵t̵o̵w̵e̵r̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:144:30: This simp argument is unused:
+  Matrix.mul_apply
+
+Hint: Omit it from the simp argument list.
+  simp [SU3.gellMannMatrix, M̵a̵t̵r̵i̵x̵.̵m̵u̵l̵_̵a̵p̵p̵l̵y̵,̵ ̵Fin.sum_univ_three]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:144:48: This simp argument is unused:
+  Fin.sum_univ_three
+
+Hint: Omit it from the simp argument list.
+  simp [SU3.gellMannMatrix, Matrix.mul_apply,̵ ̵F̵i̵n̵.̵s̵u̵m̵_̵u̵n̵i̵v̵_̵t̵h̵r̵e̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:157:41: This simp argument is unused:
+  Submodule.coe_smul_of_tower
+
+Hint: Omit it from the simp argument list.
+  simp only [iGellMannBasis, iGellMann, LieSubalgebra.coe_bracket,
+      LieRing.of_associative_ring_bracket,̵ ̵S̵u̵b̵m̵o̵d̵u̵l̵e̵.̵c̵o̵e̵_̵s̵m̵u̵l̵_̵o̵f̵_̵t̵o̵w̵e̵r̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:162:30: This simp argument is unused:
+  Matrix.mul_apply
+
+Hint: Omit it from the simp argument list.
+  simp [SU3.gellMannMatrix,̵ ̵M̵a̵t̵r̵i̵x̵.̵m̵u̵l̵_̵a̵p̵p̵l̵y̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:419:41: This simp argument is unused:
+  Submodule.coe_smul_of_tower
+
+Hint: Omit it from the simp argument list.
+  simp only [iGellMannBasis, iGellMann, LieSubalgebra.coe_bracket,
+      LieRing.of_associative_ring_bracket,̵ ̵S̵u̵b̵m̵o̵d̵u̵l̵e̵.̵c̵o̵e̵_̵s̵m̵u̵l̵_̵o̵f̵_̵t̵o̵w̵e̵r̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:422:38: This simp argument is unused:
+  Matrix.mul_apply
+
+Hint: Omit it from the simp argument list.
+  simp [ad2Vec, SU3.gellMannMatrix, M̵a̵t̵r̵i̵x̵.̵m̵u̵l̵_̵a̵p̵p̵l̵y̵,̵ ̵Fin.sum_univ_three, Fin.sum_univ_eight]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:422:56: This simp argument is unused:
+  Fin.sum_univ_three
+
+Hint: Omit it from the simp argument list.
+  simp [ad2Vec, SU3.gellMannMatrix, Matrix.mul_apply, F̵i̵n̵.̵s̵u̵m̵_̵u̵n̵i̵v̵_̵t̵h̵r̵e̵e̵,̵Fin.sum_univ_eight]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:434:41: This simp argument is unused:
+  Submodule.coe_smul_of_tower
+
+Hint: Omit it from the simp argument list.
+  simp only [iGellMannBasis, iGellMann, LieSubalgebra.coe_bracket,
+      LieRing.of_associative_ring_bracket,̵ ̵S̵u̵b̵m̵o̵d̵u̵l̵e̵.̵c̵o̵e̵_̵s̵m̵u̵l̵_̵o̵f̵_̵t̵o̵w̵e̵r̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:437:38: This simp argument is unused:
+  Matrix.mul_apply
+
+Hint: Omit it from the simp argument list.
+  simp [ad7Vec, SU3.gellMannMatrix, M̵a̵t̵r̵i̵x̵.̵m̵u̵l̵_̵a̵p̵p̵l̵y̵,̵ ̵Fin.sum_univ_three, Fin.sum_univ_eight]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:437:56: This simp argument is unused:
+  Fin.sum_univ_three
+
+Hint: Omit it from the simp argument list.
+  simp [ad7Vec, SU3.gellMannMatrix, Matrix.mul_apply, F̵i̵n̵.̵s̵u̵m̵_̵u̵n̵i̵v̵_̵t̵h̵r̵e̵e̵,̵Fin.sum_univ_eight]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:441:25: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: src/YangMills/SU3Simplicity.lean:452:40: This simp argument is unused:
+  Submodule.coe_smul_of_tower
+
+Hint: Omit it from the simp argument list.
+  simp only [iGellMannBasis, iGellMann,̵ ̵S̵u̵b̵m̵o̵d̵u̵l̵e̵.̵c̵o̵e̵_̵s̵m̵u̵l̵_̵o̵f̵_̵t̵o̵w̵e̵r̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:473:40: This simp argument is unused:
+  Submodule.coe_smul_of_tower
+
+Hint: Omit it from the simp argument list.
+  simp only [iGellMannBasis, iGellMann,̵ ̵S̵u̵b̵m̵o̵d̵u̵l̵e̵.̵c̵o̵e̵_̵s̵m̵u̵l̵_̵o̵f̵_̵t̵o̵w̵e̵r̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:479:47: This simp argument is unused:
+  Complex.I_sq
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵C̵o̵m̵p̵l̵e̵x̵.̵I̵_̵s̵q̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:479:25: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: src/YangMills/SU3Simplicity.lean:492:40: This simp argument is unused:
+  Submodule.coe_smul_of_tower
+
+Hint: Omit it from the simp argument list.
+  simp only [iGellMannBasis, iGellMann,̵ ̵S̵u̵b̵m̵o̵d̵u̵l̵e̵.̵c̵o̵e̵_̵s̵m̵u̵l̵_̵o̵f̵_̵t̵o̵w̵e̵r̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:498:47: This simp argument is unused:
+  Complex.I_sq
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵C̵o̵m̵p̵l̵e̵x̵.̵I̵_̵s̵q̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:498:25: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: src/YangMills/SU3Simplicity.lean:505:41: This simp argument is unused:
+  Submodule.coe_smul_of_tower
+
+Hint: Omit it from the simp argument list.
+  simp only [iGellMannBasis, iGellMann, LieSubalgebra.coe_bracket,
+      LieRing.of_associative_ring_bracket,̵ ̵S̵u̵b̵m̵o̵d̵u̵l̵e̵.̵c̵o̵e̵_̵s̵m̵u̵l̵_̵o̵f̵_̵t̵o̵w̵e̵r̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:508:30: This simp argument is unused:
+  Matrix.mul_apply
+
+Hint: Omit it from the simp argument list.
+  simp [SU3.gellMannMatrix, M̵a̵t̵r̵i̵x̵.̵m̵u̵l̵_̵a̵p̵p̵l̵y̵,̵ ̵Fin.sum_univ_three]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:508:48: This simp argument is unused:
+  Fin.sum_univ_three
+
+Hint: Omit it from the simp argument list.
+  simp [SU3.gellMannMatrix, Matrix.mul_apply,̵ ̵F̵i̵n̵.̵s̵u̵m̵_̵u̵n̵i̵v̵_̵t̵h̵r̵e̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:510:12: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: src/YangMills/SU3Simplicity.lean:535:42: This simp argument is unused:
+  Submodule.coe_smul_of_tower
+
+Hint: Omit it from the simp argument list.
+  simp only [iGellMannBasis, iGellMann,̵ ̵S̵u̵b̵m̵o̵d̵u̵l̵e̵.̵c̵o̵e̵_̵s̵m̵u̵l̵_̵o̵f̵_̵t̵o̵w̵e̵r̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:540:57: 'simp [Complex.I_sq]' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: src/YangMills/SU3Simplicity.lean:540:81: 'ring' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: src/YangMills/SU3Simplicity.lean:540:57: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: src/YangMills/SU3Simplicity.lean:540:81: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: src/YangMills/SU3Simplicity.lean:540:41: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: src/YangMills/SU3Simplicity.lean:554:43: This simp argument is unused:
+  Submodule.coe_smul_of_tower
+
+Hint: Omit it from the simp argument list.
+  simp only [iGellMannBasis, iGellMann, LieSubalgebra.coe_bracket,
+        LieRing.of_associative_ring_bracket,̵ ̵S̵u̵b̵m̵o̵d̵u̵l̵e̵.̵c̵o̵e̵_̵s̵m̵u̵l̵_̵o̵f̵_̵t̵o̵w̵e̵r̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:557:32: This simp argument is unused:
+  Matrix.mul_apply
+
+Hint: Omit it from the simp argument list.
+  simp [SU3.gellMannMatrix, M̵a̵t̵r̵i̵x̵.̵m̵u̵l̵_̵a̵p̵p̵l̵y̵,̵ ̵Fin.sum_univ_three]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:557:50: This simp argument is unused:
+  Fin.sum_univ_three
+
+Hint: Omit it from the simp argument list.
+  simp [SU3.gellMannMatrix, Matrix.mul_apply,̵ ̵F̵i̵n̵.̵s̵u̵m̵_̵u̵n̵i̵v̵_̵t̵h̵r̵e̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:559:42: 'ring' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: src/YangMills/SU3Simplicity.lean:559:42: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: src/YangMills/SU3Simplicity.lean:559:14: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: src/YangMills/SU3Simplicity.lean:576:43: This simp argument is unused:
+  Submodule.coe_smul_of_tower
+
+Hint: Omit it from the simp argument list.
+  simp only [iGellMannBasis, iGellMann, LieSubalgebra.coe_bracket,
+        LieRing.of_associative_ring_bracket,̵ ̵S̵u̵b̵m̵o̵d̵u̵l̵e̵.̵c̵o̵e̵_̵s̵m̵u̵l̵_̵o̵f̵_̵t̵o̵w̵e̵r̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:579:32: This simp argument is unused:
+  Matrix.mul_apply
+
+Hint: Omit it from the simp argument list.
+  simp [SU3.gellMannMatrix, M̵a̵t̵r̵i̵x̵.̵m̵u̵l̵_̵a̵p̵p̵l̵y̵,̵ ̵Fin.sum_univ_three]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:579:50: This simp argument is unused:
+  Fin.sum_univ_three
+
+Hint: Omit it from the simp argument list.
+  simp [SU3.gellMannMatrix, Matrix.mul_apply,̵ ̵F̵i̵n̵.̵s̵u̵m̵_̵u̵n̵i̵v̵_̵t̵h̵r̵e̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:581:42: 'ring' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: src/YangMills/SU3Simplicity.lean:581:42: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: src/YangMills/SU3Simplicity.lean:581:14: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: src/YangMills/SU3Simplicity.lean:592:41: This simp argument is unused:
+  Submodule.coe_smul_of_tower
+
+Hint: Omit it from the simp argument list.
+  simp only [iGellMannBasis, iGellMann, LieSubalgebra.coe_bracket,
+      LieRing.of_associative_ring_bracket,̵ ̵S̵u̵b̵m̵o̵d̵u̵l̵e̵.̵c̵o̵e̵_̵s̵m̵u̵l̵_̵o̵f̵_̵t̵o̵w̵e̵r̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:595:30: This simp argument is unused:
+  Matrix.mul_apply
+
+Hint: Omit it from the simp argument list.
+  simp [SU3.gellMannMatrix, M̵a̵t̵r̵i̵x̵.̵m̵u̵l̵_̵a̵p̵p̵l̵y̵,̵ ̵Fin.sum_univ_three]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:595:48: This simp argument is unused:
+  Fin.sum_univ_three
+
+Hint: Omit it from the simp argument list.
+  simp [SU3.gellMannMatrix, Matrix.mul_apply,̵ ̵F̵i̵n̵.̵s̵u̵m̵_̵u̵n̵i̵v̵_̵t̵h̵r̵e̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:598:41: 'simp [Complex.I_sq]' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: src/YangMills/SU3Simplicity.lean:598:65: 'ring' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: src/YangMills/SU3Simplicity.lean:598:41: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: src/YangMills/SU3Simplicity.lean:598:65: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: src/YangMills/SU3Simplicity.lean:598:25: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: src/YangMills/SU3Simplicity.lean:605:41: This simp argument is unused:
+  Submodule.coe_smul_of_tower
+
+Hint: Omit it from the simp argument list.
+  simp only [iGellMannBasis, iGellMann, LieSubalgebra.coe_bracket,
+      LieRing.of_associative_ring_bracket,̵ ̵S̵u̵b̵m̵o̵d̵u̵l̵e̵.̵c̵o̵e̵_̵s̵m̵u̵l̵_̵o̵f̵_̵t̵o̵w̵e̵r̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:608:30: This simp argument is unused:
+  Matrix.mul_apply
+
+Hint: Omit it from the simp argument list.
+  simp [SU3.gellMannMatrix, M̵a̵t̵r̵i̵x̵.̵m̵u̵l̵_̵a̵p̵p̵l̵y̵,̵ ̵Fin.sum_univ_three]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:608:48: This simp argument is unused:
+  Fin.sum_univ_three
+
+Hint: Omit it from the simp argument list.
+  simp [SU3.gellMannMatrix, Matrix.mul_apply,̵ ̵F̵i̵n̵.̵s̵u̵m̵_̵u̵n̵i̵v̵_̵t̵h̵r̵e̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:611:65: 'ring' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: src/YangMills/SU3Simplicity.lean:611:65: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: src/YangMills/SU3Simplicity.lean:611:25: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: src/YangMills/SU3Simplicity.lean:611:37: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: src/YangMills/SU3Simplicity.lean:618:41: This simp argument is unused:
+  Submodule.coe_smul_of_tower
+
+Hint: Omit it from the simp argument list.
+  simp only [iGellMannBasis, iGellMann, LieSubalgebra.coe_bracket,
+      LieRing.of_associative_ring_bracket,̵ ̵S̵u̵b̵m̵o̵d̵u̵l̵e̵.̵c̵o̵e̵_̵s̵m̵u̵l̵_̵o̵f̵_̵t̵o̵w̵e̵r̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:621:30: This simp argument is unused:
+  Matrix.mul_apply
+
+Hint: Omit it from the simp argument list.
+  simp [SU3.gellMannMatrix, M̵a̵t̵r̵i̵x̵.̵m̵u̵l̵_̵a̵p̵p̵l̵y̵,̵ ̵Fin.sum_univ_three]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:621:48: This simp argument is unused:
+  Fin.sum_univ_three
+
+Hint: Omit it from the simp argument list.
+  simp [SU3.gellMannMatrix, Matrix.mul_apply,̵ ̵F̵i̵n̵.̵s̵u̵m̵_̵u̵n̵i̵v̵_̵t̵h̵r̵e̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: src/YangMills/SU3Simplicity.lean:623:16: 'simp [Complex.I_sq]' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: src/YangMills/SU3Simplicity.lean:623:40: 'ring' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: src/YangMills/SU3Simplicity.lean:623:16: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: src/YangMills/SU3Simplicity.lean:623:40: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+⚠ [8385/8395] Replayed PointCloudBlowup
+warning: src/YangMills/PointCloudBlowup.lean:261:20: unused variable `scale`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: src/YangMills/PointCloudBlowup.lean:292:17: unused variable `seq`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: src/YangMills/PointCloudBlowup.lean:320:8: declaration uses `sorry`
+warning: src/YangMills/PointCloudBlowup.lean:336:8: declaration uses `sorry`
+Build completed successfully (8395 jobs).

@@ -9,5 +9,9 @@ lake-packages/
 __pycache__/
 *.pyc
 
+# Local holding area for moved/removed artifacts. Keep provenance notes here
+# instead of deleting workspace files outright.
+.worktree-dirties/
+
 # Local exploratory TorchLean/JEPA bridge scratchpad.
 src/PointCloudBlowup.lean

@@ -1,0 +1,17 @@
+ lakefile.lean                       |   4 +-
+ src/ActiveSectorEquivalence.lean    |   1 +
+ src/ActiveSectorHamiltonian.lean    |   2 +-
+ src/BridgeToClay.lean               | 218 +-----------------------------------
+ src/ContinuumMassGapProgram.lean    |   2 +-
+ src/DirectedApproximation.lean      |   2 +-
+ src/DouglasTier1Bridge.lean         |   2 +-
+ src/ExploratoryGenericPrograms.lean |   2 +-
+ src/MassGapB4DVortexBridge.lean     |  76 +------------
+ src/MassGapTheorem.lean             |   2 +-
+ src/Millennium.lean                 | 180 +----------------------------
+ src/ProjectedGapCertificates.lean   |   2 +-
+ src/SU3DiagonalTorus.lean           |   2 +-
+ src/SU3Simplicity.lean              | 101 ++++++++---------
+ src/TorusChart4D.lean               |   2 +-
+ src/YangMills.lean                  |   1 -
+ 16 files changed, 62 insertions(+), 537 deletions(-)

@@ -1,0 +1,115 @@
+ M lakefile.lean
+ M src/ActiveSectorEquivalence.lean
+ M src/ActiveSectorHamiltonian.lean
+ M src/BridgeToClay.lean
+ M src/ContinuumMassGapProgram.lean
+ M src/DirectedApproximation.lean
+ M src/DouglasTier1Bridge.lean
+ M src/ExploratoryGenericPrograms.lean
+ M src/MassGapB4DVortexBridge.lean
+ M src/MassGapTheorem.lean
+ M src/Millennium.lean
+ M src/ProjectedGapCertificates.lean
+ M src/SU3DiagonalTorus.lean
+ M src/SU3Simplicity.lean
+ M src/TorusChart4D.lean
+ M src/YangMills.lean
+?? ".serena (copy 1)/.gitignore"
+?? ".serena (copy 1)/project.yml"
+?? .serena/.gitignore
+?? .serena/memories/project_overview.md
+?? .serena/memories/suggested_commands.md
+?? .serena/memories/task_completion.md
+?? .serena/project.yml
+?? .shipping_backups/20260515_110426/.gitignore
+?? .shipping_backups/20260515_110426/manifest.txt
+?? .shipping_backups/20260515_110431/.gitignore
+?? .shipping_backups/20260515_110431/manifest.txt
+?? .shipping_backups/pre_rollback_agent_edits_20260517_050332/STATUS.txt
+?? Lean4-Automata-Development-Only/
+?? Lean4-Automata/
+?? LeanCohesionSeams.wl
+?? LeanImportGraphLib.wl
+?? LeanMillenniumPathChart.wl
+?? LeanProofMapAudit.wl
+?? Lean_Proof_Map.txt
+?? ProofVerifier_Change_Writeup.md
+?? Serena_knowedge_on_ussag.md
+?? WOLFRAM_LEAN_CHART.md
+?? fix.py
+?? lean_proof_map_audit.md
+?? move_rest.py
+?? papers/SCREENSHOT_20260511_135841.png
+?? serena/
+?? src/MillenniumCore.lean
+?? src/ModelHamiltonian.lean
+?? src/TorusPrimitives.lean
+?? temp_roadmap.md
+?? test_wolframscript.wl
+?? update_script.py
+?? wolfram_lean_maps/ActiveSectorEquivalence.wl
+?? wolfram_lean_maps/ActiveSectorHamiltonian.wl
+?? wolfram_lean_maps/BranchToSU3DiagonalCompat.wl
+?? wolfram_lean_maps/BridgeToClay.wl
+?? wolfram_lean_maps/ClayLadderSteps.wl
+?? wolfram_lean_maps/ClayStandardRouteBridge.wl
+?? wolfram_lean_maps/ContinuumMassGapProgram.wl
+?? wolfram_lean_maps/DirectedApproximation.wl
+?? wolfram_lean_maps/DirectedLimitCertificates.wl
+?? wolfram_lean_maps/DouglasTheoremTransport.wl
+?? wolfram_lean_maps/DouglasTier1Bridge.wl
+?? wolfram_lean_maps/DouglasTier3Bridge.wl
+?? wolfram_lean_maps/ExploratoryGenericPrograms.wl
+?? wolfram_lean_maps/FStopReindexWitness.wl
+?? wolfram_lean_maps/FiniteSigmaConstants.wl
+?? wolfram_lean_maps/GaugeCovariance.wl
+?? wolfram_lean_maps/GaussianFlowSurgery.wl
+?? wolfram_lean_maps/GaussianFreeSupportProbe.wl
+?? wolfram_lean_maps/KappaWeaveTopology.wl
+?? wolfram_lean_maps/LGTBridge.wl
+?? wolfram_lean_maps/MassGapB4DVortexBridge.wl
+?? wolfram_lean_maps/MassGapBForwardChain.wl
+?? wolfram_lean_maps/MassGapBMethodologyBridge.wl
+?? wolfram_lean_maps/MassGapPackaging.wl
+?? wolfram_lean_maps/MassGapTheorem.wl
+?? wolfram_lean_maps/Millennium.wl
+?? wolfram_lean_maps/MillenniumCore.wl
+?? wolfram_lean_maps/ModelConstants.wl
+?? wolfram_lean_maps/ModelHamiltonian.wl
+?? wolfram_lean_maps/ModelWitnessCertificates.wl
+?? wolfram_lean_maps/OrthodoxBlowupFailure.wl
+?? wolfram_lean_maps/OsterwalderSchraderCertificates.wl
+?? wolfram_lean_maps/OsterwalderSchraderReconstruction.wl
+?? wolfram_lean_maps/PeriodicWitnessReindexing.wl
+?? wolfram_lean_maps/PointCloudBlowup.wl
+?? wolfram_lean_maps/ProjectedGapCertificates.wl
+?? wolfram_lean_maps/ProjectionWitnessCertificates.wl
+?? wolfram_lean_maps/Quantum.wl
+?? wolfram_lean_maps/QuantumFoundations.wl
+?? wolfram_lean_maps/QuantumInfinityHarness.wl
+?? wolfram_lean_maps/QuantumMeshStructural.wl
+?? wolfram_lean_maps/QuantumWightman.wl
+?? wolfram_lean_maps/SU3.wl
+?? wolfram_lean_maps/SU3ActiveRankRepresentation.wl
+?? wolfram_lean_maps/SU3AdjointLemmas.wl
+?? wolfram_lean_maps/SU3Bias.wl
+?? wolfram_lean_maps/SU3CompassAxiomHarness.wl
+?? wolfram_lean_maps/SU3DiagonalTorus.wl
+?? wolfram_lean_maps/SU3DiagonalTorusWeyl.wl
+?? wolfram_lean_maps/SU3FlavorLatticeMap.wl
+?? wolfram_lean_maps/SU3QuantumMeshBiasProbe.wl
+?? wolfram_lean_maps/SU3Simplicity.wl
+?? wolfram_lean_maps/SU3WeightBiasCompass.wl
+?? wolfram_lean_maps/SU3Weights.wl
+?? wolfram_lean_maps/SpectralGapCertificates.wl
+?? wolfram_lean_maps/SubspaceReindexing.wl
+?? wolfram_lean_maps/ThreeComponentGaugeExtension.wl
+?? wolfram_lean_maps/Tier2HardenedBridge.wl
+?? wolfram_lean_maps/TorusAddCircleBridge.wl
+?? wolfram_lean_maps/TorusBranchInvariant.wl
+?? wolfram_lean_maps/TorusChart4D.wl
+?? wolfram_lean_maps/TorusPrimitives.wl
+?? wolfram_lean_maps/VortexTheoryConnector.wl
+?? wolfram_lean_maps/WightmanVacuumCyclic.wl
+?? wolfram_lean_maps/YangMills.wl
+?? wolfram_lean_maps/Z3TernaryInvariant.wl
