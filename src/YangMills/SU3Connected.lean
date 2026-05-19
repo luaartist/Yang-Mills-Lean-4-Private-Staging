@@ -249,4 +249,93 @@ lemma sum_principalAngles_eq_two_pi_mul_int (g : SU3) :
     rw [hk2]; ring
   exact_mod_cast hk3
 
+/-! ### Section 2 step 4 — Branch bound `|θⱼ| ≤ π` and `|k| ≤ 1`. -/
+
+/-- `principalAngles g j` lies in the ℝ-spectrum of `su3_argSA_mat g`. -/
+lemma principalAngles_mem_spectrum (g : SU3) (j : Fin 3) :
+    principalAngles g j ∈ spectrum ℝ (su3_argSA_mat g) := by
+  -- `principalAngles g j = (hermitian_I_smul g).eigenvalues j`, and the
+  -- underlying matrix of `hermitian_I_smul g` is `-I • (I • H) = H`.
+  have h1 : principalAngles g j ∈
+      spectrum ℝ (-Complex.I • (Complex.I • su3_argSA_mat g)) :=
+    (hermitian_I_smul g).eigenvalues_mem_spectrum_real j
+  have hEq : (-Complex.I • (Complex.I • su3_argSA_mat g)) = su3_argSA_mat g :=
+    negI_I_smul _
+  rwa [hEq] at h1
+
+/-- The Matrix-level spectrum agrees with the CStarMatrix-level spectrum
+(types and algebra instances are definitionally equal). -/
+lemma principalAngles_mem_spectrum_cstar (g : SU3) (j : Fin 3) :
+    principalAngles g j ∈
+      spectrum ℝ ((su3_argSA g : CStarMatrix (Fin 3) (Fin 3) ℂ) :
+                  CStarMatrix (Fin 3) (Fin 3) ℂ) := by
+  -- CStarMatrix = Matrix, and `(su3_argSA g : CStarMatrix _) = su3_argSA_mat g`.
+  exact principalAngles_mem_spectrum g j
+
+/-- Norm bound from Mathlib's `Unitary.norm_argSelfAdjoint_le_pi`. -/
+lemma su3_argSA_norm_le_pi (g : SU3) :
+    ‖su3_argSA g‖ ≤ Real.pi :=
+  Unitary.norm_argSelfAdjoint_le_pi (asCStarUnitary g)
+
+/-- Each principal angle has absolute value at most `π`. -/
+lemma abs_principalAngles_le_pi (g : SU3) (j : Fin 3) :
+    |principalAngles g j| ≤ Real.pi := by
+  -- `|θⱼ| ≤ ‖su3_argSA_mat g‖` via spectrum norm bound on CStarMatrix,
+  -- and `‖su3_argSA g‖ ≤ π` via Mathlib's argSelfAdjoint bound.
+  have h1 : |principalAngles g j|
+              ≤ ‖(su3_argSA g : CStarMatrix (Fin 3) (Fin 3) ℂ)‖ := by
+    have h := spectrum.norm_le_norm_of_mem (principalAngles_mem_spectrum_cstar g j)
+    simpa [Real.norm_eq_abs] using h
+  have h2 : ‖(su3_argSA g : CStarMatrix (Fin 3) (Fin 3) ℂ)‖ = ‖su3_argSA g‖ := rfl
+  calc |principalAngles g j|
+      ≤ ‖(su3_argSA g : CStarMatrix (Fin 3) (Fin 3) ℂ)‖ := h1
+    _ = ‖su3_argSA g‖ := h2
+    _ ≤ Real.pi := su3_argSA_norm_le_pi g
+
+/-- The sum of three principal angles is at most `3π` in absolute value. -/
+lemma abs_sum_principalAngles_le (g : SU3) :
+    |∑ j : Fin 3, principalAngles g j| ≤ 3 * Real.pi := by
+  calc |∑ j : Fin 3, principalAngles g j|
+      ≤ ∑ j : Fin 3, |principalAngles g j| := Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ _j : Fin 3, Real.pi :=
+        Finset.sum_le_sum (fun j _ => abs_principalAngles_le_pi g j)
+    _ = 3 * Real.pi := by
+        rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin]
+        ring
+
+/-- **The integer `k` satisfies `|k| ≤ 1`.** -/
+lemma exists_k_abs_le_one (g : SU3) :
+    ∃ k : ℤ, (∑ j : Fin 3, principalAngles g j) = 2 * Real.pi * k ∧ |k| ≤ 1 := by
+  obtain ⟨k, hk⟩ := sum_principalAngles_eq_two_pi_mul_int g
+  refine ⟨k, hk, ?_⟩
+  -- |k| ≤ 1
+  have hsum : |∑ j : Fin 3, principalAngles g j| ≤ 3 * Real.pi :=
+    abs_sum_principalAngles_le g
+  rw [hk] at hsum
+  -- hsum : |2 * π * k| ≤ 3 * π
+  have hpi_pos : (0 : ℝ) < Real.pi := Real.pi_pos
+  have h2pi_pos : (0 : ℝ) < 2 * Real.pi := by linarith
+  -- |2π·k| = 2π·|k|
+  have habs : |(2 : ℝ) * Real.pi * k| = 2 * Real.pi * |(k : ℝ)| := by
+    rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0:ℝ) < 2),
+        abs_of_pos hpi_pos]
+  rw [habs] at hsum
+  -- 2π·|k| ≤ 3π   ⇒   |k| ≤ 3/2
+  have h32 : |(k : ℝ)| ≤ (3 : ℝ) / 2 := by
+    have hmul : 2 * Real.pi * |(k : ℝ)| ≤ 2 * Real.pi * (3 / 2) := by linarith
+    exact le_of_mul_le_mul_left hmul h2pi_pos
+  -- Convert to integer bound.
+  have hkInt : |k| ≤ 1 := by
+    -- |k| as an integer with |↑k| ≤ 3/2 forces |k| ≤ 1.
+    by_contra hcontra
+    push Not at hcontra
+    -- |k| ≥ 2
+    have h2le : (2 : ℤ) ≤ |k| := hcontra
+    have h2le' : ((2 : ℤ) : ℝ) ≤ ((|k| : ℤ) : ℝ) := by exact_mod_cast h2le
+    have : (2 : ℝ) ≤ |(k : ℝ)| := by
+      rw [show ((|k| : ℤ) : ℝ) = |(k : ℝ)| from by push_cast; rfl] at h2le'
+      simpa using h2le'
+    linarith
+  exact hkInt
+
 end SU3Connected
