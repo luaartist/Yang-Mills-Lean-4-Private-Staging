@@ -190,7 +190,7 @@ def productHaarBlockedEndpoint : PuzzleEndpoint where
   name := "finite-SU3-link-field-product-Haar-measure"
   status := .blocked
   reason :=
-    "A concrete product Haar measure over finite SU3 link fields has not yet been constructed."
+    "The probability-normalized SU3 left Haar candidate is compiled; right invariance is still needed before SU3HaarMeasureData feeds the link-field product measure."
 
 /-- The product-Haar slot is deliberately blocked, not silently assumed. -/
 theorem productHaarBlockedEndpoint_is_blocked :
@@ -200,10 +200,10 @@ theorem productHaarBlockedEndpoint_is_blocked :
 /-!
 ## RACK-PUZZLE-MEASURE-0002: Conditional Pi Product Stage
 
-MEASURE-0001 is still blocked because the base SU(3) Haar measure has not been
-constructed.  The next dependency is nevertheless precise: once the base SU(3)
-Haar data is supplied, mathlib's Pi measure construction gives the product
-measure over link fields.
+MEASURE-0001 is still blocked because the full base SU(3) Haar package asks for
+right invariance.  The next dependency is nevertheless precise: once the base
+SU(3) Haar data is supplied, mathlib's Pi measure construction gives the
+product measure over link fields.
 -/
 
 /-- Endpoint for the conditional Pi product stage. -/
@@ -238,11 +238,11 @@ theorem measure0002_positive_length_su3_haar_produces_linkfield_measure
 ## RACK-PUZZLE-MEASURE-0003: Option A Mathlib Haar Route
 
 The direct `MeasureTheory.Measure.haarMeasure` probe on `SU3` succeeded through
-the compact/top-positive-compact layer and failed exactly at three missing class
-surfaces: `MeasurableSpace SU3`, `BorelSpace SU3`, and `IsTopologicalGroup SU3`.
-Once those are supplied, Mathlib gives a probability-normalized left Haar
-measure.  The existing full base-Haar package still asks for right invariance;
-that upgrade remains outside this rack.
+the compact/top-positive-compact layer.  The `SU3TopologicalGroup` module now
+supplies the previously missing class surfaces: `MeasurableSpace SU3`,
+`BorelSpace SU3`, and `IsTopologicalGroup SU3`.  Mathlib therefore gives a
+probability-normalized left Haar measure.  The existing full base-Haar package
+still asks for right invariance; that upgrade remains outside this rack.
 -/
 
 /-- Endpoint for the direct Mathlib Haar attack route. -/
@@ -251,9 +251,9 @@ def optionAHaarRouteEndpoint : PuzzleEndpoint where
   name := "mathlib-haar-on-matrix-special-unitary-su3"
   status := .connected
   reason :=
-    "Lean probe: TopologicalSpace, Group, CompactSpace, Nonempty, and Nonempty PositiveCompacts SU3 synthesize. " ++
-    "The missing class surfaces are MeasurableSpace SU3, BorelSpace SU3, and IsTopologicalGroup SU3; " ++
-    "with those inputs, Mathlib supplies a probability-normalized left Haar measure. Right invariance remains future work."
+    "SU3TopologicalGroup supplies MeasurableSpace SU3, BorelSpace SU3, and IsTopologicalGroup SU3. " ++
+    "Together with the existing compact/top-positive-compact layer, Mathlib supplies a probability-normalized left Haar measure. " ++
+    "Right invariance remains future work before SU3HaarMeasureData closes."
 
 /-- Bridge artifact for the Option A import/class-surface route. -/
 def optionAHaarRouteBridgeArtifact : WarningExchangeArtifact :=
@@ -276,16 +276,33 @@ theorem measure0003_positive_compact_top_available :
     Nonempty (TopologicalSpace.PositiveCompacts SU3) :=
   inferInstance
 
+/-- The SU3 measurable/Borel/topological-group class surface is now compiled. -/
+theorem measure0003_su3_typeclass_surface_available :
+    Nonempty (MeasurableSpace SU3) ∧
+      Nonempty (BorelSpace SU3) ∧
+      Nonempty (IsTopologicalGroup SU3) :=
+  ⟨⟨inferInstance⟩, ⟨inferInstance⟩, ⟨inferInstance⟩⟩
+
+/-- The Option A input package no longer needs to be supplied externally. -/
+theorem measure0003_optionA_inputs_available : Nonempty SU3OptionAHaarInputs :=
+  su3OptionAHaarInputs_available
+
 /-- Conditional Option A progress: the missing class surface gives a
 probability-normalized left Haar measure on SU3. -/
 theorem measure0003_optionA_inputs_give_probability_left_haar
     (inputs : SU3OptionAHaarInputs) :
-    letI : MeasureTheory.MeasureSpace SU3 := inputs.measureSpace
-    MeasureTheory.IsProbabilityMeasure
-      (MeasureTheory.volume : MeasureTheory.Measure SU3) ∧
-    MeasureTheory.Measure.IsMulLeftInvariant
-      (MeasureTheory.volume : MeasureTheory.Measure SU3) := by
+    @MeasureTheory.IsProbabilityMeasure SU3 inputs.measurableSpace inputs.haarMeasure ∧
+    @MeasureTheory.Measure.IsMulLeftInvariant SU3 inputs.measurableSpace inferInstance
+      inputs.haarMeasure := by
   exact ⟨inputs.probability, inputs.leftInvariant⟩
+
+/-- Compiled Option A progress for the concrete SU3 carrier. -/
+theorem measure0003_su3_probability_left_haar_available :
+    @MeasureTheory.IsProbabilityMeasure SU3 su3OptionAHaarInputs.measurableSpace
+      su3OptionAHaarInputs.haarMeasure ∧
+    @MeasureTheory.Measure.IsMulLeftInvariant SU3 su3OptionAHaarInputs.measurableSpace
+      inferInstance su3OptionAHaarInputs.haarMeasure := by
+  exact su3OptionA_probability_leftInvariant
 
 /-!
 ## Finite lattice receiver seam
@@ -697,8 +714,8 @@ def optionA_before_productHaar : RackDependency where
   upstream := "RACK-PUZZLE-MEASURE-0003"
   downstream := "RACK-PUZZLE-MEASURE-0001"
   reason :=
-    "The Mathlib Haar route supplies a normalized left Haar measure once SU3 has MeasurableSpace, " ++
-    "BorelSpace, and IsTopologicalGroup instances; right invariance is still needed before SU3HaarMeasureData closes."
+    "The Mathlib Haar route now supplies a normalized left Haar measure for SU3; " ++
+    "right invariance is still needed before SU3HaarMeasureData closes."
 
 /-- The Wilson action path integral statement as a Prop.
 This intermediate layer becomes definable once MEASURE-0001 provides the measure. -/

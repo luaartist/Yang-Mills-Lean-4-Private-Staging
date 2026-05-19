@@ -1,3 +1,4 @@
+import SU3TopologicalGroup
 import PositiveTimeRegion
 import LGTBridge
 import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
@@ -146,14 +147,13 @@ product measure can be produced by `MeasureTheory.MeasureSpace.pi`. -/
 structure SU3HaarMeasureData where
   measureSpace : MeasureTheory.MeasureSpace SU3
   probability :
-    letI : MeasureTheory.MeasureSpace SU3 := measureSpace
-    MeasureTheory.IsProbabilityMeasure (MeasureTheory.volume : MeasureTheory.Measure SU3)
+    @MeasureTheory.IsProbabilityMeasure SU3 measureSpace.toMeasurableSpace measureSpace.volume
   leftInvariant :
-    letI : MeasureTheory.MeasureSpace SU3 := measureSpace
-    MeasureTheory.Measure.IsMulLeftInvariant (MeasureTheory.volume : MeasureTheory.Measure SU3)
+    @MeasureTheory.Measure.IsMulLeftInvariant SU3 measureSpace.toMeasurableSpace inferInstance
+      measureSpace.volume
   rightInvariant :
-    letI : MeasureTheory.MeasureSpace SU3 := measureSpace
-    MeasureTheory.Measure.IsMulRightInvariant (MeasureTheory.volume : MeasureTheory.Measure SU3)
+    @MeasureTheory.Measure.IsMulRightInvariant SU3 measureSpace.toMeasurableSpace inferInstance
+      measureSpace.volume
 
 namespace SU3HaarMeasureData
 
@@ -180,9 +180,9 @@ end SU3HaarMeasureData
 ## Option A: Mathlib Haar Route for the Base SU(3) Measure
 
 Mathlib's `Measure.haarMeasure` applies to `SU3` once the measurable/Borel
-topological-group surface is supplied.  The current local `SU3` model already
-provides the compact topological carrier and a positive compact set; the fields
-below isolate the remaining class inputs instead of assuming them globally.
+topological-group surface is supplied.  `SU3TopologicalGroup` now supplies that
+surface for the concrete local `SU3` carrier; the input package remains as a
+named seam so older warning artifacts still point at the same construction.
 -/
 
 /-- Minimal class surface needed to invoke Mathlib's Haar construction on the
@@ -220,9 +220,7 @@ noncomputable def haarMeasure (inputs : SU3OptionAHaarInputs) :
 /-- The top-positive-compact normalization makes the Option A candidate a
 probability measure. -/
 theorem probability (inputs : SU3OptionAHaarInputs) :
-    letI : MeasureTheory.MeasureSpace SU3 := inputs.measureSpace
-    MeasureTheory.IsProbabilityMeasure
-      (MeasureTheory.volume : MeasureTheory.Measure SU3) := by
+  @MeasureTheory.IsProbabilityMeasure SU3 inputs.measurableSpace inputs.haarMeasure := by
   letI : MeasurableSpace SU3 := inputs.measurableSpace
   letI : BorelSpace SU3 := inputs.borelSpace
   letI : IsTopologicalGroup SU3 := inputs.topologicalGroup
@@ -236,9 +234,8 @@ theorem probability (inputs : SU3OptionAHaarInputs) :
 /-- Mathlib's Haar construction supplies left invariance for the Option A
 candidate. -/
 theorem leftInvariant (inputs : SU3OptionAHaarInputs) :
-    letI : MeasureTheory.MeasureSpace SU3 := inputs.measureSpace
-    MeasureTheory.Measure.IsMulLeftInvariant
-      (MeasureTheory.volume : MeasureTheory.Measure SU3) := by
+    @MeasureTheory.Measure.IsMulLeftInvariant SU3 inputs.measurableSpace inferInstance
+      inputs.haarMeasure := by
   letI : MeasurableSpace SU3 := inputs.measurableSpace
   letI : BorelSpace SU3 := inputs.borelSpace
   letI : IsTopologicalGroup SU3 := inputs.topologicalGroup
@@ -248,6 +245,26 @@ theorem leftInvariant (inputs : SU3OptionAHaarInputs) :
       (MeasureTheory.Measure.haarMeasure inputs.positiveCompactTop))
 
 end SU3OptionAHaarInputs
+
+/-- The compiled SU3 topology surface supplies the Option A Haar inputs. -/
+noncomputable def su3OptionAHaarInputs : SU3OptionAHaarInputs where
+  measurableSpace := inferInstance
+  borelSpace := inferInstance
+  topologicalGroup := inferInstance
+
+/-- The Option A Haar input package is now available without extra assumptions. -/
+theorem su3OptionAHaarInputs_available : Nonempty SU3OptionAHaarInputs :=
+  ⟨su3OptionAHaarInputs⟩
+
+/-- Compiled Option A progress: SU3 has a probability-normalized left Haar
+candidate.  The full `SU3HaarMeasureData` package still requires right
+invariance. -/
+theorem su3OptionA_probability_leftInvariant :
+    @MeasureTheory.IsProbabilityMeasure SU3 su3OptionAHaarInputs.measurableSpace
+      su3OptionAHaarInputs.haarMeasure ∧
+    @MeasureTheory.Measure.IsMulLeftInvariant SU3 su3OptionAHaarInputs.measurableSpace
+      inferInstance su3OptionAHaarInputs.haarMeasure := by
+  exact ⟨su3OptionAHaarInputs.probability, su3OptionAHaarInputs.leftInvariant⟩
 
 /-- Conditional MEASURE-0001 progress: the product over link fields is available
 as soon as the base SU(3) Haar measure data is supplied. -/
