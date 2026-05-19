@@ -338,4 +338,161 @@ lemma exists_k_abs_le_one (g : SU3) :
     linarith
   exact hkInt
 
-end SU3Connected
+/-! ### Section 2 step 5 — Shift trace to zero and conclude `log_mem_su3`.
+
+Given the angle sum `∑ θⱼ = 2π·k`, redefine `θ' 0 := θ 0 - 2π·k` and keep
+`θ' 1, θ' 2 = θ 1, θ 2`.  Then `∑ θ'ⱼ = 0`, and by periodicity of `Complex.exp`
+the matrix `X' := U · diag(I·θ') · Uᴴ` still satisfies `exp X' = g`.  It is
+skew-Hermitian (since `θ'` is real and conjugation by a unitary preserves
+skew-Hermitian) and traceless (since `tr(U · A · U⁻¹) = tr A`), so it lives in
+`su3LieSubalgebra`. -/
+
+theorem log_mem_su3 (g : SU3) :
+    ∃ X ∈ su3LieSubalgebra,
+      NormedSpace.exp X = (g : Matrix (Fin 3) (Fin 3) ℂ) := by
+  -- Phase 1 spectral setup.
+  set H : Matrix (Fin 3) (Fin 3) ℂ := su3_argSA_mat g with hHdef
+  set Xorig : Matrix (Fin 3) (Fin 3) ℂ := Complex.I • H with hXdef
+  have hH : (-Complex.I • Xorig).IsHermitian := hermitian_I_smul g
+  set U : Matrix (Fin 3) (Fin 3) ℂ :=
+      SU3ExponentialMap.specU Xorig hH with hUdef
+  set Us : Matrix (Fin 3) (Fin 3) ℂ :=
+      star (hH.eigenvectorUnitary : Matrix (Fin 3) (Fin 3) ℂ) with hUsdef
+  have hUUs : U * Us = 1 := by
+    have h := SU3ExponentialMap.specU_mul_star Xorig hH
+    -- specU_mul_star has Us with the outer coercion; rfl-equal to ours.
+    exact h
+  have hUsU : Us * U = 1 := by
+    have h := SU3ExponentialMap.star_mul_specU Xorig hH
+    exact h
+  have hUisUnit : IsUnit U := SU3ExponentialMap.specU_isUnit Xorig hH
+  have hUinv : U⁻¹ = Us := Matrix.inv_eq_right_inv hUUs
+  -- star identities (matrix star = conjTranspose).
+  have hStarU : (star U : Matrix _ _ ℂ) = Us := rfl
+  have hStarUs : (star Us : Matrix _ _ ℂ) = U := by
+    show star (star ((hH.eigenvectorUnitary : unitaryGroup (Fin 3) ℂ) :
+            Matrix (Fin 3) (Fin 3) ℂ)) = _
+    rw [star_star]
+  -- Principal angles abbreviation.
+  set θ : Fin 3 → ℝ := principalAngles g with hθdef
+  -- Step 4: pick the integer k.
+  obtain ⟨k, hk_sum, _hk_bound⟩ := exists_k_abs_le_one g
+  -- Shifted angles: subtract `2π·k` from the j = 0 entry.
+  let θ' : Fin 3 → ℝ :=
+    fun j => if j = (0 : Fin 3) then θ j - 2 * Real.pi * k else θ j
+  -- A) ∑ θ' j = 0.
+  have hθ'0 : θ' 0 = θ 0 - 2 * Real.pi * k := by
+    have e : θ' 0 = if (0 : Fin 3) = 0 then θ 0 - 2 * Real.pi * k else θ 0 := rfl
+    rw [e, if_pos rfl]
+  have hθ'1 : θ' 1 = θ 1 := by
+    have e : θ' 1 = if (1 : Fin 3) = 0 then θ 1 - 2 * Real.pi * k else θ 1 := rfl
+    rw [e, if_neg (by decide)]
+  have hθ'2 : θ' 2 = θ 2 := by
+    have e : θ' 2 = if (2 : Fin 3) = 0 then θ 2 - 2 * Real.pi * k else θ 2 := rfl
+    rw [e, if_neg (by decide)]
+  have h_sum_θ' : ∑ j : Fin 3, θ' j = 0 := by
+    rw [Fin.sum_univ_three, hθ'0, hθ'1, hθ'2]
+    have h_sum_θ : θ 0 + θ 1 + θ 2 = 2 * Real.pi * k := by
+      have := hk_sum
+      rwa [Fin.sum_univ_three] at this
+    linarith
+  -- The shifted candidate matrix X' = U · diag(I·θ') · Us.
+  let X' : Matrix (Fin 3) (Fin 3) ℂ :=
+    U * Matrix.diagonal (fun j => Complex.I * (θ' j : ℂ)) * Us
+  refine ⟨X', ?_, ?_⟩
+  · -- (1) X' ∈ su3LieSubalgebra: skew-Hermitian and traceless.
+    rw [mem_su3LieSubalgebra_iff]
+    refine ⟨?_, ?_⟩
+    · -- Skew-Hermitian: X'ᴴ = -X'.
+      show (U * Matrix.diagonal (fun j => Complex.I * (θ' j : ℂ)) * Us)ᴴ
+            = -(U * Matrix.diagonal (fun j => Complex.I * (θ' j : ℂ)) * Us)
+      rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul,
+          Matrix.diagonal_conjTranspose]
+      -- (Us)ᴴ = star Us = U; Uᴴ = star U = Us; star(I·r) = -I·r.
+      have hU_ct : (U : Matrix _ _ ℂ)ᴴ = Us := hStarU
+      have hUs_ct : (Us : Matrix _ _ ℂ)ᴴ = U := hStarUs
+      rw [hU_ct, hUs_ct]
+      have h_star_diag :
+          (star fun j : Fin 3 => Complex.I * (θ' j : ℂ))
+            = fun j : Fin 3 => -(Complex.I * (θ' j : ℂ)) := by
+        funext j
+        show star (Complex.I * (θ' j : ℂ)) = -(Complex.I * (θ' j : ℂ))
+        rw [star_mul', Complex.star_def, Complex.conj_I,
+            Complex.conj_ofReal]
+        ring
+      rw [h_star_diag]
+      rw [show (Matrix.diagonal (fun j : Fin 3 => -(Complex.I * (θ' j : ℂ))))
+              = -(Matrix.diagonal (fun j : Fin 3 => Complex.I * (θ' j : ℂ))) from
+            (Matrix.diagonal_neg _).symm]
+      rw [neg_mul, mul_neg, ← Matrix.mul_assoc]
+    · -- Traceless: trace X' = 0.
+      show (U * Matrix.diagonal (fun j => Complex.I * (θ' j : ℂ)) * Us).trace = 0
+      rw [Matrix.trace_mul_cycle, hUsU, Matrix.one_mul, Matrix.trace_diagonal]
+      -- ∑ I·θ' j = I · ∑ θ' j = I · 0 = 0.
+      rw [show (∑ j : Fin 3, Complex.I * (θ' j : ℂ))
+                = Complex.I * (∑ j : Fin 3, (θ' j : ℂ)) from (Finset.mul_sum _ _ _).symm]
+      have h_cast : (∑ j : Fin 3, (θ' j : ℂ)) = ((∑ j : Fin 3, θ' j : ℝ) : ℂ) := by
+        push_cast; rfl
+      rw [h_cast, h_sum_θ']
+      simp
+  · -- (2) exp X' = g.
+    show NormedSpace.exp (U * Matrix.diagonal (fun j => Complex.I * (θ' j : ℂ)) * Us)
+          = (g : Matrix (Fin 3) (Fin 3) ℂ)
+    -- Step (i): rewrite Us = U⁻¹ and apply `Matrix.exp_conj`.
+    rw [show Us = U⁻¹ from hUinv.symm, Matrix.exp_conj _ _ hUisUnit, hUinv]
+    -- Step (ii): exp(diag v) = diag(exp ∘ v).
+    rw [show NormedSpace.exp
+              (Matrix.diagonal (fun j : Fin 3 => Complex.I * (θ' j : ℂ)))
+            = Matrix.diagonal
+              (fun j : Fin 3 => NormedSpace.exp (Complex.I * (θ' j : ℂ))) from by
+        rw [Matrix.exp_diagonal, Pi.exp_def]]
+    -- Step (iii): pointwise periodicity — exp(I·θ' j) = exp(I·θ j).
+    have h_pointwise :
+        (fun j : Fin 3 => NormedSpace.exp (Complex.I * (θ' j : ℂ)))
+          = (fun j : Fin 3 => NormedSpace.exp (Complex.I * (θ j : ℂ))) := by
+      funext j
+      by_cases hj : j = (0 : Fin 3)
+      · -- j = 0:  θ' 0 = θ 0 - 2π·k
+        subst hj
+        have hθ'0 : θ' 0 = θ 0 - 2 * Real.pi * k := by
+          show (if (0 : Fin 3) = 0 then θ 0 - 2 * Real.pi * k else θ 0)
+                = θ 0 - 2 * Real.pi * k
+          rw [if_pos rfl]
+        rw [hθ'0]
+        -- Bridge `NormedSpace.exp` to `Complex.exp` and use periodicity.
+        rw [show (NormedSpace.exp
+                    (Complex.I * (((θ 0 - 2 * Real.pi * k : ℝ)) : ℂ)) : ℂ)
+              = Complex.exp
+                  (Complex.I * (((θ 0 - 2 * Real.pi * k : ℝ)) : ℂ)) from
+            (congrFun Complex.exp_eq_exp_ℂ _).symm,
+            show (NormedSpace.exp (Complex.I * ((θ 0 : ℝ) : ℂ)) : ℂ)
+              = Complex.exp (Complex.I * ((θ 0 : ℝ) : ℂ)) from
+            (congrFun Complex.exp_eq_exp_ℂ _).symm]
+        -- Algebra: I·(θ - 2π·k) = I·θ - k·(2π·I).
+        have hsplit :
+            Complex.I * (((θ 0 - 2 * Real.pi * k : ℝ)) : ℂ)
+              = Complex.I * ((θ 0 : ℝ) : ℂ)
+                - (k : ℂ) * (2 * (Real.pi : ℂ) * Complex.I) := by
+          push_cast; ring
+        rw [hsplit, Complex.exp_sub, Complex.exp_int_mul_two_pi_mul_I, div_one]
+      · -- j ≠ 0:  θ' j = θ j.
+        have hθ'j : θ' j = θ j := by
+          show (if j = 0 then θ j - 2 * Real.pi * k else θ j) = θ j
+          rw [if_neg hj]
+        rw [hθ'j]
+    rw [h_pointwise]
+    -- Step (iv): re-pack diag(exp(I·θ)) = exp(diag(I·θ)), then use Phase 1.
+    rw [show Matrix.diagonal
+              (fun j : Fin 3 => NormedSpace.exp (Complex.I * (θ j : ℂ)))
+            = NormedSpace.exp
+              (Matrix.diagonal (fun j : Fin 3 => Complex.I * (θ j : ℂ))) from by
+        rw [Matrix.exp_diagonal, Pi.exp_def]]
+    -- Now: U · exp(diag(I·θ)) · Us.  By Phase 1's `exp_X_conj`, this is exp Xorig.
+    have h_eq : U * NormedSpace.exp
+                  (Matrix.diagonal (fun j : Fin 3 => Complex.I * (θ j : ℂ))) * Us
+                = NormedSpace.exp Xorig := by
+      -- `specEigs Xorig hH = principalAngles g = θ` definitionally,
+      -- so `exp_X_conj Xorig hH` gives the equation directly (modulo `.symm`).
+      have h := SU3ExponentialMap.exp_X_conj Xorig hH
+      exact h.symm
+    rw [h_eq, su3_argSA_spec_mat g]
