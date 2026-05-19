@@ -61,6 +61,7 @@ lean_lib «YangMills» {
     `SU3SimplicityWarningConnector,
     `WarningWorkbench,
     `WarningPuzzleBench,
+    `SU3WarningLieIdealBridge,
     `ConnectorInteroperabilityContract,
     `DouglasTheoremTransport,
     `OsterwalderSchraderCertificates,
