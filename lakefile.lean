@@ -69,5 +69,6 @@ lean_lib «YangMills» {
     `SubspaceReindexing,
     `ActiveSectorEquivalence, `ClayLadderSteps,
     `Z3TernaryInvariant,
-    `SU3ExponentialMap]
+    `SU3ExponentialMap,
+    `SU3Connected]
 }
