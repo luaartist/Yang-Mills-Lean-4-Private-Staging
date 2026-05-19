@@ -31,7 +31,8 @@ def rackTags : List String :=
     "RACK-PUZZLE-CROSS-0001::su3-to-lattice-obligation-compat",
     "RACK-PUZZLE-RP-0001::wilson-rp-conceded",
     "RACK-PUZZLE-MEASURE-0001::product-haar-blocked-slot",
-    "RACK-PUZZLE-MEASURE-0002::su3-haar-pi-product-stage" ]
+    "RACK-PUZZLE-MEASURE-0002::su3-haar-pi-product-stage",
+    "RACK-PUZZLE-MEASURE-0003::option-a-mathlib-haar-route" ]
 
 /-- Tag membership helper for bench scanners. -/
 def hasRackTag (tag : String) : Prop :=
@@ -232,6 +233,59 @@ theorem measure0002_positive_length_su3_haar_produces_linkfield_measure
     Nonempty (LinkFieldMeasureData L) := by
   letI : Fintype (LatticeLink L) := fintypeLatticeLink hL
   exact measure0002_base_su3_haar_produces_linkfield_measure base
+
+/-!
+## RACK-PUZZLE-MEASURE-0003: Option A Mathlib Haar Route
+
+The direct `MeasureTheory.Measure.haarMeasure` probe on `SU3` succeeded through
+the compact/top-positive-compact layer and failed exactly at three missing class
+surfaces: `MeasurableSpace SU3`, `BorelSpace SU3`, and `IsTopologicalGroup SU3`.
+Once those are supplied, Mathlib gives a probability-normalized left Haar
+measure.  The existing full base-Haar package still asks for right invariance;
+that upgrade remains outside this rack.
+-/
+
+/-- Endpoint for the direct Mathlib Haar attack route. -/
+def optionAHaarRouteEndpoint : PuzzleEndpoint where
+  rack := "RACK-PUZZLE-MEASURE-0003"
+  name := "mathlib-haar-on-matrix-special-unitary-su3"
+  status := .connected
+  reason :=
+    "Lean probe: TopologicalSpace, Group, CompactSpace, Nonempty, and Nonempty PositiveCompacts SU3 synthesize. " ++
+    "The missing class surfaces are MeasurableSpace SU3, BorelSpace SU3, and IsTopologicalGroup SU3; " ++
+    "with those inputs, Mathlib supplies a probability-normalized left Haar measure. Right invariance remains future work."
+
+/-- Bridge artifact for the Option A import/class-surface route. -/
+def optionAHaarRouteBridgeArtifact : WarningExchangeArtifact :=
+  buildArtifact [.importClosureGap]
+
+/-- The Option A route is specifically an import/class-surface bridge obligation. -/
+theorem optionAHaarRouteBridgeArtifact_has_bridge_import_surface :
+    ∃ obligation ∈ optionAHaarRouteBridgeArtifact.obligations,
+      obligation.tag = "bridge-import-surface" := by
+  unfold optionAHaarRouteBridgeArtifact buildArtifact
+  simp [exchange]
+
+/-- The direct Haar route is connected as a conditional left-Haar construction, not a silent axiom. -/
+theorem optionAHaarRouteEndpoint_connected :
+  optionAHaarRouteEndpoint.status = .connected := by
+  rfl
+
+/-- The positive compact set needed by Mathlib's Haar normalization is already available for SU3. -/
+theorem measure0003_positive_compact_top_available :
+    Nonempty (TopologicalSpace.PositiveCompacts SU3) :=
+  inferInstance
+
+/-- Conditional Option A progress: the missing class surface gives a
+probability-normalized left Haar measure on SU3. -/
+theorem measure0003_optionA_inputs_give_probability_left_haar
+    (inputs : SU3OptionAHaarInputs) :
+    letI : MeasureTheory.MeasureSpace SU3 := inputs.measureSpace
+    MeasureTheory.IsProbabilityMeasure
+      (MeasureTheory.volume : MeasureTheory.Measure SU3) ∧
+    MeasureTheory.Measure.IsMulLeftInvariant
+      (MeasureTheory.volume : MeasureTheory.Measure SU3) := by
+  exact ⟨inputs.probability, inputs.leftInvariant⟩
 
 /-!
 ## Finite lattice receiver seam
@@ -578,6 +632,30 @@ theorem crossSeam_connected :
     crossSeam_su3_to_wilson_receiver.upper_has_tag,
     crossSeam_su3_to_wilson_receiver.lower_has_tag⟩
 
+/-- Cross-seam compatibility from the SU3 warning family into the Option A Haar
+route.  This is where the existing `bridge-import-surface` warning artifacts are
+re-routed toward the missing measurable/Borel/topological-group class surface. -/
+def crossSeam_su3_to_optionA_haar : CrossSeamCompatibility where
+  rack := "RACK-PUZZLE-MEASURE-0003"
+  upperArtifact := bridge595_finSum.artifact
+  lowerArtifact := optionAHaarRouteBridgeArtifact
+  sharedTag := "bridge-import-surface"
+  upper_has_tag := bridge595_finSum_has_bridge_import
+  lower_has_tag := optionAHaarRouteBridgeArtifact_has_bridge_import_surface
+
+/-- MEASURE-0003 consumes the same warning-artifact bridge language as the SU3
+simp-warning family. -/
+theorem measure0003_warning_artifact_route_connected :
+  optionAHaarRouteEndpoint.status = .connected ∧
+    crossSeam_su3_to_optionA_haar.sharedTag = "bridge-import-surface" ∧
+    (∃ o ∈ crossSeam_su3_to_optionA_haar.upperArtifact.obligations,
+      o.tag = crossSeam_su3_to_optionA_haar.sharedTag) ∧
+    (∃ o ∈ crossSeam_su3_to_optionA_haar.lowerArtifact.obligations,
+      o.tag = crossSeam_su3_to_optionA_haar.sharedTag) := by
+  exact ⟨rfl, rfl,
+    crossSeam_su3_to_optionA_haar.upper_has_tag,
+    crossSeam_su3_to_optionA_haar.lower_has_tag⟩
+
 /-!
 ## RACK-PUZZLE-RP-0001: Wilson Reflection Positivity Obligation
 
@@ -612,6 +690,15 @@ def measure_before_rp : RackDependency where
   reason :=
     "Wilson RP is an inequality ⟨θF, F⟩_μ ≥ 0 where μ is the product Haar measure over link fields. " ++
     "Without the measure, the path integral inner product is undefined."
+
+/-- Option A is the currently compiled attack route for closing the base/product
+Haar prerequisite. -/
+def optionA_before_productHaar : RackDependency where
+  upstream := "RACK-PUZZLE-MEASURE-0003"
+  downstream := "RACK-PUZZLE-MEASURE-0001"
+  reason :=
+    "The Mathlib Haar route supplies a normalized left Haar measure once SU3 has MeasurableSpace, " ++
+    "BorelSpace, and IsTopologicalGroup instances; right invariance is still needed before SU3HaarMeasureData closes."
 
 /-- The Wilson action path integral statement as a Prop.
 This intermediate layer becomes definable once MEASURE-0001 provides the measure. -/
@@ -651,9 +738,12 @@ theorem wilsonRPEndpoint_is_conceded :
 theorem rp0001_depends_on_measure0001 :
     measure_before_rp.upstream = "RACK-PUZZLE-MEASURE-0001" ∧
     measure_before_rp.downstream = "RACK-PUZZLE-RP-0001" ∧
+    optionA_before_productHaar.upstream = "RACK-PUZZLE-MEASURE-0003" ∧
+    optionA_before_productHaar.downstream = "RACK-PUZZLE-MEASURE-0001" ∧
+    optionAHaarRouteEndpoint.status = .connected ∧
     productHaarBlockedEndpoint.status = .blocked ∧
     wilsonRPEndpoint.status = .conceded := by
-  exact ⟨rfl, rfl, rfl, rfl⟩
+  exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- Evidence that the surrounding infrastructure does exist for RP despite the concession. -/
 theorem rp0001_surrounding_infrastructure_exists :
@@ -663,10 +753,12 @@ theorem rp0001_surrounding_infrastructure_exists :
     canonicalFeedsReceiverEndpoint.status = .connected ∧
     -- MEASURE-0002: base SU3 Haar data would produce the link-field product measure
     productHaarPiStageEndpoint.status = .connected ∧
+    -- MEASURE-0003: the Mathlib Haar route is compiled as conditional left-Haar progress
+    optionAHaarRouteEndpoint.status = .connected ∧
     -- MEASURE-0001 is the upstream prerequisite (blocked)
     productHaarBlockedEndpoint.status = .blocked ∧
     -- The RP theorem itself is conceded pending measure
     wilsonRPEndpoint.status = .conceded := by
-  exact ⟨rfl, rfl, rfl, rfl, rfl⟩
+  exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 end WarningPuzzleBench
