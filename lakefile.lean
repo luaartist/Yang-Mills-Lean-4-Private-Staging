@@ -68,5 +68,6 @@ lean_lib «YangMills» {
     `ActiveSectorHamiltonian, `PeriodicWitnessReindexing, `FStopReindexWitness,
     `SubspaceReindexing,
     `ActiveSectorEquivalence, `ClayLadderSteps,
-    `Z3TernaryInvariant]
+    `Z3TernaryInvariant,
+    `SU3ExponentialMap]
 }
