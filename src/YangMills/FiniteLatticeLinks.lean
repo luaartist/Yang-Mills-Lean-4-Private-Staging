@@ -3,6 +3,7 @@ import LGTBridge
 import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
 import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.MeasureTheory.Group.Defs
+import Mathlib.MeasureTheory.Measure.Haar.Basic
 import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
 
 namespace FiniteLatticeLinks
@@ -174,6 +175,79 @@ noncomputable def toLinkFieldMeasureData
     "Conditional construction: product measure over link fields from supplied SU3 Haar data via MeasureTheory.MeasureSpace.pi."
 
 end SU3HaarMeasureData
+
+/-!
+## Option A: Mathlib Haar Route for the Base SU(3) Measure
+
+Mathlib's `Measure.haarMeasure` applies to `SU3` once the measurable/Borel
+topological-group surface is supplied.  The current local `SU3` model already
+provides the compact topological carrier and a positive compact set; the fields
+below isolate the remaining class inputs instead of assuming them globally.
+-/
+
+/-- Minimal class surface needed to invoke Mathlib's Haar construction on the
+concrete `SU3 = Matrix.specialUnitaryGroup (Fin 3) ℂ`. -/
+structure SU3OptionAHaarInputs where
+  measurableSpace : MeasurableSpace SU3
+  borelSpace : @BorelSpace SU3 (inferInstance : TopologicalSpace SU3) measurableSpace
+  topologicalGroup : IsTopologicalGroup SU3
+
+namespace SU3OptionAHaarInputs
+
+/-- The compact-space instance supplies the top positive compact set used to
+normalize the base SU(3) Haar candidate. -/
+noncomputable def positiveCompactTop (_inputs : SU3OptionAHaarInputs) :
+    TopologicalSpace.PositiveCompacts SU3 :=
+  ⊤
+
+/-- Mathlib's left Haar measure on SU(3), conditional on the Option A class
+surface.  The probe showed the positive compact is available; the missing local
+instances are exactly the fields of `SU3OptionAHaarInputs`. -/
+noncomputable def haarMeasure (inputs : SU3OptionAHaarInputs) :
+    letI : MeasurableSpace SU3 := inputs.measurableSpace
+    MeasureTheory.Measure SU3 := by
+  letI : MeasurableSpace SU3 := inputs.measurableSpace
+  letI : BorelSpace SU3 := inputs.borelSpace
+  letI : IsTopologicalGroup SU3 := inputs.topologicalGroup
+  exact MeasureTheory.Measure.haarMeasure inputs.positiveCompactTop
+
+/-- The measure-space structure induced by the Option A Haar candidate. -/
+@[reducible] noncomputable def measureSpace (inputs : SU3OptionAHaarInputs) :
+    MeasureTheory.MeasureSpace SU3 where
+  toMeasurableSpace := inputs.measurableSpace
+  volume := inputs.haarMeasure
+
+/-- The top-positive-compact normalization makes the Option A candidate a
+probability measure. -/
+theorem probability (inputs : SU3OptionAHaarInputs) :
+    letI : MeasureTheory.MeasureSpace SU3 := inputs.measureSpace
+    MeasureTheory.IsProbabilityMeasure
+      (MeasureTheory.volume : MeasureTheory.Measure SU3) := by
+  letI : MeasurableSpace SU3 := inputs.measurableSpace
+  letI : BorelSpace SU3 := inputs.borelSpace
+  letI : IsTopologicalGroup SU3 := inputs.topologicalGroup
+  change MeasureTheory.IsProbabilityMeasure inputs.haarMeasure
+  constructor
+  change inputs.haarMeasure Set.univ = 1
+  simpa [haarMeasure, positiveCompactTop, TopologicalSpace.PositiveCompacts.coe_top] using
+    (MeasureTheory.Measure.haarMeasure_self
+      (K₀ := (⊤ : TopologicalSpace.PositiveCompacts SU3)))
+
+/-- Mathlib's Haar construction supplies left invariance for the Option A
+candidate. -/
+theorem leftInvariant (inputs : SU3OptionAHaarInputs) :
+    letI : MeasureTheory.MeasureSpace SU3 := inputs.measureSpace
+    MeasureTheory.Measure.IsMulLeftInvariant
+      (MeasureTheory.volume : MeasureTheory.Measure SU3) := by
+  letI : MeasurableSpace SU3 := inputs.measurableSpace
+  letI : BorelSpace SU3 := inputs.borelSpace
+  letI : IsTopologicalGroup SU3 := inputs.topologicalGroup
+  change MeasureTheory.Measure.IsMulLeftInvariant inputs.haarMeasure
+  simpa [haarMeasure] using
+    (inferInstance : MeasureTheory.Measure.IsMulLeftInvariant
+      (MeasureTheory.Measure.haarMeasure inputs.positiveCompactTop))
+
+end SU3OptionAHaarInputs
 
 /-- Conditional MEASURE-0001 progress: the product over link fields is available
 as soon as the base SU(3) Haar measure data is supplied. -/
