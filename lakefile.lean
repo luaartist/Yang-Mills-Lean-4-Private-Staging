@@ -20,6 +20,7 @@ lean_lib «YangMills» {
     `FiniteTorusReflection,
     `PositiveTimeRegion,
     `FiniteLatticeLinks,
+    `WilsonBridgeSet,
     `FiniteTorusCanonical,
     `PureYangMillsConstructionObligations,
     `DynamicFluxClayBridge,

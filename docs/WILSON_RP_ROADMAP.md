@@ -46,28 +46,47 @@ isolates the upper-plane gap.  Standard toroidal lattice OS construction
 
 **Concrete obligations**:
 
-- [ ] **A1**. Replace `IsBridge` in `src/YangMills/FiniteLatticeLinks.lean`
-      (or add `IsBridge'` alongside) with
-      `e.source.time = 0 ∨ e.source.time = (L/2 : ZMod L)` AND
-      `e.direction = .time`.
-- [ ] **A2**. Re-run the Probe 1 nonemptiness/disjointness arguments under
-      the new predicate.  Should still hold.
-- [ ] **A3**. Re-run Probe 4b coverage proof; the `sorry` at L158 collapses
-      because `k = L/2` is now in the bridge.
-- [ ] **A4**. Open question: for odd `L`, ensure `L/2` rounds in a way that
-      still gives a valid (but trivial) partition.
+- [x] **A1**. `src/YangMills/WilsonBridgeSet.lean` introduces
+      `IsBridgeTime t := t = -t` on `ZMod L`, lifted to `IsBridgeSite`
+      (FiniteTorus4) and `IsBridgeLink` (temporal links only).  Decision: a
+      new additive module, no replacement of any existing symbol.
+- [x] **A2**. Disjointness lemma `not_isPositiveBulkTime_of_isBridgeTime`
+      (uses `ZMod.val_neg_of_ne_zero` with `[NeZero L]`).  Nonempty witness
+      via `isBridgeTime_zero` (`0 = -0`).
+- [x] **A3**. Coverage theorem `time_classification_covers` discharges the
+      three-class partition for **both** even and odd `L`, by using
+      `2 * t.val < L` (parity-clean form) rather than `t.val < L/2`.
+- [x] **A4**. **Resolved**: with `2 * t.val < L` the partition is
+      automatically exhaustive for odd `L` too (the `2 * t.val = L` branch
+      is vacuous, so the bridge for odd `L` collapses to `{0}`, matching
+      the OS construction).
+
+**Auxiliary obligations satisfied as part of A1**:
+
+- [x] `LatticeLink.reflected_involutive` proved via `cases e` + `congr 1`
+      reducing to `euclideanTimeReflection_involutive`.
+- [x] `LatticeLink.reflectedEquiv : LatticeLink L ≃ LatticeLink L` bundled
+      via `Function.Involutive.toPerm` (this is lookahead for WILSONRP-0002
+      obligation **B3**).
 
 **Cross-conditions** (satisfied by other Lean files):
 
-- ✅ `FiniteTorusReflection.euclideanTimeReflection_involutive` (already
-  proved, used in Probe 5)
-- ✅ `FiniteTorus4` `Fintype` (hand-built in Probe 1; will need to be
-  promoted to an instance in `FiniteLatticeLinks.lean` for production use)
+- ✅ `FiniteTorusReflection.euclideanTimeReflection_involutive` (used in
+  `LatticeLink.reflected_involutive` and `isBridgeSite_iff_reflection_fixed`).
+- ✅ `ZMod.val_neg_of_ne_zero`, `ZMod.val_eq_zero`, `ZMod.natCast_self`,
+  `ZMod.natCast_zmod_val`, `eq_neg_of_add_eq_zero_left` from Mathlib.
+
+**Verifier audit** (yang-mills-proof-verifier): **PASS**, no mandatory
+fixes.  Confirmed pphi2 cross-check: our `IsBridgeTime` is algebraically
+equivalent to pphi2's `BoundarySupported` complement for even `L`.
 
 **Probe references**: `BridgeLinkSetProbe`, `BridgePlaquetteSetProbe`,
-`BridgePlaquetteSetProbe_AbsorbVariant`
+`BridgePlaquetteSetProbe_AbsorbVariant` (the L158 sorry in the absorb
+variant is now resolvable by consuming `time_classification_covers`).
 
-**Status**: ⬜ not started.
+**Status**: ✅ **CLOSED** at tag `wilsonrp-0001-bridge-extended`
+(`lake build` 8444 jobs green, no new warnings, no sorries in
+WilsonBridgeSet).
 
 ---
 

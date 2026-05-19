@@ -102,9 +102,15 @@ mirroring the seven-probe structure into 8–14 named lemmas.  Address the
 
 ## Outstanding diagnostic queue
 
-* **CONCERN-PLAQ-4CLASS** = `WILSONRP-0001` (active, contained): four-class
-  plaquette partition needed OR absorb both `time = 0` and `time = L/2`
-  slices.  See `docs/WILSON_RP_ROADMAP.md §1` — Decision A.
+* **CONCERN-PLAQ-4CLASS** = `WILSONRP-0001` (✅ CLOSED at tag
+  `wilsonrp-0001-bridge-extended`): bridge classification on `ZMod L` lives
+  in `src/YangMills/WilsonBridgeSet.lean` with `IsBridgeTime t := t = -t`,
+  `IsPositiveBulkTime`/`IsNegativeBulkTime` using `2 * t.val < L` (parity
+  clean), and the exhaustive coverage theorem `time_classification_covers`.
+  Bundled `LatticeLink.reflectedEquiv` is ready for WILSONRP-0002 B3.
+  Verifier (yang-mills-proof-verifier) audit: PASS, no mandatory fixes.
+  Probe `BridgePlaquetteSetProbe_AbsorbVariant.lean` sorry can now be
+  rewritten against the source API (probe-promotion task).
 * **CONCERN-THETA-MUPRES** = `WILSONRP-0002` (active, scaffolded):
   measure-preservation of `θLift` under product Haar.  Path forward:
   `MEASURE-0001` right-invariance + `Measure.pi` reindexing.  See
@@ -116,7 +122,7 @@ mirroring the seven-probe structure into 8–14 named lemmas.  Address the
 |---|---|---|
 | 1 | Concrete `H` | `LinkField L → ℝ` (real cylinder functions; upgrade to L² later) |
 | 2 | Inner product carrier | Real subspace, real inner product `∫ f * g dμ` |
-| 3 | Bridge-link set | Links `(x, μ)` with `x.time = L/2 - 1` and `μ = .time` (one endpoint each side) |
+| 3 | Bridge-link set | `IsBridgeLink e := e.direction = .time ∧ IsBridgeTime e.source.time` where `IsBridgeTime t := t = -t`. Covers `t = 0` (always) and `t = L/2` (when `L` even). See `WilsonBridgeSet.lean`, WILSONRP-0001. |
 | 4 | Partition function | Probability measure (`su3OptionAHaarMeasureData.probability`) |
 | 5 | β sign | `wilsonPlaquetteTerm β U p μ ν = -β * (plaquetteTrace).re`; Boltzmann weight `exp(-S) = exp(β · Σ Re tr U_P)`; β > 0 |
 | 6 | Plaquette trace | `Re tr U_P` (standard Wilson; sign is folded into β convention above) |
