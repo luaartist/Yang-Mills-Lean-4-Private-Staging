@@ -1,0 +1,22 @@
+src/YangMills/SU3LieTrotter.lean:252:29: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ‖trotterStep X Y t n - NormedSpace.exp ((t / (↑n + 1)) • X + (t / (↑n + 1)) • Y)‖
+in the target expression
+  ↑(n + 1) * max ‖trotterStep X Y t n‖ ‖NormedSpace.exp ((t / ↑(n + 1)) • (X + Y))‖ ^ n *
+      ‖trotterStep X Y t n - NormedSpace.exp ((t / ↑(n + 1)) • (X + Y))‖ ≤
+    0
+
+X Y : SU3Mat
+t : ℝ
+n : ℕ
+hComm : Commute X Y
+hbound :
+  ‖trotterSeq X Y t n - NormedSpace.exp (t • (X + Y))‖ ≤
+    ↑(n + 1) * max ‖trotterStep X Y t n‖ ‖NormedSpace.exp ((t / ↑(n + 1)) • (X + Y))‖ ^ n *
+      ‖trotterStep X Y t n - NormedSpace.exp ((t / ↑(n + 1)) • (X + Y))‖
+hstep : ‖trotterStep X Y t n - NormedSpace.exp ((t / ↑(n + 1)) • (X + Y))‖ = 0
+harg : (t / ↑(n + 1)) • (X + Y) = (t / ↑(n + 1)) • X + (t / ↑(n + 1)) • Y
+hstep_sum : ‖trotterStep X Y t n - NormedSpace.exp ((t / ↑(n + 1)) • X + (t / ↑(n + 1)) • Y)‖ = 0
+hstep_sum' : ‖trotterStep X Y t n - NormedSpace.exp ((t / (↑n + 1)) • X + (t / (↑n + 1)) • Y)‖ = 0
+⊢ ↑(n + 1) * max ‖trotterStep X Y t n‖ ‖NormedSpace.exp ((t / ↑(n + 1)) • (X + Y))‖ ^ n *
+      ‖trotterStep X Y t n - NormedSpace.exp ((t / ↑(n + 1)) • (X + Y))‖ ≤
+    0

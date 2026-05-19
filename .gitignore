@@ -8,10 +8,38 @@ lake-packages/
 .lake/
 __pycache__/
 *.pyc
+node_modules/
+.venv/
+.next/
+dist/
+build/
+*.log
+lean_output.txt
+output.txt
+
+# Local backup/rclone tooling and generated shipping-doc drafts are built from
+# the filtered backup folder, then promoted manually if they are safe for public
+# GitHub.
+scripts/backup/
+.backup_tools/
+.rclone/
+rclone*.conf
+rclone*.filter
+GITHUB_SHIPPING_AUDIT.md
+*_SHIPPING_AUDIT.md
+README_PUBLIC_DRAFT*.md
+README.generated.md
+docs/generated/
+docs/public-drafts/
 
 # Local holding area for moved/removed artifacts. Keep provenance notes here
 # instead of deleting workspace files outright.
 .worktree-dirties/
+
+# Local backups and tool state should not be part of the public proof package.
+.shipping_backups/
+.serena/
+.serena (copy 1)/
 
 # Local exploratory TorchLean/JEPA bridge scratchpad.
 src/PointCloudBlowup.lean

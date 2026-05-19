@@ -70,5 +70,7 @@ lean_lib «YangMills» {
     `ActiveSectorEquivalence, `ClayLadderSteps,
     `Z3TernaryInvariant,
     `SU3ExponentialMap,
-    `SU3Connected]
+    `SU3Connected,
+    `SU3NormalSubgroupLieIdeal,
+    `SU3LieTrotter]
 }
