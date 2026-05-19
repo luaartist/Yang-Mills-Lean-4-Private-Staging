@@ -75,4 +75,64 @@ lemma su3_logCandidate_skew (g : SU3) :
   have hY : (su3_argSA_mat g)ᴴ = su3_argSA_mat g := su3_argSA_mat_isHermitian g
   rw [Matrix.conjTranspose_smul, hY, star_def, Complex.conj_I, neg_smul]
 
+/-! ### Section 2 — Unconditional spec lemma via finite-spectrum CFC
+
+The Mathlib lemma `Unitary.expUnitary_argSelfAdjoint` requires `‖u - 1‖ < 2`
+because it routes through `slitPlane` continuity of `Complex.arg`.  In the
+matrix setting the spectrum is finite (`Matrix.finite_spectrum`), so every
+function is continuous on the spectrum and the norm restriction vanishes. -/
+
+/-- **Load-bearing lemma for Phase 2 Section 2.** For every `g : SU3`,
+`exp (i · argSelfAdjoint g) = g` *unconditionally* (no `‖u - 1‖ < 2`).
+Proven by cloning the Mathlib argument and letting the CFC tactic discharge
+continuity automatically via finiteness of the matrix spectrum. -/
+lemma su3_argSA_spec (g : SU3) :
+    NormedSpace.exp (Complex.I • (su3_argSA g : CStarMatrix (Fin 3) (Fin 3) ℂ))
+    = ((g : Matrix (Fin 3) (Fin 3) ℂ) : CStarMatrix (Fin 3) (Fin 3) ℂ) := by
+  -- Bring `g` into the CStarMatrix unitary group.
+  set u : unitary (CStarMatrix (Fin 3) (Fin 3) ℂ) := asCStarUnitary g with hu
+  set uM : CStarMatrix (Fin 3) (Fin 3) ℂ := (u : CStarMatrix (Fin 3) (Fin 3) ℂ) with huM
+  -- `(su3_argSA g : _) = cfc arg uM` by definition of `Unitary.argSelfAdjoint`.
+  show NormedSpace.exp (Complex.I • cfc (Complex.arg · : ℂ → ℂ) uM) = uM
+  -- Rewrite chain:
+  --   exp (I • cfc arg uM)
+  --     = cfc exp (I • cfc arg uM)                         [CFC.exp_eq_normedSpace_exp]
+  --     = cfc (fun z => exp (I • z)) (cfc arg uM)          [← cfc_comp_smul]
+  --     = cfc ((fun z => exp (I • z)) ∘ arg) uM            [← cfc_comp']
+  --     = cfc id uM                                         [cfc_congr]
+  --     = uM                                                [cfc_id]
+  -- Matrix spectrum is finite, so every function is continuous on it.
+  have hSpecFin : (spectrum ℂ uM).Finite := by
+    change (spectrum ℂ ((uM : Matrix (Fin 3) (Fin 3) ℂ))).Finite
+    exact Matrix.finite_spectrum _
+  have hArgCont : ContinuousOn (Complex.arg · : ℂ → ℂ) (spectrum ℂ uM) :=
+    hSpecFin.continuousOn _
+  have hOuterCont : ContinuousOn (fun z : ℂ => NormedSpace.exp (Complex.I • z))
+      ((Complex.arg · : ℂ → ℂ) '' spectrum ℂ uM) :=
+    (hSpecFin.image _).continuousOn _
+  rw [← CFC.exp_eq_normedSpace_exp (𝕜 := ℂ),
+      ← cfc_comp_smul Complex.I (NormedSpace.exp : ℂ → ℂ) (cfc (Complex.arg · : ℂ → ℂ) uM),
+      ← cfc_comp' (fun z => NormedSpace.exp (Complex.I • z)) (Complex.arg · : ℂ → ℂ) uM
+        hOuterCont hArgCont]
+  conv_rhs => rw [← cfc_id ℂ uM]
+  refine cfc_congr fun y hy ↦ ?_
+  -- On the spectrum of a unitary, `‖y‖ = 1`, so `exp(I·arg y) = y`.
+  have hy₁ : ‖y‖ = 1 := spectrum.norm_eq_one_of_unitary u.2 hy
+  -- I • y = I * y for scalar multiplication of ℂ on ℂ; NormedSpace.exp = Complex.exp on ℂ
+  show NormedSpace.exp (Complex.I • (Complex.arg y : ℂ)) = id y
+  rw [show id y = y from rfl,
+      show (Complex.I • (Complex.arg y : ℂ)) = Complex.I * (Complex.arg y : ℂ) from rfl,
+      show (NormedSpace.exp (Complex.I * (Complex.arg y : ℂ)) : ℂ)
+            = Complex.exp (Complex.I * (Complex.arg y : ℂ)) from
+        (congrFun Complex.exp_eq_exp_ℂ _).symm]
+  -- Use `I * arg y = log y` (on the unit circle, log has zero real part).
+  have hlog : Complex.I * (Complex.arg y : ℂ) = Complex.log y :=
+    Complex.ext (by simp [Complex.log_re, hy₁]) (by simp [Complex.log_im])
+  rw [hlog]
+  apply Complex.exp_log
+  -- y ∈ spectrum of unitary ⇒ ‖y‖ = 1 ⇒ y ≠ 0
+  intro h
+  rw [h, norm_zero] at hy₁
+  exact one_ne_zero hy₁.symm
+
 end SU3Connected
