@@ -135,4 +135,118 @@ lemma su3_argSA_spec (g : SU3) :
   rw [h, norm_zero] at hy₁
   exact one_ne_zero hy₁.symm
 
+/-! ### Section 2 step 2 — Principal angles and spectral decomposition
+
+`su3_argSA_mat g` is Hermitian, so it has a spectral decomposition with real
+eigenvalues.  We call those eigenvalues the **principal angles** of `g`. -/
+
+/-- `(-I) • (I • H) = H`. -/
+private lemma negI_I_smul (H : Matrix (Fin 3) (Fin 3) ℂ) :
+    (-Complex.I) • (Complex.I • H) = H := by
+  rw [smul_smul]
+  have : (-Complex.I) * Complex.I = 1 := by
+    rw [neg_mul, Complex.I_mul_I]; ring
+  rw [this, one_smul]
+
+/-- Hermitian witness for `-I • (I • su3_argSA_mat g)`, obtained by rewriting
+`-I • I • H = H`.  This lets us reuse Phase 1's `specU`/`specEigs` on `I • H`. -/
+noncomputable def hermitian_I_smul (g : SU3) :
+    (-Complex.I • (Complex.I • su3_argSA_mat g)).IsHermitian := by
+  rw [negI_I_smul]
+  exact su3_argSA_mat_isHermitian g
+
+/-- The unitary diagonaliser of `su3_argSA_mat g`, taken via Phase 1's
+spectral machinery applied to `X := I • su3_argSA_mat g`.  By construction
+this is exactly `(su3_argSA_mat_isHermitian g)`'s eigenvector unitary (up to
+the matrix-rewrite `-I • I • H = H`). -/
+noncomputable abbrev su3_specU (g : SU3) : Matrix (Fin 3) (Fin 3) ℂ :=
+  SU3ExponentialMap.specU (Complex.I • su3_argSA_mat g) (hermitian_I_smul g)
+
+/-- The principal angles of `g : SU3`: the real eigenvalues of the Hermitian
+matrix `su3_argSA_mat g = cfc arg g`.  Each angle lies in `(-π, π]`. -/
+noncomputable def principalAngles (g : SU3) : Fin 3 → ℝ :=
+  SU3ExponentialMap.specEigs (Complex.I • su3_argSA_mat g) (hermitian_I_smul g)
+
+/-! ### Section 2 step 3 — det = ∏ exp(iθⱼ) and integer angle sum -/
+
+/-- Matrix-side restatement of `su3_argSA_spec`: `exp (i · H) = g` as plain
+matrices, where `H = su3_argSA_mat g`. -/
+lemma su3_argSA_spec_mat (g : SU3) :
+    NormedSpace.exp (Complex.I • su3_argSA_mat g) = (g : Matrix (Fin 3) (Fin 3) ℂ) :=
+  su3_argSA_spec g
+
+/-- `det g = ∏ exp(I · θⱼ)` where `θⱼ` are the principal angles of `g`. -/
+lemma det_eq_prod_exp_I_principalAngles (g : SU3) :
+    (g : Matrix (Fin 3) (Fin 3) ℂ).det
+      = ∏ j : Fin 3, NormedSpace.exp (Complex.I * (principalAngles g j : ℂ)) := by
+  set X : Matrix (Fin 3) (Fin 3) ℂ := Complex.I • su3_argSA_mat g with hXdef
+  have hH : (-Complex.I • X).IsHermitian := hermitian_I_smul g
+  -- `exp X = g`
+  have hExp : NormedSpace.exp X = (g : Matrix (Fin 3) (Fin 3) ℂ) := su3_argSA_spec_mat g
+  -- Phase 1: `exp X = specU * exp(diag(i·λ)) * star specU`
+  rw [← hExp,
+      SU3ExponentialMap.exp_X_conj X hH,
+      SU3ExponentialMap.exp_diag_X X hH,
+      Matrix.det_mul, Matrix.det_mul, Matrix.det_diagonal]
+  -- `det(specU) * det(star specU) = 1`
+  have hUU :
+      (SU3ExponentialMap.specU X hH).det *
+        (star (hH.eigenvectorUnitary) : Matrix (Fin 3) (Fin 3) ℂ).det = 1 := by
+    rw [← Matrix.det_mul, SU3ExponentialMap.specU_mul_star X hH, Matrix.det_one]
+  -- Rearrange and discharge.
+  rw [show
+        (SU3ExponentialMap.specU X hH).det *
+          (∏ j : Fin 3, NormedSpace.exp (Complex.I *
+            (SU3ExponentialMap.specEigs X hH j : ℂ))) *
+          (star (hH.eigenvectorUnitary) : Matrix (Fin 3) (Fin 3) ℂ).det
+        = ((SU3ExponentialMap.specU X hH).det *
+            (star (hH.eigenvectorUnitary) : Matrix (Fin 3) (Fin 3) ℂ).det) *
+          (∏ j : Fin 3, NormedSpace.exp (Complex.I *
+            (SU3ExponentialMap.specEigs X hH j : ℂ))) from by ring]
+  rw [hUU, one_mul]
+  rfl
+
+/-- `g ∈ SU3` ⇒ `det g = 1` (specialised form). -/
+lemma SU3.det_eq_one (g : SU3) : (g : Matrix (Fin 3) (Fin 3) ℂ).det = 1 :=
+  (Matrix.mem_specialUnitaryGroup_iff.mp g.2).2
+
+/-- The product of `exp(I·θⱼ)` over the principal angles equals `1`. -/
+lemma prod_exp_I_principalAngles_eq_one (g : SU3) :
+    (∏ j : Fin 3, NormedSpace.exp (Complex.I * (principalAngles g j : ℂ))) = 1 := by
+  have h := det_eq_prod_exp_I_principalAngles g
+  rw [SU3.det_eq_one] at h
+  exact h.symm
+
+/-- `exp(I · ∑ θⱼ) = 1`. -/
+lemma exp_I_sum_principalAngles_eq_one (g : SU3) :
+    NormedSpace.exp (Complex.I * (∑ j : Fin 3, (principalAngles g j : ℂ))) = 1 := by
+  have hProd := prod_exp_I_principalAngles_eq_one g
+  rw [Finset.mul_sum, NormedSpace.exp_sum]
+  exact hProd
+
+/-- **The angle sum is `2π · k` for some integer `k`.** This is the heart of
+the trace-shift argument. -/
+lemma sum_principalAngles_eq_two_pi_mul_int (g : SU3) :
+    ∃ k : ℤ, (∑ j : Fin 3, principalAngles g j) = 2 * Real.pi * k := by
+  have h1 : NormedSpace.exp (Complex.I * (∑ j : Fin 3, (principalAngles g j : ℂ))) = 1 :=
+    exp_I_sum_principalAngles_eq_one g
+  -- Convert to `Complex.exp`.
+  have h2 : Complex.exp (Complex.I * (∑ j : Fin 3, (principalAngles g j : ℂ))) = 1 :=
+    (congrFun Complex.exp_eq_exp_ℂ _).trans h1
+  obtain ⟨k, hk⟩ := Complex.exp_eq_one_iff.mp h2
+  refine ⟨k, ?_⟩
+  -- `I * s = k * (2π * I)`  ⇒  `s = k * 2π`   (divide by I)
+  have hI : (Complex.I : ℂ) ≠ 0 := Complex.I_ne_zero
+  have hk2 : (∑ j : Fin 3, (principalAngles g j : ℂ))
+              = (k : ℂ) * (2 * (Real.pi : ℂ)) := by
+    have := hk
+    field_simp at this
+    linear_combination this
+  -- Push the real-cast sum out.
+  have hk3 : ((∑ j : Fin 3, principalAngles g j : ℝ) : ℂ)
+              = ((2 * Real.pi * k : ℝ) : ℂ) := by
+    push_cast
+    rw [hk2]; ring
+  exact_mod_cast hk3
+
 end SU3Connected
