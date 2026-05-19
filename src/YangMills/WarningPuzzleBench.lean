@@ -184,26 +184,28 @@ theorem bridge592PuzzleAttempt_connects_warning_branch :
     bridge592PuzzleAttempt.has_stabilize_local_proof,
     bridge592PuzzleAttempt.has_bridge_import_surface⟩
 
-/-- Blocked slot for the finite-volume product Haar structure. -/
+/-- MEASURE-0001: the finite-volume product Haar structure is now connected.
+Right invariance was derived via compact-group Haar uniqueness
+(`isHaarMeasure_eq_of_isProbabilityMeasure`); see `su3OptionAHaarMeasureData`. -/
 def productHaarBlockedEndpoint : PuzzleEndpoint where
   rack := "RACK-PUZZLE-MEASURE-0001"
   name := "finite-SU3-link-field-product-Haar-measure"
-  status := .blocked
+  status := .connected
   reason :=
-    "The probability-normalized SU3 left Haar candidate is compiled; right invariance is still needed before SU3HaarMeasureData feeds the link-field product measure."
+    "SU3HaarMeasureData fully constructed: probability + left + right invariance via " ++
+    "compact-group Haar uniqueness. Product link-field measure follows by Pi construction."
 
-/-- The product-Haar slot is deliberately blocked, not silently assumed. -/
-theorem productHaarBlockedEndpoint_is_blocked :
-    productHaarBlockedEndpoint.status = .blocked := by
+/-- The product-Haar slot is now connected (was blocked before right-invariance). -/
+theorem productHaarBlockedEndpoint_is_connected :
+    productHaarBlockedEndpoint.status = .connected := by
   rfl
 
 /-!
 ## RACK-PUZZLE-MEASURE-0002: Conditional Pi Product Stage
 
-MEASURE-0001 is still blocked because the full base SU(3) Haar package asks for
-right invariance.  The next dependency is nevertheless precise: once the base
-SU(3) Haar data is supplied, mathlib's Pi measure construction gives the
-product measure over link fields.
+MEASURE-0001 is now connected: the full SU(3) Haar package (probability + left +
+right invariance) is compiled via compact-group uniqueness.  The Pi measure
+construction over link fields is therefore also unconditionally available.
 -/
 
 /-- Endpoint for the conditional Pi product stage. -/
@@ -214,10 +216,10 @@ def productHaarPiStageEndpoint : PuzzleEndpoint where
   reason :=
     "Conditional stage: supplied SU3 Haar data plus finite link-index data produces LinkFieldMeasureData via MeasureTheory.MeasureSpace.pi; base SU3 Haar construction remains MEASURE-0001."
 
-/-- The Pi product stage is connected, while MEASURE-0001 remains the upstream blocked base-Haar construction. -/
+/-- The Pi product stage is connected; MEASURE-0001 (base Haar) is now also connected. -/
 theorem productHaarPiStageEndpoint_connected :
     productHaarPiStageEndpoint.status = .connected ∧
-    productHaarBlockedEndpoint.status = .blocked := by
+    productHaarBlockedEndpoint.status = .connected := by
   exact ⟨rfl, rfl⟩
 
 /-- Conditional product-Haar progress: base SU3 Haar data yields link-field measure data. -/
@@ -714,8 +716,8 @@ def optionA_before_productHaar : RackDependency where
   upstream := "RACK-PUZZLE-MEASURE-0003"
   downstream := "RACK-PUZZLE-MEASURE-0001"
   reason :=
-    "The Mathlib Haar route now supplies a normalized left Haar measure for SU3; " ++
-    "right invariance is still needed before SU3HaarMeasureData closes."
+    "The Mathlib Haar route supplies the complete bi-invariant SU3 Haar data; " ++
+    "right invariance derived via compact-group uniqueness closes the chain."
 
 /-- The Wilson action path integral statement as a Prop.
 This intermediate layer becomes definable once MEASURE-0001 provides the measure. -/
@@ -758,7 +760,7 @@ theorem rp0001_depends_on_measure0001 :
     optionA_before_productHaar.upstream = "RACK-PUZZLE-MEASURE-0003" ∧
     optionA_before_productHaar.downstream = "RACK-PUZZLE-MEASURE-0001" ∧
     optionAHaarRouteEndpoint.status = .connected ∧
-    productHaarBlockedEndpoint.status = .blocked ∧
+    productHaarBlockedEndpoint.status = .connected ∧
     wilsonRPEndpoint.status = .conceded := by
   exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
@@ -772,9 +774,9 @@ theorem rp0001_surrounding_infrastructure_exists :
     productHaarPiStageEndpoint.status = .connected ∧
     -- MEASURE-0003: the Mathlib Haar route is compiled as conditional left-Haar progress
     optionAHaarRouteEndpoint.status = .connected ∧
-    -- MEASURE-0001 is the upstream prerequisite (blocked)
-    productHaarBlockedEndpoint.status = .blocked ∧
-    -- The RP theorem itself is conceded pending measure
+    -- MEASURE-0001 is now connected (base SU3 Haar + product measure)
+    productHaarBlockedEndpoint.status = .connected ∧
+    -- The RP theorem itself is conceded pending the inequality proof
     wilsonRPEndpoint.status = .conceded := by
   exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 

@@ -5,6 +5,7 @@ import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
 import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.MeasureTheory.Group.Defs
 import Mathlib.MeasureTheory.Measure.Haar.Basic
+import Mathlib.MeasureTheory.Measure.Haar.Unique
 import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
 
 namespace FiniteLatticeLinks
@@ -244,6 +245,34 @@ theorem leftInvariant (inputs : SU3OptionAHaarInputs) :
     (inferInstance : MeasureTheory.Measure.IsMulLeftInvariant
       (MeasureTheory.Measure.haarMeasure inputs.positiveCompactTop))
 
+/-- On compact groups left Haar = right Haar: map by right multiplication is
+still Haar, still probability, and two probability Haar measures on a compact
+group are unique (`isHaarMeasure_eq_of_isProbabilityMeasure`). -/
+theorem rightInvariant (inputs : SU3OptionAHaarInputs) :
+    @MeasureTheory.Measure.IsMulRightInvariant SU3 inputs.measurableSpace inferInstance
+      inputs.haarMeasure := by
+  letI : MeasurableSpace SU3 := inputs.measurableSpace
+  letI : BorelSpace SU3 := inputs.borelSpace
+  letI : IsTopologicalGroup SU3 := inputs.topologicalGroup
+  haveI : MeasureTheory.Measure.IsHaarMeasure inputs.haarMeasure := by
+    simpa [haarMeasure] using
+      (inferInstance : MeasureTheory.Measure.IsHaarMeasure
+        (MeasureTheory.Measure.haarMeasure inputs.positiveCompactTop))
+  constructor
+  intro g
+  haveI : MeasureTheory.Measure.IsHaarMeasure
+      (MeasureTheory.Measure.map (fun x : SU3 => x * g) inputs.haarMeasure) := by
+    infer_instance
+  haveI : MeasureTheory.IsProbabilityMeasure inputs.haarMeasure := inputs.probability
+  haveI : MeasureTheory.IsProbabilityMeasure
+      (MeasureTheory.Measure.map (fun x : SU3 => x * g) inputs.haarMeasure) := by
+    constructor
+    rw [MeasureTheory.Measure.map_apply (measurable_mul_const g) MeasurableSet.univ]
+    simp
+  exact MeasureTheory.Measure.isHaarMeasure_eq_of_isProbabilityMeasure
+    (MeasureTheory.Measure.map (fun x : SU3 => x * g) inputs.haarMeasure)
+    inputs.haarMeasure
+
 end SU3OptionAHaarInputs
 
 /-- The compiled SU3 topology surface supplies the Option A Haar inputs. -/
@@ -256,15 +285,27 @@ noncomputable def su3OptionAHaarInputs : SU3OptionAHaarInputs where
 theorem su3OptionAHaarInputs_available : Nonempty SU3OptionAHaarInputs :=
   ⟨su3OptionAHaarInputs⟩
 
-/-- Compiled Option A progress: SU3 has a probability-normalized left Haar
-candidate.  The full `SU3HaarMeasureData` package still requires right
-invariance. -/
+/-- Compiled Option A progress: SU3 has a probability-normalized bi-invariant
+Haar measure (left + right invariance via compact-group uniqueness). -/
 theorem su3OptionA_probability_leftInvariant :
     @MeasureTheory.IsProbabilityMeasure SU3 su3OptionAHaarInputs.measurableSpace
       su3OptionAHaarInputs.haarMeasure ∧
     @MeasureTheory.Measure.IsMulLeftInvariant SU3 su3OptionAHaarInputs.measurableSpace
       inferInstance su3OptionAHaarInputs.haarMeasure := by
   exact ⟨su3OptionAHaarInputs.probability, su3OptionAHaarInputs.leftInvariant⟩
+
+/-- The complete SU3 Haar measure data package: probability, left-invariant,
+right-invariant.  This closes MEASURE-0001's base-measure obligation. -/
+noncomputable def su3OptionAHaarMeasureData : SU3HaarMeasureData where
+  measureSpace := su3OptionAHaarInputs.measureSpace
+  probability := su3OptionAHaarInputs.probability
+  leftInvariant := su3OptionAHaarInputs.leftInvariant
+  rightInvariant := su3OptionAHaarInputs.rightInvariant
+
+/-- MEASURE-0001 base measure: the SU3 Haar data package is now fully
+constructed without axioms or sorry. -/
+theorem su3HaarMeasureData_available : Nonempty SU3HaarMeasureData :=
+  ⟨su3OptionAHaarMeasureData⟩
 
 /-- Conditional MEASURE-0001 progress: the product over link fields is available
 as soon as the base SU(3) Haar measure data is supplied. -/
