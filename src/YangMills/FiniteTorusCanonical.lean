@@ -45,6 +45,28 @@ explicit positive-length side condition. -/
   exact Fintype.ofEquiv (ZMod L × ZMod L × ZMod L × ZMod L)
     (finiteTorus4EquivTuple L).symm
 
+/-- Coordinate equivalence between lattice links and a site-direction pair. -/
+def latticeLinkEquivTuple (L : Nat) :
+    LatticeLink L ≃ (FiniteTorus4 L × LatticeDirection) where
+  toFun := fun e => (e.source, e.direction)
+  invFun := fun t => { source := t.1, direction := t.2 }
+  left_inv := by
+    intro e
+    cases e
+    rfl
+  right_inv := by
+    intro t
+    rcases t with ⟨source, direction⟩
+    rfl
+
+/-- Local finite-type structure for directed lattice links, available from the
+same positive-length side condition as the canonical site set. -/
+@[reducible] def fintypeLatticeLink {L : Nat} (hL : 0 < L) :
+    Fintype (LatticeLink L) := by
+  letI : Fintype (FiniteTorus4 L) := fintypeFiniteTorus4 hL
+  exact Fintype.ofEquiv (FiniteTorus4 L × LatticeDirection)
+    (latticeLinkEquivTuple L).symm
+
 /-- The canonical full-site finite set for the positive-length finite torus. -/
 def canonicalSiteFinset {L : Nat} (hL : 0 < L) : Finset (FiniteTorus4 L) := by
   letI : Fintype (FiniteTorus4 L) := fintypeFiniteTorus4 hL

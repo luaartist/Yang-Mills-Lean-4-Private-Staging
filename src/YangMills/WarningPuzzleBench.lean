@@ -225,6 +225,14 @@ theorem measure0002_base_su3_haar_produces_linkfield_measure
     Nonempty (LinkFieldMeasureData L) :=
   linkFieldMeasureData_nonempty_of_su3Haar base
 
+/-- Positive-length product-Haar progress: the canonical finite-torus side
+condition supplies the finite link-index needed by the Pi product measure. -/
+theorem measure0002_positive_length_su3_haar_produces_linkfield_measure
+    {L : Nat} (hL : 0 < L) (base : SU3HaarMeasureData) :
+    Nonempty (LinkFieldMeasureData L) := by
+  letI : Fintype (LatticeLink L) := fintypeLatticeLink hL
+  exact measure0002_base_su3_haar_produces_linkfield_measure base
+
 /-!
 ## Finite lattice receiver seam
 
