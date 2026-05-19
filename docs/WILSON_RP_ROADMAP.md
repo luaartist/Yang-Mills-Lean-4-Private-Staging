@@ -24,7 +24,8 @@ Future planned checkpoints (created as each node closes):
 | Tag (planned) | Closes | Cross-condition unlocked |
 |---|---|---|
 | `wilsonrp-0001-bridge-extended` | `WILSONRP-0001` | Probe 4b `sorry` at L158 closed |
-| `wilsonrp-0002-theta-measure-pres` | `WILSONRP-0002` | Probe 5 sub-goal 5 `sorry` closed |
+| `wilsonrp-0002a-theta-lift-equiv` | `WILSONRP-0002` Stage A (B1–B3) | θLift in source as `Equiv` (no measure theory) |
+| `wilsonrp-0002-theta-measure-pres` | `WILSONRP-0002` Stage B (B4–B7) | Probe 5 sub-goal 5 `sorry` closed |
 | `wilsonrp-0003-fubini-proven` | `WILSONRP-0003` | Probe 2 two `sorry`s closed |
 | `wilsonrp-0004-observable-algebra` | `WILSONRP-0004` | new |
 | `wilsonrp-0005-RP-final` | `WILSONRP-0005` | Wilson RP main theorem |
@@ -98,24 +99,36 @@ time-reflection lift defined in Probe 5.
 
 **Concrete obligations**:
 
-- [ ] **B1**. Promote `θLift` from probe-local `noncomputable def` to a
-      definition in a new namespace (e.g., `YangMills.WilsonRP.ThetaLift`)
-      inside `WilsonReflectionPositivity.lean`.
-- [ ] **B2**. Prove `θLift` is a `MeasurableEquiv` (involutivity + measurability
-      already done in Probe 5; need to package as the bundled structure).
-- [ ] **B3**. Prove `LatticeLink.reflected : LatticeLink L ≃ LatticeLink L`
-      (bijection; follows from `reflected_involutive`).
+- [x] **B1**. Promote `θLift` from probe-local `noncomputable def` to a
+      definition in source — **DONE** at `src/YangMills/WilsonThetaLift.lean`
+      (tag `wilsonrp-0002a-theta-lift-equiv`). Namespace
+      `FiniteLatticeLinks` (extension of the existing one).
+- [x] **B2**. Package `θLift` as `Equiv` (involutivity + measurability
+      done, packaged as `θLiftEquiv` via `Function.Involutive.toPerm`).
+      **DONE** in `WilsonThetaLift.lean`. Stage-2B upgrade to
+      `MeasurableEquiv` will simply wrap with `θLift_measurable`.
+- [x] **B3**. `LatticeLink.reflected : LatticeLink L ≃ LatticeLink L`
+      (bijection; follows from `reflected_involutive`). **DONE** as
+      `LatticeLink.reflectedEquiv` in `WilsonBridgeSet.lean:185`.
 - [ ] **B4**. Apply `MeasureTheory.measurePreserving_piCongrLeft` along the
-      `LatticeLink.reflected` bijection.
+      `LatticeLink.reflectedEquiv` bijection. — Stage 2B.
 - [ ] **B5**. Show each link-coordinate factor measure is preserved under
       the SU3 action: identity on spatial links, inversion on temporal
-      links.
+      links. — Stage 2B.
 - [ ] **B6**. For temporal links: the inversion `(·)⁻¹` on SU(3) preserves
       Haar measure.  This uses **right-invariance** (or equivalently, the
-      unimodularity of compact groups).
+      unimodularity of compact groups). Likely needs an
+      `invInvariant` field added to `SU3HaarMeasureData`. — Stage 2B.
 - [ ] **B7**. Compose B4 + B5 + B6 to discharge
       `θLift_measure_preserving_OBLIGATION` (currently `sorry` at
-      `probes/attempts/ThetaLinkLiftProbe.lean:137`).
+      `probes/attempts/ThetaLinkLiftProbe.lean:137`). — Stage 2B.
+
+**Stage status**:
+- **Stage 2A** (B1, B2, B3 done) — ✅ CLOSED at tag
+  `wilsonrp-0002a-theta-lift-equiv`. Verifier audit: **PASS WITH
+  DISTINCTION**. Source module green, no sorries.
+- **Stage 2B** (B4-B7 remaining) — measure-preservation; new module
+  planned at `src/YangMills/WilsonThetaMeasurePreserving.lean`.
 
 **Cross-conditions** (satisfied by other Lean files):
 

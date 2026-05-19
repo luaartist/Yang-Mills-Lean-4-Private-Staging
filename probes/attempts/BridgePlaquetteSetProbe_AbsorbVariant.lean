@@ -1,4 +1,5 @@
 import FiniteLatticeLinks
+import WilsonBridgeSet
 import Mathlib.Data.Finset.Lattice.Fold
 
 /-!
@@ -197,3 +198,47 @@ theorem absorb_partition_covers {L : Nat} [NeZero L] (hL : 2 ≤ L)
         exact absurd hk_eq (by sorry)
 
 end WilsonRPProbe.BridgePlaquetteAbsorb
+
+/-! ## Probe-4b closure addendum: re-run against the source API
+
+Section above demonstrates the *historical gap* in the absorb-only variant
+(the L158-ish `sorry` at `k = L/2`).  The WILSONRP-0001 source module
+`src/YangMills/WilsonBridgeSet.lean` resolves this by defining the bridge
+times symmetrically (`t = -t`) rather than only at `t = 0`.
+
+The section below re-runs the coverage test against the source API to
+demonstrate the gap is closed.  It works for both even and odd `L` because
+`WilsonBridgeSet.time_classification_covers` already discharges the
+exhaustive three-class partition uniformly.
+
+This section has **no sorries**.  The historical `sorry` above is kept on
+purpose as a documented witness to the gap motivating WILSONRP-0001.
+-/
+
+namespace WilsonRPProbe.BridgePlaquetteAbsorb.Closure
+
+open FiniteTorusReflection FiniteLatticeLinks
+
+/-- Plaquette-level wrapper: a plaquette is "on the bridge" if its base
+sits on a reflection-fixed time slice.  This is consumed via the source
+predicate `IsBridgeTime` from `WilsonBridgeSet`. -/
+def IsBridgePlaquetteSrc {L : Nat} (q : Plaquette L) : Prop :=
+  IsBridgeTime q.base.time
+
+/-- Positive-bulk plaquette via the source partition. -/
+def IsPositiveBulkSrc {L : Nat} (q : Plaquette L) : Prop :=
+  IsPositiveBulkTime q.base.time
+
+/-- Negative-bulk plaquette via the source partition. -/
+def IsNegativeBulkSrc {L : Nat} (q : Plaquette L) : Prop :=
+  IsNegativeBulkTime q.base.time
+
+/-- **Closure of A3**: the source-defined three-class partition covers every
+plaquette for **all** `L`, including even `L` where both reflection planes
+are active.  No sorries. -/
+theorem source_partition_covers {L : Nat} [NeZero L] (q : Plaquette L) :
+    IsBridgePlaquetteSrc q ∨ IsPositiveBulkSrc q ∨ IsNegativeBulkSrc q := by
+  unfold IsBridgePlaquetteSrc IsPositiveBulkSrc IsNegativeBulkSrc
+  exact time_classification_covers q.base.time
+
+end WilsonRPProbe.BridgePlaquetteAbsorb.Closure

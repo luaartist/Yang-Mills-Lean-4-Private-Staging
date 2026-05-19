@@ -34,7 +34,7 @@ lake env lean probes/attempts/<Probe>.lean
 | `SquaredModulusProbe` | Prove `∫ |g|² dμ ≥ 0` for the post-bridge-integration function shape | ✅ green (only style warnings) | — (`integral_nonneg ∘ sq_nonneg` for both ℝ- and ℂ-valued shapes) |
 | `BridgePlaquetteSetProbe` | Classify plaquettes into four candidate classes (Bridge / Pos / Neg / ZeroTimeSpatial) | ✅ green | — **FINDING**: `ZeroTimeSpatial` is provably nonempty for all `L ≥ 1` and disjoint from bridge plaquettes. Brainstorm Step 1's three-class split (`S = S₊ + S_bridge + θ(S₊)`) is **incomplete as stated** — fourth class exists |
 | `BridgePlaquetteSetProbe_AbsorbVariant` | Test absorb mitigation: extend `IsBridgePlaquette` to include `time = 0` plaquettes | ✅ green with 1 intentional `sorry` | — **SECOND FINDING**: absorb-variant cleanly partitions the lower reflection plane, but the periodic lattice has a **second reflection plane at `time = L/2`**. The `sorry` at L158 marks the `k = L/2` upper-bridge gap as a known structural concern |
-| `ThetaLinkLiftProbe` | Lift `θ` to `LinkField L` with SU(3) inverse on temporal links; prove involutivity + measurability | ✅ green (sub-goals 1–4 fully proved; sub-goal 5 measure-preservation stated with `sorry`) | — (uses `reflected_involutive` + `inv_inv` + `measurable_pi_apply`/`Measurable.inv`) |
+| `ThetaLinkLiftProbe` | Lift `θ` to `LinkField L` with SU(3) inverse on temporal links; prove involutivity + measurability | ✅ green (sub-goals 1–4 fully proved; sub-goal 5 measure-preservation stated with `sorry`). **Sub-goals 1–4 promoted to source** at `src/YangMills/WilsonThetaLift.lean` (WILSONRP-0002 Stage A, tag `wilsonrp-0002a-theta-lift-equiv`). Sub-goal 5 remains as Stage B obligation. | — (uses `reflected_involutive` + `inv_inv` + `measurable_pi_apply`/`Measurable.inv`) |
 | `OSReflectionPositivityAxiomProbe` | Postulate OS-RP as axiom overlay; classify pass/break and catalog literature fillers | ✅ green | — **VERDICT**: PASS GREEN, axiom does NOT override constructive probes; fillers catalog'd (Seiler 1982 Lemma 3.1; Osterwalder–Seiler 1978; Driver 1989) |
 
 ## Outcome
@@ -109,12 +109,21 @@ mirroring the seven-probe structure into 8–14 named lemmas.  Address the
   clean), and the exhaustive coverage theorem `time_classification_covers`.
   Bundled `LatticeLink.reflectedEquiv` is ready for WILSONRP-0002 B3.
   Verifier (yang-mills-proof-verifier) audit: PASS, no mandatory fixes.
-  Probe `BridgePlaquetteSetProbe_AbsorbVariant.lean` sorry can now be
-  rewritten against the source API (probe-promotion task).
-* **CONCERN-THETA-MUPRES** = `WILSONRP-0002` (active, scaffolded):
-  measure-preservation of `θLift` under product Haar.  Path forward:
-  `MEASURE-0001` right-invariance + `Measure.pi` reindexing.  See
-  `docs/WILSON_RP_ROADMAP.md §1` — node B1–B7.
+  Probe `BridgePlaquetteSetProbe_AbsorbVariant.lean` now carries an
+  addendum `WilsonRPProbe.BridgePlaquetteAbsorb.Closure` that re-runs
+  the coverage test against the source API (`source_partition_covers`)
+  with **no sorries** — concrete validation of WILSONRP-0001. The
+  original `sorry` in the historical `absorb_partition_covers` is
+  retained on purpose as a documented witness to the original gap.
+* **CONCERN-THETA-MUPRES** = `WILSONRP-0002` (Stage 2A ✅ CLOSED, Stage 2B active):
+  Stage 2A (B1–B3) closed at tag `wilsonrp-0002a-theta-lift-equiv`:
+  `θLift`, `θLift_involutive`, `θLift_measurable`, `θLiftEquiv` promoted
+  to source at `src/YangMills/WilsonThetaLift.lean`.  Verifier audit:
+  **PASS WITH DISTINCTION**, no mandatory fixes. Stage 2B (B4–B7,
+  measure-preservation under product Haar) remains: path forward is
+  `MEASURE-0001` right-invariance + an `invInvariant` field on
+  `SU3HaarMeasureData` + `MeasureTheory.measurePreserving_piCongrLeft`.
+  See `docs/WILSON_RP_ROADMAP.md §1`.
 
 ## Preflight decisions locked
 
