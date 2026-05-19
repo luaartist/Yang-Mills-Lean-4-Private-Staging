@@ -496,3 +496,101 @@ theorem log_mem_su3 (g : SU3) :
       have h := SU3ExponentialMap.exp_X_conj Xorig hH
       exact h.symm
     rw [h_eq, su3_argSA_spec_mat g]
+
+/-! ### Section 3 — Path-connectedness of `SU3` -/
+
+-- Activate a canonical operator-norm `NormedRing`/`NormedAlgebra` on
+-- `Matrix (Fin 3) (Fin 3) ℂ` for Section 3 only.  Needed so that
+-- `NormedSpace.exp_continuous` applies.  No earlier section depends on this.
+section PathConstruction
+attribute [local instance] Matrix.linftyOpNormedRing Matrix.linftyOpNormedAlgebra
+
+/-- The continuous map `t ↦ exp(t • X)` from the unit interval to the matrix
+algebra.  Continuity follows from `NormedSpace.exp_continuous` precomposed with
+the continuous scalar multiplication `t ↦ t • X`. -/
+noncomputable def expPathMatCM (X : Matrix (Fin 3) (Fin 3) ℂ) :
+    C(unitInterval, Matrix (Fin 3) (Fin 3) ℂ) where
+  toFun := fun t => NormedSpace.exp (((t : ℝ) : ℂ) • X)
+  continuous_toFun := by
+    have h₀ : Continuous (fun t : unitInterval => ((t : ℝ) : ℂ)) :=
+      Complex.continuous_ofReal.comp (continuous_subtype_val (X := ℝ))
+    have h₁ : Continuous (fun t : unitInterval => ((t : ℝ) : ℂ) • X) :=
+      h₀.smul continuous_const
+    have h₂ : Continuous
+        (NormedSpace.exp : Matrix (Fin 3) (Fin 3) ℂ → Matrix (Fin 3) (Fin 3) ℂ) :=
+      NormedSpace.exp_continuous
+    exact h₂.comp h₁
+
+/-- The matrix-valued path `t ↦ exp(t • X)` from `1` to `exp X`. -/
+noncomputable def expPathMat (X : Matrix (Fin 3) (Fin 3) ℂ) :
+    Path (1 : Matrix (Fin 3) (Fin 3) ℂ) (NormedSpace.exp X) where
+  toContinuousMap := expPathMatCM X
+  source' := by
+    show NormedSpace.exp ((((0 : unitInterval) : ℝ) : ℂ) • X) = 1
+    simp [zero_smul, NormedSpace.exp_zero]
+  target' := by
+    show NormedSpace.exp ((((1 : unitInterval) : ℝ) : ℂ) • X) = NormedSpace.exp X
+    simp [one_smul]
+
+/-- `(c : ℂ) • X` lies in `su3LieSubalgebra` when `c` is real and `X ∈ su3LieSubalgebra`.
+We phrase this on the real scalar `r : ℝ` cast to ℂ. -/
+lemma realSmul_mem_su3LieSubalgebra (r : ℝ) {X : Matrix (Fin 3) (Fin 3) ℂ}
+    (hX : X ∈ su3LieSubalgebra) : ((r : ℂ) • X) ∈ su3LieSubalgebra := by
+  -- `r • X` (with `r : ℝ`) is closed under the LieSubalgebra structure.
+  -- We rewrite the ℂ-smul as the canonical ℝ-smul on `Matrix _ _ ℂ`.
+  have h : (r : ℂ) • X = (r : ℝ) • X := by
+    ext i j
+    simp [Matrix.smul_apply, Complex.real_smul]
+  rw [h]
+  exact SMulMemClass.smul_mem r hX
+
+/-- A path in `SU3` from `1` to an arbitrary `g`.  Built from `log_mem_su3`. -/
+noncomputable def su3PathOneTo (g : SU3) : Path (1 : SU3) g :=
+  let X : Matrix (Fin 3) (Fin 3) ℂ := (log_mem_su3 g).choose
+  let hX_full : X ∈ su3LieSubalgebra ∧
+      NormedSpace.exp X = (g : Matrix (Fin 3) (Fin 3) ℂ) :=
+    (log_mem_su3 g).choose_spec
+  let hX_su3 : X ∈ su3LieSubalgebra := hX_full.1
+  let hExp : NormedSpace.exp X = (g : Matrix (Fin 3) (Fin 3) ℂ) := hX_full.2
+  { toFun := fun t => ⟨NormedSpace.exp (((t : ℝ) : ℂ) • X),
+        SU3ExponentialMap.exp_mem_SU3_of_mem_su3LieSubalgebra
+          (((t : ℝ) : ℂ) • X) (realSmul_mem_su3LieSubalgebra (t : ℝ) hX_su3)⟩
+    continuous_toFun := by
+      refine Continuous.subtype_mk ?_ _
+      have h₀ : Continuous (fun t : unitInterval => ((t : ℝ) : ℂ)) :=
+        Complex.continuous_ofReal.comp (continuous_subtype_val (X := ℝ))
+      have h₁ : Continuous (fun t : unitInterval => ((t : ℝ) : ℂ) • X) :=
+        h₀.smul continuous_const
+      have h₂ : Continuous
+          (NormedSpace.exp : Matrix (Fin 3) (Fin 3) ℂ → Matrix (Fin 3) (Fin 3) ℂ) :=
+        NormedSpace.exp_continuous
+      exact h₂.comp h₁
+    source' := by
+      apply Subtype.ext
+      show NormedSpace.exp ((((0 : unitInterval) : ℝ) : ℂ) • X)
+          = ((1 : SU3) : Matrix (Fin 3) (Fin 3) ℂ)
+      simp [zero_smul, NormedSpace.exp_zero]
+    target' := by
+      apply Subtype.ext
+      show NormedSpace.exp ((((1 : unitInterval) : ℝ) : ℂ) • X)
+          = (g : Matrix (Fin 3) (Fin 3) ℂ)
+      rw [show ((((1 : unitInterval) : ℝ) : ℂ) • X) = X from by
+        simp [one_smul]]
+      exact hExp }
+
+/-! ### Section 4 — Instances -/
+
+instance : PathConnectedSpace SU3 where
+  nonempty := ⟨(1 : SU3)⟩
+  joined := by
+    intro x y
+    -- Use 1 as a hub: x ↝ 1 (via symm of `1 ↝ x`), then 1 ↝ y.
+    have h1x : Joined (1 : SU3) x := ⟨su3PathOneTo x⟩
+    have h1y : Joined (1 : SU3) y := ⟨su3PathOneTo y⟩
+    exact h1x.symm.trans h1y
+
+instance : ConnectedSpace SU3 := PathConnectedSpace.connectedSpace
+
+end PathConstruction
+
+end SU3Connected
