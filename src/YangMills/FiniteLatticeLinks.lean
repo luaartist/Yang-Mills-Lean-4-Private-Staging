@@ -1,6 +1,9 @@
 import PositiveTimeRegion
 import LGTBridge
 import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
+import Mathlib.MeasureTheory.Constructions.Pi
+import Mathlib.MeasureTheory.Group.Defs
+import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
 
 namespace FiniteLatticeLinks
 
@@ -135,6 +138,49 @@ structure LinkFieldMeasureData (L : Nat) where
   measureSpace : MeasureTheory.MeasureSpace (LinkField L)
   measure_comment : String :=
     "Future obligation: construct product Haar measure over finite SU3 link fields."
+
+/-- Base SU(3) Haar-measure prerequisites.  This is not a construction of Haar
+measure; it is the exact finite-volume input needed before the link-field
+product measure can be produced by `MeasureTheory.MeasureSpace.pi`. -/
+structure SU3HaarMeasureData where
+  measureSpace : MeasureTheory.MeasureSpace SU3
+  probability :
+    letI : MeasureTheory.MeasureSpace SU3 := measureSpace
+    MeasureTheory.IsProbabilityMeasure (MeasureTheory.volume : MeasureTheory.Measure SU3)
+  leftInvariant :
+    letI : MeasureTheory.MeasureSpace SU3 := measureSpace
+    MeasureTheory.Measure.IsMulLeftInvariant (MeasureTheory.volume : MeasureTheory.Measure SU3)
+  rightInvariant :
+    letI : MeasureTheory.MeasureSpace SU3 := measureSpace
+    MeasureTheory.Measure.IsMulRightInvariant (MeasureTheory.volume : MeasureTheory.Measure SU3)
+
+namespace SU3HaarMeasureData
+
+/-- Once base SU(3) Haar data is supplied, mathlib's Pi construction gives the
+product measure space over all finite-lattice link variables. -/
+@[reducible] noncomputable def linkFieldMeasureSpace
+  (base : SU3HaarMeasureData) (L : Nat) [Fintype (LatticeLink L)] :
+    MeasureTheory.MeasureSpace (LinkField L) := by
+  letI : MeasureTheory.MeasureSpace SU3 := base.measureSpace
+  infer_instance
+
+/-- Package the Pi-produced product measure in the existing finite-lattice
+receiver data format. -/
+noncomputable def toLinkFieldMeasureData
+  (base : SU3HaarMeasureData) (L : Nat) [Fintype (LatticeLink L)] :
+    LinkFieldMeasureData L where
+  measureSpace := base.linkFieldMeasureSpace L
+  measure_comment :=
+    "Conditional construction: product measure over link fields from supplied SU3 Haar data via MeasureTheory.MeasureSpace.pi."
+
+end SU3HaarMeasureData
+
+/-- Conditional MEASURE-0001 progress: the product over link fields is available
+as soon as the base SU(3) Haar measure data is supplied. -/
+theorem linkFieldMeasureData_nonempty_of_su3Haar {L : Nat}
+  [Fintype (LatticeLink L)] (base : SU3HaarMeasureData) :
+    Nonempty (LinkFieldMeasureData L) :=
+  ⟨base.toLinkFieldMeasureData L⟩
 
 /-- Geometry package available before the Wilson reflection-positivity theorem. -/
 structure FiniteWilsonGeometry (L : Nat) where

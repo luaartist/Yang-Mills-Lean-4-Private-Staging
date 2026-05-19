@@ -30,7 +30,8 @@ def rackTags : List String :=
     "RACK-PUZZLE-FTL-0002::canonical-geometry-feeds-receiver",
     "RACK-PUZZLE-CROSS-0001::su3-to-lattice-obligation-compat",
     "RACK-PUZZLE-RP-0001::wilson-rp-conceded",
-    "RACK-PUZZLE-MEASURE-0001::product-haar-blocked-slot" ]
+    "RACK-PUZZLE-MEASURE-0001::product-haar-blocked-slot",
+    "RACK-PUZZLE-MEASURE-0002::su3-haar-pi-product-stage" ]
 
 /-- Tag membership helper for bench scanners. -/
 def hasRackTag (tag : String) : Prop :=
@@ -194,6 +195,35 @@ def productHaarBlockedEndpoint : PuzzleEndpoint where
 theorem productHaarBlockedEndpoint_is_blocked :
     productHaarBlockedEndpoint.status = .blocked := by
   rfl
+
+/-!
+## RACK-PUZZLE-MEASURE-0002: Conditional Pi Product Stage
+
+MEASURE-0001 is still blocked because the base SU(3) Haar measure has not been
+constructed.  The next dependency is nevertheless precise: once the base SU(3)
+Haar data is supplied, mathlib's Pi measure construction gives the product
+measure over link fields.
+-/
+
+/-- Endpoint for the conditional Pi product stage. -/
+def productHaarPiStageEndpoint : PuzzleEndpoint where
+  rack := "RACK-PUZZLE-MEASURE-0002"
+  name := "su3-base-haar-to-linkfield-pi-product"
+  status := .connected
+  reason :=
+    "Conditional stage: supplied SU3 Haar data plus finite link-index data produces LinkFieldMeasureData via MeasureTheory.MeasureSpace.pi; base SU3 Haar construction remains MEASURE-0001."
+
+/-- The Pi product stage is connected, while MEASURE-0001 remains the upstream blocked base-Haar construction. -/
+theorem productHaarPiStageEndpoint_connected :
+    productHaarPiStageEndpoint.status = .connected ∧
+    productHaarBlockedEndpoint.status = .blocked := by
+  exact ⟨rfl, rfl⟩
+
+/-- Conditional product-Haar progress: base SU3 Haar data yields link-field measure data. -/
+theorem measure0002_base_su3_haar_produces_linkfield_measure
+  {L : Nat} [Fintype (LatticeLink L)] (base : SU3HaarMeasureData) :
+    Nonempty (LinkFieldMeasureData L) :=
+  linkFieldMeasureData_nonempty_of_su3Haar base
 
 /-!
 ## Finite lattice receiver seam
@@ -623,10 +653,12 @@ theorem rp0001_surrounding_infrastructure_exists :
     wilsonReceiverPuzzleAttempt.endpoint.status = .connected ∧
     -- FTL-0002: canonical geometry feeds into Wilson receiver without gap
     canonicalFeedsReceiverEndpoint.status = .connected ∧
+    -- MEASURE-0002: base SU3 Haar data would produce the link-field product measure
+    productHaarPiStageEndpoint.status = .connected ∧
     -- MEASURE-0001 is the upstream prerequisite (blocked)
     productHaarBlockedEndpoint.status = .blocked ∧
     -- The RP theorem itself is conceded pending measure
     wilsonRPEndpoint.status = .conceded := by
-  exact ⟨rfl, rfl, rfl, rfl⟩
+  exact ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 end WarningPuzzleBench
