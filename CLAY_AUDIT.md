@@ -101,6 +101,14 @@ or **OPEN** (no term exists yet).
 > `WightmanLimitCertificate`, then upgrade these rows to **PROVED (analytic
 > transport)**.
 
+> **Phase 4a reconstruction seam status:** The completed Phase 3 scaffold chain
+> now converts to the existing `BackwardReconstructionSeam` through
+> `Phase3WightmanLimitScaffold.toBackwardReconstructionSeam`, with the canonical
+> nat-infinite seam reducing by `rfl` to `natInfiniteBackwardReconstructionSeam`.
+> `MassGapBForwardChain.EndpointInputs.ofReconstructionScaffold` then keeps all
+> remaining upstream endpoint data explicit: `Q`, `a1`, gap alignment, `qft`,
+> quadratic alignment, spectral port, distinct states, and finite mass bound.
+
 ### 2c. External Theorem Fuel (proved, optional future provenance)
 
 | Theorem | Repo | Status | Axioms |
