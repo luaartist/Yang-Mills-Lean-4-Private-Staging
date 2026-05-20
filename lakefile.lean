@@ -64,6 +64,7 @@ lean_lib «YangMills» {
     `SU3WarningLieIdealBridge,
     `ConnectorInteroperabilityContract,
     `DouglasTheoremTransport,
+    `Phase3ScaffoldCertificate,
     `OsterwalderSchraderCertificates,
     `ModelWitnessCertificates, `ProjectionWitnessCertificates,
     `ActiveSectorHamiltonian, `PeriodicWitnessReindexing, `FStopReindexWitness,
