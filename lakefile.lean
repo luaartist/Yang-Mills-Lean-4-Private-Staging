@@ -63,6 +63,7 @@ lean_lib «YangMills» {
     `Phase3UniformSpectralBoundScaffold,
     `Phase3OsterwalderSchraderScaffold,
     `Phase3WightmanLimitScaffold,
+    `Phase4RunSeedReconstructionScaffold,
     `SpectralExclusionPort,
     `OsterwalderSchraderCertificates,
     `ModelWitnessCertificates, `ProjectionWitnessCertificates,
