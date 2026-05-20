@@ -31,7 +31,7 @@ inductive PureYMConstructionRoute where
   | osterwalderSchraderLimit
 deriving DecidableEq, Repr
 
-/-- What the point-cloud/Wolfram artifact is allowed to mean before proof. -/
+/-- What the point-cloud/symbolic-calculation artifact is allowed to mean before proof. -/
 inductive BlowupDiagnosticStatus where
   | actualBlowup
   | projectionResidue
@@ -69,7 +69,7 @@ def shortDistancePredictionPinned
     (qft : QuantumYangMillsTheory G) : Prop :=
   qft.shortDistance.prediction = perturbativePureYMPrediction G qft
 
-/-- Diagnostic obligation for the apparent Wolfram/point-cloud blow-up. -/
+/-- Diagnostic obligation for the apparent symbolic-calculation/point-cloud blow-up. -/
 structure DynamicFluxBlowupDiagnostic where
   status : BlowupDiagnosticStatus
   diagnosticScale : ℝ

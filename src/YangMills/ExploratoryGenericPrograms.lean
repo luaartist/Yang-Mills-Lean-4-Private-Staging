@@ -384,10 +384,10 @@ def TorchleanDiagonalProofObligations.toDiagonalBoundHyp
     DiagonalBoundHyp G where
   dynkinIndex := T.dynkinIndexCandidate
   killingFormNondegenerate := T.killingFormTransfer
-  ymEnergyNonnegSymbolic := 0 < tphBasisComputedGapWitness
+  ymEnergyNonnegSymbolic := 0 < computedBasisGapWitness
   diagonalKineticLowerBound :=
     ∀ ψ : activePhysicalSubspace,
-      tphBasisComputedGapWitness * inner ℝ ψ ψ ≤
+      computedBasisGapWitness * inner ℝ ψ ψ ≤
         inner ℝ (Model4PhysicalHamiltonian ψ) ψ
 
 def TorchleanDiagonalProofObligations.toOffDiagonalBoundHyp
@@ -409,13 +409,13 @@ theorem TorchleanDiagonalProofObligations.diagonalEnergyNonnegChecked
     {G : Type} [CompactSimpleGaugeGroup G]
     (T : TorchleanDiagonalProofObligations G) :
     (T.toDiagonalBoundHyp).ymEnergyNonnegSymbolic :=
-  tphBasisComputedGapWitness_pos
+  computedBasisGapWitness_pos
 
 theorem TorchleanDiagonalProofObligations.diagonalKineticLowerBoundChecked
     {G : Type} [CompactSimpleGaugeGroup G]
     (T : TorchleanDiagonalProofObligations G) :
     (T.toDiagonalBoundHyp).diagonalKineticLowerBound :=
-  tphBasisComputedGapWitness_quadratic_bound
+  computedBasisGapWitness_quadratic_bound
 
 inductive TorchleanProofStage where
   | auditedLayer0Artifacts
@@ -471,7 +471,7 @@ def torchleanDiagonalArtifactBundleSkeleton : TorchleanDiagonalArtifactBundle wh
     { statement := ModelWitnessCertificates.quantumMeshLayer0NpyTensorFileCount = 12
       proof := ModelWitnessCertificates.quantumMeshLayer0_npy_tensor_count_eq_12 }
   nodeCountAtFold := fun n => 729 * 3 ^ n
-  spectralGapEstimateAtFold := fun _ => tphBasisComputedGapWitness
+  spectralGapEstimateAtFold := fun _ => computedBasisGapWitness
   dominantSingularValueAtFold := fun _ => 1
   secondSingularValueAtFold := fun _ => 0
   residualSingularValueMassAtFold := fun _ => 0
@@ -488,9 +488,9 @@ def torchleanDiagonalArtifactBundleSkeleton : TorchleanDiagonalArtifactBundle wh
     { correlatorAtFold := fun _ => 0
       correlatorLimit := 0
       correlatorTendsto := by exact tendsto_const_nhds }
-  uniformGapLowerBound := tphBasisComputedGapWitness
-  uniformGapLowerBoundPositive := tphBasisComputedGapWitness_pos
-  limitGap := tphBasisComputedGapWitness
+  uniformGapLowerBound := computedBasisGapWitness
+  uniformGapLowerBoundPositive := computedBasisGapWitness_pos
+  limitGap := computedBasisGapWitness
   spectralGapTendsto := by
     exact tendsto_const_nhds
   spectralGapDominatesLowerBound := by

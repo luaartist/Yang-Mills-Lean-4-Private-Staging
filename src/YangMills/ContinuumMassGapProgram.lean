@@ -1,5 +1,6 @@
 import QuantumInfinityHarness
 import MillenniumCore
+import ProjectedGapCertificates
 
 open MillenniumYangMills MillenniumYangMillsDefs
 
@@ -86,11 +87,36 @@ def ContinuumLiftObligations.toOsterwalderSchraderProgramHandoff
 The next theorem shape: a continuum proof is a finite projected certificate plus the
 continuum lift obligations. This statement does not claim the obligations are solved;
 it names precisely what must be supplied by the Gaussian-smearing control data,
-supplementary formal checks, Wolfram algebra, and finite constant extraction.
+supplementary formal checks, symbolic algebra, and finite constant extraction.
 -/
 structure ContinuumMassGapProgram where
   finite_certificate : FiniteProjectedGapCertificate
   lift_obligations : ContinuumLiftObligations
+
+/-- The accepted computed-basis gap is dominated by any inherited continuum gap. -/
+theorem UniformSpectralBoundSurvival.computedBasisGapWitness_le_inherited_gap
+    {A : DirectedApproximationSystem} {G : GaussianProjectionSurvival A}
+    (U : UniformSpectralBoundSurvival A G) :
+    computedBasisGapWitness ≤ U.inherited_gap := by
+  rw [U.inherited_gap_eq_finite_gap]
+  exact computedBasisGapWitness_le_finiteProjectedGap
+
+/-- The accepted computed-basis gap is positive on every continuum program surface. -/
+theorem ContinuumMassGapProgram.accepted_computedBasisGapWitness_pos
+    (_P : ContinuumMassGapProgram) : 0 < computedBasisGapWitness :=
+  _root_.computedBasisGapWitness_pos
+
+/-- The accepted computed-basis gap is below the inherited gap of any continuum program. -/
+theorem ContinuumMassGapProgram.computedBasisGapWitness_le_inherited_gap
+    (P : ContinuumMassGapProgram) :
+    computedBasisGapWitness ≤ P.lift_obligations.uniform_spectral_bound.inherited_gap :=
+  P.lift_obligations.uniform_spectral_bound.computedBasisGapWitness_le_inherited_gap
+
+/-- The accepted computed-basis gap is below the gap of any Clay-level continuum package. -/
+theorem ClayLevelContinuumMassGap.computedBasisGapWitness_le_gap
+    (C : ClayLevelContinuumMassGap) : computedBasisGapWitness ≤ C.gap := by
+  rw [C.gap_eq_finite_gap]
+  exact computedBasisGapWitness_le_finiteProjectedGap
 
 def OsterwalderSchraderProgramHandoff.toContinuumMassGapProgram
     {A : DirectedApproximationSystem}
@@ -188,6 +214,32 @@ theorem ContinuumQFTQuadraticAlignment.to_hasMassGap
     obtain ⟨Ψ, rfl⟩ := A.vacuum_orthogonal_lift ψ hψ
     rw [← A.normSq_matches Ψ, ← A.energy_matches Ψ]
     exact O.uniform_spectral_bound.quadratic_bound_survives Ψ
+
+/--
+The transported continuum quadratic bound also gives a mass gap at the accepted
+computed-basis value, since that value is dominated by the inherited finite gap.
+-/
+theorem ContinuumQFTQuadraticAlignment.to_hasMassGap_computedBasisGapWitness
+    {G : Type} [CompactGaugeGroup G]
+    {O : ContinuumLiftObligations}
+    {qft : QuantumYangMillsTheory G}
+    (A : ContinuumQFTQuadraticAlignment G O qft) :
+    HasMassGap G qft computedBasisGapWitness := by
+  constructor
+  · exact _root_.computedBasisGapWitness_pos
+  · intro ψ hψ
+    obtain ⟨Ψ, rfl⟩ := A.vacuum_orthogonal_lift ψ hψ
+    rw [← A.normSq_matches Ψ, ← A.energy_matches Ψ]
+    have hnorm : 0 ≤ O.uniform_spectral_bound.continuumNormSq Ψ := by
+      rw [A.normSq_matches Ψ]
+      exact real_inner_self_nonneg
+    have hscaled :
+        computedBasisGapWitness * O.uniform_spectral_bound.continuumNormSq Ψ ≤
+          O.uniform_spectral_bound.inherited_gap *
+            O.uniform_spectral_bound.continuumNormSq Ψ :=
+      mul_le_mul_of_nonneg_right
+        O.uniform_spectral_bound.computedBasisGapWitness_le_inherited_gap hnorm
+    exact le_trans hscaled (O.uniform_spectral_bound.quadratic_bound_survives Ψ)
 
 /--
 The analytic upgrade from the transported quadratic gap to Mathlib's spectral

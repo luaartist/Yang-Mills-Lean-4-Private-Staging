@@ -217,51 +217,74 @@ abbrev FiniteProjectedGapWithFStopEquivalenceCertificate :=
 abbrev finiteProjectedGapWithFStopEquivalenceCertificate :=
   finiteProjectedGapWithActiveSectorEquivalenceCertificate
 
-/-- Real-valued finite witness extracted by `scripts/extract_model_witnesses.py`. -/
-def tphBasisComputedGapWitness : ℝ :=
-  (ModelWitnessCertificates.tphBasisComputedDeltaGapScaled : ℝ) /
-    (ModelWitnessCertificates.tphBasisScale : ℝ)
+/-- Real-valued finite spectral witness extracted by the arithmetic witness generator. -/
+def computedBasisGapWitness : ℝ :=
+  (ModelWitnessCertificates.computedBasisDeltaGapScaled : ℝ) /
+    (ModelWitnessCertificates.computedBasisScale : ℝ)
 
-lemma tphBasisComputedGapWitness_pos : 0 < tphBasisComputedGapWitness := by
-  norm_num [tphBasisComputedGapWitness,
-    ModelWitnessCertificates.tphBasisComputedDeltaGapScaled,
-    ModelWitnessCertificates.tphBasisScale]
+lemma computedBasisGapWitness_pos : 0 < computedBasisGapWitness := by
+  norm_num [computedBasisGapWitness,
+    ModelWitnessCertificates.computedBasisDeltaGapScaled,
+    ModelWitnessCertificates.computedBasisScale]
 
-lemma tphBasisComputedGapWitness_le_finiteProjectedGap :
-    tphBasisComputedGapWitness ≤ finiteProjectedGapCertificate.gap := by
-  norm_num [tphBasisComputedGapWitness, finiteProjectedGapCertificate, active_mass_gap,
+lemma computedBasisGapWitness_le_finiteProjectedGap :
+    computedBasisGapWitness ≤ finiteProjectedGapCertificate.gap := by
+  norm_num [computedBasisGapWitness, finiteProjectedGapCertificate, active_mass_gap,
     self_interaction, state_fluctuation, vacuum_coupling, harmonic_decay,
-    ModelWitnessCertificates.tphBasisComputedDeltaGapScaled,
-    ModelWitnessCertificates.tphBasisScale]
+    ModelWitnessCertificates.computedBasisDeltaGapScaled,
+    ModelWitnessCertificates.computedBasisScale]
 
-lemma tphBasisComputedGapWitness_quadratic_bound :
+lemma computedBasisGapWitness_quadratic_bound :
     ∀ ψ : activePhysicalSubspace,
-      tphBasisComputedGapWitness * inner ℝ ψ ψ ≤
+      computedBasisGapWitness * inner ℝ ψ ψ ≤
         inner ℝ (Model4PhysicalHamiltonian ψ) ψ := by
   intro ψ
   have hnorm : 0 ≤ inner ℝ ψ ψ := real_inner_self_nonneg
   have hscaled :
-      tphBasisComputedGapWitness * inner ℝ ψ ψ ≤
+      computedBasisGapWitness * inner ℝ ψ ψ ≤
         finiteProjectedGapCertificate.gap * inner ℝ ψ ψ :=
-    mul_le_mul_of_nonneg_right tphBasisComputedGapWitness_le_finiteProjectedGap hnorm
+    mul_le_mul_of_nonneg_right computedBasisGapWitness_le_finiteProjectedGap hnorm
   exact le_trans hscaled (finiteProjectedGapCertificate.quadratic_bound ψ)
 
-lemma tphBasisComputedGapWitness_fStop_quadratic_bound :
+lemma computedBasisGapWitness_activeSector_quadratic_bound :
     ∀ ψ : ActiveSectorHamiltonian.vacuumExcludedFStopSubspace,
-      tphBasisComputedGapWitness * inner ℝ ψ ψ ≤
+      computedBasisGapWitness * inner ℝ ψ ψ ≤
         inner ℝ (ActiveSectorHamiltonian.FStopPhysicalHamiltonian ψ) ψ := by
   intro ψ
   have hnorm : 0 ≤ inner ℝ ψ ψ := real_inner_self_nonneg
   have hscaled :
-      tphBasisComputedGapWitness * inner ℝ ψ ψ ≤
+      computedBasisGapWitness * inner ℝ ψ ψ ≤
         finiteProjectedGapCertificate.gap * inner ℝ ψ ψ :=
-    mul_le_mul_of_nonneg_right tphBasisComputedGapWitness_le_finiteProjectedGap hnorm
+    mul_le_mul_of_nonneg_right computedBasisGapWitness_le_finiteProjectedGap hnorm
   have hfstop :
       finiteProjectedGapCertificate.gap * inner ℝ ψ ψ ≤
         inner ℝ (ActiveSectorHamiltonian.FStopPhysicalHamiltonian ψ) ψ := by
     rw [finiteProjectedGapCertificate, ActiveSectorHamiltonian.FStopPhysicalHamiltonian_apply ψ]
     rw [real_inner_smul_left ψ ψ active_mass_gap]
   exact le_trans hscaled hfstop
+
+/-! Compatibility aliases for older generated-name surfaces. -/
+
+abbrev tphBasisComputedGapWitness : ℝ := computedBasisGapWitness
+
+lemma tphBasisComputedGapWitness_pos : 0 < tphBasisComputedGapWitness :=
+  computedBasisGapWitness_pos
+
+lemma tphBasisComputedGapWitness_le_finiteProjectedGap :
+    tphBasisComputedGapWitness ≤ finiteProjectedGapCertificate.gap :=
+  computedBasisGapWitness_le_finiteProjectedGap
+
+lemma tphBasisComputedGapWitness_quadratic_bound :
+    ∀ ψ : activePhysicalSubspace,
+      tphBasisComputedGapWitness * inner ℝ ψ ψ ≤
+        inner ℝ (Model4PhysicalHamiltonian ψ) ψ :=
+  computedBasisGapWitness_quadratic_bound
+
+lemma tphBasisComputedGapWitness_fStop_quadratic_bound :
+    ∀ ψ : ActiveSectorHamiltonian.vacuumExcludedFStopSubspace,
+      tphBasisComputedGapWitness * inner ℝ ψ ψ ≤
+        inner ℝ (ActiveSectorHamiltonian.FStopPhysicalHamiltonian ψ) ψ :=
+  computedBasisGapWitness_activeSector_quadratic_bound
 
 /-- The finite projected quadratic boundary is already proven in Lean. -/
 lemma ProjectedQuadraticBoundary_proven (ψ : activePhysicalSubspace) (Kappa : ℝ)

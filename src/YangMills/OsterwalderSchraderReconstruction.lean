@@ -170,6 +170,19 @@ def ClusteringWitness.ofCompatibility
   clustering_rate := C.clustering_rate
   clustering_rate_pos := C.clustering_rate_pos
 
+/-- Use the accepted finite computed-basis gap as a positive clustering-rate credential. -/
+def ClusteringWitness.ofComputedBasisGap
+    {A : DirectedApproximationSystem} (sample_index : A.approximationIndex) :
+    ClusteringWitness A where
+  sample_index := sample_index
+  clustering_rate := computedBasisGapWitness
+  clustering_rate_pos := computedBasisGapWitness_pos
+
+theorem ClusteringWitness.ofComputedBasisGap_holds
+    {A : DirectedApproximationSystem} (sample_index : A.approximationIndex) :
+    (ClusteringWitness.ofComputedBasisGap sample_index).holds :=
+  computedBasisGapWitness_pos
+
 /-- Permutation-symmetry witness for a concrete Schwinger family. -/
 structure SchwingerSymmetryWitness (green : EuclideanGreenFunctionWitness) where
   symmetric : ∀ n (σ : Equiv.Perm (Fin n)) (fs : Fin n → green.carrier),
@@ -757,89 +770,89 @@ def ReflectionPositivityWitness.ofClayStepE
   reflection := OS.reflection
 
 /-- Euclidean-covariance slot for the OS reconstruction record.
-It can either wrap a Clay-facing proposition or the stronger local
-`EuclideanCovarianceWitness`. -/
+The slot now requires a genuine `EuclideanCovarianceWitness` rather than an
+arbitrary `Prop`; the previous `.ofProp` cheat door has been removed so that
+no OS handoff can discharge this obligation vacuously. -/
 structure OSEuclideanCovarianceWitness (A : DirectedApproximationSystem) where
-  statement : Prop
+  inner : EuclideanCovarianceWitness A
 
 def OSEuclideanCovarianceWitness.holds
     {A : DirectedApproximationSystem} (W : OSEuclideanCovarianceWitness A) : Prop :=
-  W.statement
-
-def OSEuclideanCovarianceWitness.ofProp
-    {A : DirectedApproximationSystem} (P : Prop) : OSEuclideanCovarianceWitness A where
-  statement := P
+  W.inner.holds
 
 def OSEuclideanCovarianceWitness.ofWitness
     {A : DirectedApproximationSystem} (W : EuclideanCovarianceWitness A) :
     OSEuclideanCovarianceWitness A where
-  statement := W.holds
+  inner := W
 
 theorem OSEuclideanCovarianceWitness.ofWitness_holds
     {A : DirectedApproximationSystem} (W : EuclideanCovarianceWitness A) :
     (OSEuclideanCovarianceWitness.ofWitness W).holds := by
   exact W.holds_proof
 
-/-- Schwinger-symmetry slot for the OS reconstruction record. -/
+/-- Schwinger-symmetry slot for the OS reconstruction record.
+Slot now requires a genuine `SchwingerSymmetryWitness`; `.ofProp` removed. -/
 structure OSSchwingerSymmetryWitness (green : EuclideanGreenFunctionWitness) where
-  statement : Prop
+  inner : SchwingerSymmetryWitness green
 
 def OSSchwingerSymmetryWitness.holds
     {green : EuclideanGreenFunctionWitness} (W : OSSchwingerSymmetryWitness green) : Prop :=
-  W.statement
-
-def OSSchwingerSymmetryWitness.ofProp
-    {green : EuclideanGreenFunctionWitness} (P : Prop) :
-    OSSchwingerSymmetryWitness green where
-  statement := P
+  W.inner.holds
 
 def OSSchwingerSymmetryWitness.ofWitness
     {green : EuclideanGreenFunctionWitness} (W : SchwingerSymmetryWitness green) :
     OSSchwingerSymmetryWitness green where
-  statement := W.holds
+  inner := W
 
 theorem OSSchwingerSymmetryWitness.ofWitness_holds
     {green : EuclideanGreenFunctionWitness} (W : SchwingerSymmetryWitness green) :
     (OSSchwingerSymmetryWitness.ofWitness W).holds := by
   exact W.holds_proof
 
-/-- Clustering slot for the OS reconstruction record. -/
+/-- Clustering slot for the OS reconstruction record.
+Slot now requires a genuine `ClusteringWitness` carrying a positive clustering
+rate; `.ofProp` removed. -/
 structure OSClusteringWitness (A : DirectedApproximationSystem) where
-  statement : Prop
+  inner : ClusteringWitness A
 
 def OSClusteringWitness.holds
     {A : DirectedApproximationSystem} (W : OSClusteringWitness A) : Prop :=
-  W.statement
-
-def OSClusteringWitness.ofProp
-    {A : DirectedApproximationSystem} (P : Prop) : OSClusteringWitness A where
-  statement := P
+  W.inner.holds
 
 def OSClusteringWitness.ofWitness
     {A : DirectedApproximationSystem} (W : ClusteringWitness A) :
     OSClusteringWitness A where
-  statement := W.holds
+  inner := W
 
 theorem OSClusteringWitness.ofWitness_holds
     {A : DirectedApproximationSystem} (W : ClusteringWitness A) :
     (OSClusteringWitness.ofWitness W).holds := by
   exact W.clustering_rate_pos
 
-/-- Reconstructed-Hilbert-space slot for the OS reconstruction record. -/
+/-- OS-side clustering slot obtained from the accepted computed-basis gap. -/
+def OSClusteringWitness.ofComputedBasisGap
+    {A : DirectedApproximationSystem} (sample_index : A.approximationIndex) :
+    OSClusteringWitness A :=
+  OSClusteringWitness.ofWitness (ClusteringWitness.ofComputedBasisGap sample_index)
+
+theorem OSClusteringWitness.ofComputedBasisGap_holds
+    {A : DirectedApproximationSystem} (sample_index : A.approximationIndex) :
+    (OSClusteringWitness.ofComputedBasisGap sample_index).holds := by
+  exact OSClusteringWitness.ofWitness_holds
+    (ClusteringWitness.ofComputedBasisGap sample_index)
+
+/-- Reconstructed-Hilbert-space slot for the OS reconstruction record.
+Slot now requires a genuine bundled Hilbert-space witness; `.ofProp` removed. -/
 structure OSReconstructedHilbertSpaceWitness where
-  statement : Prop
+  inner : ReconstructedHilbertSpaceWitness
 
 def OSReconstructedHilbertSpaceWitness.holds
     (W : OSReconstructedHilbertSpaceWitness) : Prop :=
-  W.statement
-
-def OSReconstructedHilbertSpaceWitness.ofProp
-    (P : Prop) : OSReconstructedHilbertSpaceWitness where
-  statement := P
+  W.inner.holds
 
 def OSReconstructedHilbertSpaceWitness.ofWitness
     (W : ReconstructedHilbertSpaceWitness) : OSReconstructedHilbertSpaceWitness where
-  statement := W.holds
+  inner := W
 
 theorem OSReconstructedHilbertSpaceWitness.ofWitness_holds
     (W : ReconstructedHilbertSpaceWitness) :
@@ -1026,41 +1039,54 @@ theorem GaussianProjectionSurvival.identityReflectionOSCertificate_allObligation
 
 /--
 Translate the Step E OS certificate into the harness OS obligation package.
-The only extra input is the existence of Euclidean Green functions, which remains
-an external continuum-analysis obligation in the harness.
+With the `.ofProp` cheat door removed, the four non-reflection slots must now
+be supplied by genuine inner witnesses (covariance, Schwinger symmetry,
+clustering, reconstructed Hilbert space) in addition to the Euclidean Green
+function witness. The Step E certificate is still consumed for its reflection
+positivity content.
 -/
 def OsterwalderSchraderReconstruction.ofClayStepECertificate
     {A : DirectedApproximationSystem} {H : Type}
     [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (OS : ClayStepE.OsterwalderSchraderCertificate H)
-    (euclidean_green_functions : EuclideanGreenFunctionWitness) :
+    (euclidean_green_functions : EuclideanGreenFunctionWitness)
+    (covariance_witness : EuclideanCovarianceWitness A)
+    (symmetry_witness : SchwingerSymmetryWitness euclidean_green_functions)
+    (clustering_witness : ClusteringWitness A)
+    (reconstructed_hilbert_witness : ReconstructedHilbertSpaceWitness) :
     OsterwalderSchraderReconstruction A where
   euclidean_green_functions := euclidean_green_functions
   reflection_positivity := ReflectionPositivityWitness.ofClayStepE OS
-  euclidean_covariance := OSEuclideanCovarianceWitness.ofProp OS.euclidean_covariance
-  symmetry_of_schwinger_functions := OSSchwingerSymmetryWitness.ofProp OS.schwinger_symmetry
-  cluster_property := OSClusteringWitness.ofProp OS.clustering
+  euclidean_covariance := OSEuclideanCovarianceWitness.ofWitness covariance_witness
+  symmetry_of_schwinger_functions := OSSchwingerSymmetryWitness.ofWitness symmetry_witness
+  cluster_property := OSClusteringWitness.ofWitness clustering_witness
   reconstructed_hilbert_space_exists :=
-    OSReconstructedHilbertSpaceWitness.ofProp OS.reconstructed_hilbert_space_exists
+    OSReconstructedHilbertSpaceWitness.ofWitness reconstructed_hilbert_witness
 
 theorem OsterwalderSchraderReconstruction.ofClayStepECertificate_allObligations
     {A : DirectedApproximationSystem} {H : Type}
     [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (OS : ClayStepE.OsterwalderSchraderCertificate H)
     (green_functions : EuclideanGreenFunctionWitness)
-    (h_covariance : OS.euclidean_covariance)
-    (h_symmetry : OS.schwinger_symmetry)
-    (h_clustering : OS.clustering)
-    (h_reconstruction : OS.reconstructed_hilbert_space_exists) :
+    (covariance_witness : EuclideanCovarianceWitness A)
+    (symmetry_witness : SchwingerSymmetryWitness green_functions)
+    (clustering_witness : ClusteringWitness A)
+    (reconstructed_hilbert_witness : ReconstructedHilbertSpaceWitness) :
     (OsterwalderSchraderReconstruction.ofClayStepECertificate
-      (A := A) OS green_functions).allObligations := by
-  exact ⟨(ReflectionPositivityWitness.ofClayStepE OS).holds_proof,
-    h_covariance, h_symmetry, h_clustering, h_reconstruction⟩
+      (A := A) OS green_functions
+      covariance_witness symmetry_witness clustering_witness
+      reconstructed_hilbert_witness).allObligations := by
+  refine ⟨(ReflectionPositivityWitness.ofClayStepE OS).holds_proof, ?_, ?_, ?_, ?_⟩
+  · exact OSEuclideanCovarianceWitness.ofWitness_holds covariance_witness
+  · exact OSSchwingerSymmetryWitness.ofWitness_holds symmetry_witness
+  · exact OSClusteringWitness.ofWitness_holds clustering_witness
+  · exact OSReconstructedHilbertSpaceWitness.ofWitness_holds reconstructed_hilbert_witness
 
 /--
 Direct harness-level OS constructor using the concrete identity-reflection witness on
 the continuum Hilbert space. This removes reflection positivity from the list of
-external parameters for the first continuum OS package.
+external parameters for the first continuum OS package. The four non-reflection
+slots are now backed by genuine inner witnesses rather than arbitrary `Prop`s.
 -/
 def OsterwalderSchraderReconstruction.ofIdentityReflectionData
     {A : DirectedApproximationSystem}
@@ -1068,17 +1094,18 @@ def OsterwalderSchraderReconstruction.ofIdentityReflectionData
     [NormedAddCommGroup G.continuumPhysicalSpace]
     [InnerProductSpace ℝ G.continuumPhysicalSpace]
     (euclidean_green_functions : EuclideanGreenFunctionWitness)
-    (euclidean_covariance : Prop)
-    (schwinger_symmetry : Prop)
-    (clustering : Prop)
-    (reconstructed_hilbert_space_exists : Prop) :
+    (covariance_witness : EuclideanCovarianceWitness A)
+    (symmetry_witness : SchwingerSymmetryWitness euclidean_green_functions)
+    (clustering_witness : ClusteringWitness A)
+    (reconstructed_hilbert_witness : ReconstructedHilbertSpaceWitness) :
     OsterwalderSchraderReconstruction A :=
   OsterwalderSchraderReconstruction.ofClayStepECertificate
     (A := A)
     (OS := G.identityReflectionOSCertificate
-      euclidean_covariance schwinger_symmetry clustering
-      reconstructed_hilbert_space_exists)
+      covariance_witness.holds symmetry_witness.holds clustering_witness.holds
+      reconstructed_hilbert_witness.holds)
     euclidean_green_functions
+    covariance_witness symmetry_witness clustering_witness reconstructed_hilbert_witness
 
 theorem OsterwalderSchraderReconstruction.ofIdentityReflectionData_allObligations
     {A : DirectedApproximationSystem}
@@ -1086,25 +1113,22 @@ theorem OsterwalderSchraderReconstruction.ofIdentityReflectionData_allObligation
     [NormedAddCommGroup G.continuumPhysicalSpace]
     [InnerProductSpace ℝ G.continuumPhysicalSpace]
     (euclidean_green_functions : EuclideanGreenFunctionWitness)
-    (euclidean_covariance : Prop)
-    (schwinger_symmetry : Prop)
-    (clustering : Prop)
-    (reconstructed_hilbert_space_exists : Prop)
-    (h_covariance : euclidean_covariance)
-    (h_symmetry : schwinger_symmetry)
-    (h_clustering : clustering)
-    (h_reconstruction : reconstructed_hilbert_space_exists) :
+    (covariance_witness : EuclideanCovarianceWitness A)
+    (symmetry_witness : SchwingerSymmetryWitness euclidean_green_functions)
+    (clustering_witness : ClusteringWitness A)
+    (reconstructed_hilbert_witness : ReconstructedHilbertSpaceWitness) :
     (OsterwalderSchraderReconstruction.ofIdentityReflectionData
-      G euclidean_green_functions euclidean_covariance schwinger_symmetry
-      clustering reconstructed_hilbert_space_exists).allObligations := by
+      G euclidean_green_functions covariance_witness symmetry_witness
+      clustering_witness reconstructed_hilbert_witness).allObligations := by
   simpa [OsterwalderSchraderReconstruction.ofIdentityReflectionData] using
     (OsterwalderSchraderReconstruction.ofClayStepECertificate_allObligations
       (A := A)
       (OS := G.identityReflectionOSCertificate
-        euclidean_covariance schwinger_symmetry clustering
-        reconstructed_hilbert_space_exists)
+        covariance_witness.holds symmetry_witness.holds clustering_witness.holds
+        reconstructed_hilbert_witness.holds)
       (green_functions := euclidean_green_functions)
-      h_covariance h_symmetry h_clustering h_reconstruction)
+      covariance_witness symmetry_witness clustering_witness
+      reconstructed_hilbert_witness)
 
 /-- Translate concrete OS-side witness data into the existing harness reconstruction package. -/
 def ConcreteOsterwalderSchraderData.toOsterwalderSchraderReconstruction

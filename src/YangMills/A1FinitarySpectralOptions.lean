@@ -115,15 +115,20 @@ def A1FiniteProjectionDominance.toScalarLowerBoundRoute
   lower_bound_le_gap_value := D.gap_value_dominates_projected_gap
 
 /--
-The raw TPH basis witness is positive and feeds finite quadratic bounds, but it
-is smaller than `cFold`; by itself it cannot close the A1-prime fold bound.
+The raw computed basis witness is positive and feeds finite quadratic bounds, but
+it is smaller than `cFold`; by itself it cannot close the A1-prime fold bound.
 -/
+theorem computedBasisGapWitness_lt_cFold :
+    computedBasisGapWitness < Z3Ternary.cFold := by
+  rw [Z3Ternary.cFold_eq]
+  norm_num [computedBasisGapWitness,
+    ModelWitnessCertificates.computedBasisDeltaGapScaled,
+    ModelWitnessCertificates.computedBasisScale]
+
+/-- Compatibility alias for the earlier generated-name theorem. -/
 theorem tphBasisComputedGapWitness_lt_cFold :
     tphBasisComputedGapWitness < Z3Ternary.cFold := by
-  rw [Z3Ternary.cFold_eq]
-  norm_num [tphBasisComputedGapWitness,
-    ModelWitnessCertificates.tphBasisComputedDeltaGapScaled,
-    ModelWitnessCertificates.tphBasisScale]
+  simpa using computedBasisGapWitness_lt_cFold
 
 /--
 Route option: an exact fold-gap family closes A1 by equality. This includes the

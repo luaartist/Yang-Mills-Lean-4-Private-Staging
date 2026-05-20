@@ -201,21 +201,101 @@ def finite729IdentityReflectionPositivityWitness : ReflectionPositivityWitness w
         intro F _
         simp }
 
-/-- Canonical OS package riding on the infinite directed-system continuum carrier. -/
+/-!
+### Concrete ClayStepE compatibility and genuine OS witnesses
+
+The data-bearing OS witnesses below are hoisted above the canonical OS
+package so the legacy `natInfiniteOsterwalderSchraderReconstruction` can
+discharge every slot via `.ofWitness` rather than the removed `.ofProp True`
+cheat door.
+-/
+
+/-- Concrete ClayStepE compatibility record for the Nat-indexed directed system at sample index 0. -/
+def natInfiniteClayStepECompatibility :
+    ClayStepECompatibility natDirectedApproximationSystem where
+  sample_index := by
+    dsimp [natDirectedApproximationSystem,
+      NatDirectedApproximationCertificate.toDirectedApproximationSystem]
+    exact 0
+  gauge_fixed := true
+  reflection_positive := true
+  euclidean_invariant := true
+  clustering_rate := 1
+  energy_lower_bound := 1
+  sample_lattice_spacing_pos := by
+    dsimp [natDirectedApproximationSystem,
+      NatDirectedApproximationCertificate.toDirectedApproximationSystem,
+      natDirectedApproximationCertificate, natLatticeSpacing]
+    positivity
+  sample_volume_pos := by
+    dsimp [natDirectedApproximationSystem,
+      NatDirectedApproximationCertificate.toDirectedApproximationSystem,
+      natDirectedApproximationCertificate, natVolumeScale]
+    positivity
+  gauge_fixed_true := rfl
+  reflection_positive_true := rfl
+  euclidean_invariant_true := rfl
+  clustering_rate_pos := by positivity
+  energy_lower_bound_pos := by positivity
+
+/-- Euclidean covariance witness extracted from the concrete compatibility record. -/
+def natInfiniteEuclideanCovarianceWitness :
+    EuclideanCovarianceWitness natDirectedApproximationSystem :=
+  EuclideanCovarianceWitness.ofCompatibility natInfiniteClayStepECompatibility
+
+theorem natInfiniteEuclideanCovarianceWitness_holds :
+    natInfiniteEuclideanCovarianceWitness.holds := by
+  exact EuclideanCovarianceWitness.holds_proof natInfiniteEuclideanCovarianceWitness
+
+/-- Clustering witness extracted from the concrete compatibility record. -/
+def natInfiniteClusteringWitness :
+    ClusteringWitness natDirectedApproximationSystem :=
+  ClusteringWitness.ofCompatibility natInfiniteClayStepECompatibility
+
+theorem natInfiniteClusteringWitness_holds :
+    natInfiniteClusteringWitness.holds := by
+  exact natInfiniteClusteringWitness.clustering_rate_pos
+
+/-- Schwinger symmetry witness for the constant kernel. The constant Schwinger function
+    is trivially permutation-symmetric. -/
+def natInfiniteSchwingerSymmetryWitness :
+    SchwingerSymmetryWitness
+      (constantEuclideanGreenFunctionWitness
+        natDirectedApproximationSystem.continuumStateSpace) where
+  symmetric := by
+    intro n σ fs
+    simp [constantEuclideanGreenFunctionWitness]
+
+theorem natInfiniteSchwingerSymmetryWitness_holds :
+    natInfiniteSchwingerSymmetryWitness.holds := by
+  exact natInfiniteSchwingerSymmetryWitness.symmetric
+
+/-- Canonical OS package riding on the infinite directed-system continuum carrier.
+    Every slot is now backed by a genuine inner witness — the previous
+    `.ofProp True` placeholders have been retired together with the cheat-door
+    constructor itself. -/
 def natInfiniteOsterwalderSchraderReconstruction :
     OsterwalderSchraderReconstruction natDirectedApproximationSystem where
   euclidean_green_functions :=
     constantEuclideanGreenFunctionWitness natDirectedApproximationSystem.continuumStateSpace
   reflection_positivity := finite729IdentityReflectionPositivityWitness
-  euclidean_covariance := OSEuclideanCovarianceWitness.ofProp True
-  symmetry_of_schwinger_functions := OSSchwingerSymmetryWitness.ofProp True
-  cluster_property := OSClusteringWitness.ofProp True
-  reconstructed_hilbert_space_exists := OSReconstructedHilbertSpaceWitness.ofProp True
+  euclidean_covariance :=
+    OSEuclideanCovarianceWitness.ofWitness natInfiniteEuclideanCovarianceWitness
+  symmetry_of_schwinger_functions :=
+    OSSchwingerSymmetryWitness.ofWitness natInfiniteSchwingerSymmetryWitness
+  cluster_property := OSClusteringWitness.ofWitness natInfiniteClusteringWitness
+  reconstructed_hilbert_space_exists :=
+    OSReconstructedHilbertSpaceWitness.ofWitness
+      (ReconstructedHilbertSpaceWitness.ofHilbertSpace (EuclideanSpace ℝ (Fin 729)))
 
 theorem natInfiniteOsterwalderSchraderReconstruction_allObligations :
     natInfiniteOsterwalderSchraderReconstruction.allObligations := by
   exact ⟨finite729IdentityReflectionPositivityWitness.holds_proof,
-    trivial, trivial, trivial, trivial⟩
+    OSEuclideanCovarianceWitness.ofWitness_holds natInfiniteEuclideanCovarianceWitness,
+    OSSchwingerSymmetryWitness.ofWitness_holds natInfiniteSchwingerSymmetryWitness,
+    OSClusteringWitness.ofWitness_holds natInfiniteClusteringWitness,
+    OSReconstructedHilbertSpaceWitness.ofWitness_holds
+      (ReconstructedHilbertSpaceWitness.ofHilbertSpace (EuclideanSpace ℝ (Fin 729)))⟩
 
 /-- Vacuum-cyclicity witness used by the canonical infinite scaffold. -/
 noncomputable def natInfiniteVacuumCyclicWitness : VacuumCyclicWitness where
@@ -303,75 +383,15 @@ theorem natInfiniteContinuumLiftObligations_bridge_obligations_hold :
     natInfiniteWightmanLimitCertificate_allObligations⟩
 
 /-!
-## Concrete ClayStepE compatibility and data-bearing OS reconstruction
+## Concrete ClayStepE-derived OS-data scaffolding
 
-The constructions above use `True`-valued Prop fields. Below we build a concrete
-`ClayStepECompatibility` at sample index `0` and use it to produce witness-backed
-Euclidean covariance, clustering, and Schwinger symmetry data that can feed
-a `ConcreteOsterwalderSchraderData` package.
--/
-
-/-- Concrete ClayStepE compatibility record for the Nat-indexed directed system at sample index 0. -/
-def natInfiniteClayStepECompatibility :
-    ClayStepECompatibility natDirectedApproximationSystem where
-  sample_index := by
-    dsimp [natDirectedApproximationSystem,
-      NatDirectedApproximationCertificate.toDirectedApproximationSystem]
-    exact 0
-  gauge_fixed := true
-  reflection_positive := true
-  euclidean_invariant := true
-  clustering_rate := 1
-  energy_lower_bound := 1
-  sample_lattice_spacing_pos := by
-    dsimp [natDirectedApproximationSystem,
-      NatDirectedApproximationCertificate.toDirectedApproximationSystem,
-      natDirectedApproximationCertificate, natLatticeSpacing]
-    positivity
-  sample_volume_pos := by
-    dsimp [natDirectedApproximationSystem,
-      NatDirectedApproximationCertificate.toDirectedApproximationSystem,
-      natDirectedApproximationCertificate, natVolumeScale]
-    positivity
-  gauge_fixed_true := rfl
-  reflection_positive_true := rfl
-  euclidean_invariant_true := rfl
-  clustering_rate_pos := by positivity
-  energy_lower_bound_pos := by positivity
-
-/-- Euclidean covariance witness extracted from the concrete compatibility record. -/
-def natInfiniteEuclideanCovarianceWitness :
-    EuclideanCovarianceWitness natDirectedApproximationSystem :=
-  EuclideanCovarianceWitness.ofCompatibility natInfiniteClayStepECompatibility
-
-theorem natInfiniteEuclideanCovarianceWitness_holds :
-    natInfiniteEuclideanCovarianceWitness.holds := by
-  exact EuclideanCovarianceWitness.holds_proof natInfiniteEuclideanCovarianceWitness
-
-/-- Clustering witness extracted from the concrete compatibility record. -/
-def natInfiniteClusteringWitness :
-    ClusteringWitness natDirectedApproximationSystem :=
-  ClusteringWitness.ofCompatibility natInfiniteClayStepECompatibility
-
-theorem natInfiniteClusteringWitness_holds :
-    natInfiniteClusteringWitness.holds := by
-  exact natInfiniteClusteringWitness.clustering_rate_pos
-
-/-- Schwinger symmetry witness for the constant kernel. The constant Schwinger function
-    is trivially permutation-symmetric. -/
-def natInfiniteSchwingerSymmetryWitness :
-    SchwingerSymmetryWitness
-      (constantEuclideanGreenFunctionWitness
-        natDirectedApproximationSystem.continuumStateSpace) where
-  symmetric := by
-    intro n σ fs
-    simp [constantEuclideanGreenFunctionWitness]
-
-theorem natInfiniteSchwingerSymmetryWitness_holds :
-    natInfiniteSchwingerSymmetryWitness.holds := by
-  exact natInfiniteSchwingerSymmetryWitness.symmetric
-
-/-- Concrete OS data assembled from actual witnesses instead of bare `True`. -/
+The genuine inner witnesses (`natInfiniteEuclideanCovarianceWitness`,
+`natInfiniteClusteringWitness`, `natInfiniteSchwingerSymmetryWitness`,
+`natInfiniteClayStepECompatibility`) are now hoisted earlier in this file so
+they can back the legacy OS package directly. The bundled
+`ConcreteOsterwalderSchraderData` packaging is still defined here for
+downstream consumers that want a single record with the full witness set.
+-//-- Concrete OS data assembled from actual witnesses instead of bare `True`. -/
 def natInfiniteConcreteOSData :
     ConcreteOsterwalderSchraderData natDirectedApproximationSystem where
   euclidean_green_functions :=
@@ -449,6 +469,10 @@ def OsterwalderSchraderProgramHandoff.ofClayStepEBridge
       σ.spectral_gap * continuumNormSq Ψ ≤ continuumEnergy Ψ)
     (OS : ClayStepE.OsterwalderSchraderCertificate G.continuumPhysicalSpace)
     (euclidean_green_functions : EuclideanGreenFunctionWitness)
+    (covariance_witness : EuclideanCovarianceWitness A)
+    (symmetry_witness : SchwingerSymmetryWitness euclidean_green_functions)
+    (clustering_witness : ClusteringWitness A)
+    (reconstructed_hilbert_witness : ReconstructedHilbertSpaceWitness)
     (poincare_covariance_in_limit : PoincareCovarianceWitness)
     (positive_energy_in_limit : PositiveEnergyWitness)
     (microcausality_in_limit : MicrocausalityWitness)
@@ -465,6 +489,8 @@ def OsterwalderSchraderProgramHandoff.ofClayStepEBridge
   osterwalder_schrader :=
     OsterwalderSchraderReconstruction.ofClayStepECertificate
       (A := A) OS euclidean_green_functions
+      covariance_witness symmetry_witness clustering_witness
+      reconstructed_hilbert_witness
   wightman_limit :=
     WightmanLimitCertificate.ofStepDAndSpectralData
       (A := A) (H := G.continuumPhysicalSpace) (Alg := Alg)
@@ -494,10 +520,10 @@ def OsterwalderSchraderProgramHandoff.ofIdentityReflectionBridge
     (h_quadratic_bound : ∀ Ψ : G.continuumPhysicalSpace,
       σ.spectral_gap * continuumNormSq Ψ ≤ continuumEnergy Ψ)
     (euclidean_green_functions : EuclideanGreenFunctionWitness)
-    (euclidean_covariance : Prop)
-    (schwinger_symmetry : Prop)
-    (clustering : Prop)
-    (reconstructed_hilbert_space_exists : Prop)
+    (covariance_witness : EuclideanCovarianceWitness A)
+    (symmetry_witness : SchwingerSymmetryWitness euclidean_green_functions)
+    (clustering_witness : ClusteringWitness A)
+    (reconstructed_hilbert_witness : ReconstructedHilbertSpaceWitness)
     (poincare_covariance_in_limit : PoincareCovarianceWitness)
     (positive_energy_in_limit : PositiveEnergyWitness)
     (microcausality_in_limit : MicrocausalityWitness)
@@ -509,9 +535,11 @@ def OsterwalderSchraderProgramHandoff.ofIdentityReflectionBridge
       (A := A) (Alg := Alg) G σ continuumHamiltonian continuumNormSq continuumEnergy
       h_gap_eq_finite h_quadratic_bound
       (G.identityReflectionOSCertificate
-        euclidean_covariance schwinger_symmetry clustering
-        reconstructed_hilbert_space_exists)
+        covariance_witness.holds symmetry_witness.holds clustering_witness.holds
+        reconstructed_hilbert_witness.holds)
       euclidean_green_functions
+      covariance_witness symmetry_witness clustering_witness
+      reconstructed_hilbert_witness
       poincare_covariance_in_limit positive_energy_in_limit microcausality_in_limit
       vacuum_cyclic_in_limit vacuum_unique_in_limit regularity_in_limit) with
     origin := .identityReflectionBridge }
@@ -532,10 +560,10 @@ def OsterwalderSchraderProgramHandoff.ofIdentityReflectionBridge
     (h_quadratic_bound : ∀ Ψ : G.continuumPhysicalSpace,
       σ.spectral_gap * continuumNormSq Ψ ≤ continuumEnergy Ψ)
     (euclidean_green_functions : EuclideanGreenFunctionWitness)
-    (euclidean_covariance : Prop)
-    (schwinger_symmetry : Prop)
-    (clustering : Prop)
-    (reconstructed_hilbert_space_exists : Prop)
+    (covariance_witness : EuclideanCovarianceWitness A)
+    (symmetry_witness : SchwingerSymmetryWitness euclidean_green_functions)
+    (clustering_witness : ClusteringWitness A)
+    (reconstructed_hilbert_witness : ReconstructedHilbertSpaceWitness)
     (poincare_covariance_in_limit : PoincareCovarianceWitness)
     (positive_energy_in_limit : PositiveEnergyWitness)
     (microcausality_in_limit : MicrocausalityWitness)
@@ -545,17 +573,19 @@ def OsterwalderSchraderProgramHandoff.ofIdentityReflectionBridge
     (OsterwalderSchraderProgramHandoff.ofIdentityReflectionBridge
       (A := A) (Alg := Alg) G σ continuumHamiltonian continuumNormSq continuumEnergy
       h_gap_eq_finite h_quadratic_bound
-      euclidean_green_functions euclidean_covariance schwinger_symmetry
-      clustering reconstructed_hilbert_space_exists
+      euclidean_green_functions covariance_witness symmetry_witness
+      clustering_witness reconstructed_hilbert_witness
       poincare_covariance_in_limit positive_energy_in_limit microcausality_in_limit
       vacuum_cyclic_in_limit vacuum_unique_in_limit regularity_in_limit).toContinuumLiftObligations =
     (OsterwalderSchraderProgramHandoff.ofClayStepEBridge
       (A := A) (Alg := Alg) G σ continuumHamiltonian continuumNormSq continuumEnergy
       h_gap_eq_finite h_quadratic_bound
       (G.identityReflectionOSCertificate
-        euclidean_covariance schwinger_symmetry clustering
-        reconstructed_hilbert_space_exists)
+        covariance_witness.holds symmetry_witness.holds clustering_witness.holds
+        reconstructed_hilbert_witness.holds)
       euclidean_green_functions
+      covariance_witness symmetry_witness clustering_witness
+      reconstructed_hilbert_witness
       poincare_covariance_in_limit positive_energy_in_limit microcausality_in_limit
       vacuum_cyclic_in_limit vacuum_unique_in_limit regularity_in_limit).toContinuumLiftObligations := by
   rfl
@@ -581,6 +611,10 @@ def ContinuumLiftObligations.ofClayStepEBridge
       σ.spectral_gap * continuumNormSq Ψ ≤ continuumEnergy Ψ)
     (OS : ClayStepE.OsterwalderSchraderCertificate G.continuumPhysicalSpace)
     (euclidean_green_functions : EuclideanGreenFunctionWitness)
+    (covariance_witness : EuclideanCovarianceWitness A)
+    (symmetry_witness : SchwingerSymmetryWitness euclidean_green_functions)
+    (clustering_witness : ClusteringWitness A)
+    (reconstructed_hilbert_witness : ReconstructedHilbertSpaceWitness)
     (poincare_covariance_in_limit : PoincareCovarianceWitness)
     (positive_energy_in_limit : PositiveEnergyWitness)
     (microcausality_in_limit : MicrocausalityWitness)
@@ -591,6 +625,7 @@ def ContinuumLiftObligations.ofClayStepEBridge
   (OsterwalderSchraderProgramHandoff.ofClayStepEBridge
     (A := A) (Alg := Alg) G σ continuumHamiltonian continuumNormSq continuumEnergy
     h_gap_eq_finite h_quadratic_bound OS euclidean_green_functions
+    covariance_witness symmetry_witness clustering_witness reconstructed_hilbert_witness
     poincare_covariance_in_limit positive_energy_in_limit microcausality_in_limit
     vacuum_cyclic_in_limit vacuum_unique_in_limit regularity_in_limit).toContinuumLiftObligations
 
@@ -616,19 +651,20 @@ theorem ContinuumLiftObligations.ofClayStepEBridge_os_obligations
     (h_vacuum_cyclic : VacuumCyclicWitness)
     (h_vacuum_unique : VacuumUniqueWitness)
     (h_regularity : RegularityWitness)
-    (h_covariance : OS.euclidean_covariance)
-    (h_symmetry : OS.schwinger_symmetry)
-    (h_clustering : OS.clustering)
-    (h_reconstruction : OS.reconstructed_hilbert_space_exists) :
+    (covariance_witness : EuclideanCovarianceWitness A)
+    (symmetry_witness : SchwingerSymmetryWitness euclidean_green_functions)
+    (clustering_witness : ClusteringWitness A)
+    (reconstructed_hilbert_witness : ReconstructedHilbertSpaceWitness) :
     (ContinuumLiftObligations.ofClayStepEBridge
       (A := A) (Alg := Alg) G σ continuumHamiltonian continuumNormSq continuumEnergy
       h_gap_eq_finite h_quadratic_bound OS euclidean_green_functions
+      covariance_witness symmetry_witness clustering_witness reconstructed_hilbert_witness
       poincare_covariance_in_limit positive_energy_in_limit microcausality_in_limit
       h_vacuum_cyclic h_vacuum_unique h_regularity).osterwalder_schrader.allObligations := by
   simpa [ContinuumLiftObligations.ofClayStepEBridge] using
     (OsterwalderSchraderReconstruction.ofClayStepECertificate_allObligations
       (A := A) (OS := OS) (green_functions := euclidean_green_functions)
-      h_covariance h_symmetry h_clustering h_reconstruction)
+      covariance_witness symmetry_witness clustering_witness reconstructed_hilbert_witness)
 
 theorem ContinuumLiftObligations.ofClayStepEBridge_wightman_obligations
     {A : DirectedApproximationSystem}
@@ -646,6 +682,10 @@ theorem ContinuumLiftObligations.ofClayStepEBridge_wightman_obligations
       σ.spectral_gap * continuumNormSq Ψ ≤ continuumEnergy Ψ)
     (OS : ClayStepE.OsterwalderSchraderCertificate G.continuumPhysicalSpace)
     (euclidean_green_functions : EuclideanGreenFunctionWitness)
+    (covariance_witness : EuclideanCovarianceWitness A)
+    (symmetry_witness : SchwingerSymmetryWitness euclidean_green_functions)
+    (clustering_witness : ClusteringWitness A)
+    (reconstructed_hilbert_witness : ReconstructedHilbertSpaceWitness)
     (poincare_covariance_in_limit : PoincareCovarianceWitness)
     (positive_energy_in_limit : PositiveEnergyWitness)
     (microcausality_in_limit : MicrocausalityWitness)
@@ -655,6 +695,7 @@ theorem ContinuumLiftObligations.ofClayStepEBridge_wightman_obligations
     (ContinuumLiftObligations.ofClayStepEBridge
       (A := A) (Alg := Alg) G σ continuumHamiltonian continuumNormSq continuumEnergy
       h_gap_eq_finite h_quadratic_bound OS euclidean_green_functions
+      covariance_witness symmetry_witness clustering_witness reconstructed_hilbert_witness
       poincare_covariance_in_limit positive_energy_in_limit microcausality_in_limit
       h_vacuum_cyclic h_vacuum_unique h_regularity).wightman_limit.allObligations := by
   let U : UniformSpectralBoundSurvival A G :=
@@ -672,6 +713,7 @@ theorem ContinuumLiftObligations.ofClayStepEBridge_wightman_extendedObligations
     (G : GaussianProjectionSurvival A)
     [NormedAddCommGroup G.continuumPhysicalSpace]
     [InnerProductSpace ℝ G.continuumPhysicalSpace]
+    -- (note: 4 inner witnesses threaded through to support new ofClayStepEBridge signature)
     [CompleteSpace G.continuumPhysicalSpace]
     {Alg : Type}
     [Ring Alg] [Algebra ℝ Alg] [Module Alg G.continuumPhysicalSpace]
@@ -683,6 +725,10 @@ theorem ContinuumLiftObligations.ofClayStepEBridge_wightman_extendedObligations
       σ.spectral_gap * continuumNormSq Ψ ≤ continuumEnergy Ψ)
     (OS : ClayStepE.OsterwalderSchraderCertificate G.continuumPhysicalSpace)
     (euclidean_green_functions : EuclideanGreenFunctionWitness)
+    (covariance_witness : EuclideanCovarianceWitness A)
+    (symmetry_witness : SchwingerSymmetryWitness euclidean_green_functions)
+    (clustering_witness : ClusteringWitness A)
+    (reconstructed_hilbert_witness : ReconstructedHilbertSpaceWitness)
     (poincare_covariance_in_limit : PoincareCovarianceWitness)
     (positive_energy_in_limit : PositiveEnergyWitness)
     (microcausality_in_limit : MicrocausalityWitness)
@@ -692,6 +738,7 @@ theorem ContinuumLiftObligations.ofClayStepEBridge_wightman_extendedObligations
     (ContinuumLiftObligations.ofClayStepEBridge
       (A := A) (Alg := Alg) G σ continuumHamiltonian continuumNormSq continuumEnergy
       h_gap_eq_finite h_quadratic_bound OS euclidean_green_functions
+      covariance_witness symmetry_witness clustering_witness reconstructed_hilbert_witness
       poincare_covariance_in_limit positive_energy_in_limit microcausality_in_limit
       h_vacuum_cyclic h_vacuum_unique h_regularity).wightman_limit.extendedObligations := by
   let U : UniformSpectralBoundSurvival A G :=
@@ -726,18 +773,20 @@ theorem ContinuumLiftObligations.ofClayStepEBridge_allObligations
     (h_vacuum_cyclic : VacuumCyclicWitness)
     (h_vacuum_unique : VacuumUniqueWitness)
     (h_regularity : RegularityWitness)
-    (h_covariance : OS.euclidean_covariance)
-    (h_symmetry : OS.schwinger_symmetry)
-    (h_clustering : OS.clustering)
-    (h_reconstruction : OS.reconstructed_hilbert_space_exists) :
+    (covariance_witness : EuclideanCovarianceWitness A)
+    (symmetry_witness : SchwingerSymmetryWitness euclidean_green_functions)
+    (clustering_witness : ClusteringWitness A)
+    (reconstructed_hilbert_witness : ReconstructedHilbertSpaceWitness) :
     (ContinuumLiftObligations.ofClayStepEBridge
       (A := A) (Alg := Alg) G σ continuumHamiltonian continuumNormSq continuumEnergy
       h_gap_eq_finite h_quadratic_bound OS euclidean_green_functions
+      covariance_witness symmetry_witness clustering_witness reconstructed_hilbert_witness
       poincare_covariance_in_limit positive_energy_in_limit microcausality_in_limit
       h_vacuum_cyclic h_vacuum_unique h_regularity).osterwalder_schrader.allObligations ∧
     (ContinuumLiftObligations.ofClayStepEBridge
       (A := A) (Alg := Alg) G σ continuumHamiltonian continuumNormSq continuumEnergy
       h_gap_eq_finite h_quadratic_bound OS euclidean_green_functions
+      covariance_witness symmetry_witness clustering_witness reconstructed_hilbert_witness
       poincare_covariance_in_limit positive_energy_in_limit microcausality_in_limit
       h_vacuum_cyclic h_vacuum_unique h_regularity).wightman_limit.allObligations := by
   exact ⟨
@@ -746,10 +795,11 @@ theorem ContinuumLiftObligations.ofClayStepEBridge_allObligations
       h_gap_eq_finite h_quadratic_bound OS euclidean_green_functions
       poincare_covariance_in_limit positive_energy_in_limit microcausality_in_limit
       h_vacuum_cyclic h_vacuum_unique h_regularity
-      h_covariance h_symmetry h_clustering h_reconstruction,
+      covariance_witness symmetry_witness clustering_witness reconstructed_hilbert_witness,
     ContinuumLiftObligations.ofClayStepEBridge_wightman_obligations
       (A := A) (Alg := Alg) G σ continuumHamiltonian continuumNormSq continuumEnergy
       h_gap_eq_finite h_quadratic_bound OS euclidean_green_functions
+      covariance_witness symmetry_witness clustering_witness reconstructed_hilbert_witness
       poincare_covariance_in_limit positive_energy_in_limit microcausality_in_limit
       h_vacuum_cyclic h_vacuum_unique h_regularity
   ⟩
@@ -774,10 +824,10 @@ def ContinuumLiftObligations.ofIdentityReflectionBridge
     (h_quadratic_bound : ∀ Ψ : G.continuumPhysicalSpace,
       σ.spectral_gap * continuumNormSq Ψ ≤ continuumEnergy Ψ)
     (euclidean_green_functions : EuclideanGreenFunctionWitness)
-    (euclidean_covariance : Prop)
-    (schwinger_symmetry : Prop)
-    (clustering : Prop)
-    (reconstructed_hilbert_space_exists : Prop)
+    (covariance_witness : EuclideanCovarianceWitness A)
+    (symmetry_witness : SchwingerSymmetryWitness euclidean_green_functions)
+    (clustering_witness : ClusteringWitness A)
+    (reconstructed_hilbert_witness : ReconstructedHilbertSpaceWitness)
     (poincare_covariance_in_limit : PoincareCovarianceWitness)
     (positive_energy_in_limit : PositiveEnergyWitness)
     (microcausality_in_limit : MicrocausalityWitness)
@@ -788,8 +838,8 @@ def ContinuumLiftObligations.ofIdentityReflectionBridge
   (OsterwalderSchraderProgramHandoff.ofIdentityReflectionBridge
     (A := A) (Alg := Alg) G σ continuumHamiltonian continuumNormSq continuumEnergy
     h_gap_eq_finite h_quadratic_bound
-    euclidean_green_functions euclidean_covariance schwinger_symmetry
-    clustering reconstructed_hilbert_space_exists
+    euclidean_green_functions covariance_witness symmetry_witness
+    clustering_witness reconstructed_hilbert_witness
     poincare_covariance_in_limit positive_energy_in_limit microcausality_in_limit
     vacuum_cyclic_in_limit vacuum_unique_in_limit regularity_in_limit).toContinuumLiftObligations
 
@@ -808,10 +858,10 @@ def ContinuumLiftObligations.ofIdentityReflectionBridge
     (h_quadratic_bound : ∀ Ψ : G.continuumPhysicalSpace,
       σ.spectral_gap * continuumNormSq Ψ ≤ continuumEnergy Ψ)
     (euclidean_green_functions : EuclideanGreenFunctionWitness)
-    (euclidean_covariance : Prop)
-    (schwinger_symmetry : Prop)
-    (clustering : Prop)
-    (reconstructed_hilbert_space_exists : Prop)
+    (covariance_witness : EuclideanCovarianceWitness A)
+    (symmetry_witness : SchwingerSymmetryWitness euclidean_green_functions)
+    (clustering_witness : ClusteringWitness A)
+    (reconstructed_hilbert_witness : ReconstructedHilbertSpaceWitness)
     (poincare_covariance_in_limit : PoincareCovarianceWitness)
     (positive_energy_in_limit : PositiveEnergyWitness)
     (microcausality_in_limit : MicrocausalityWitness)
@@ -821,17 +871,18 @@ def ContinuumLiftObligations.ofIdentityReflectionBridge
     ContinuumLiftObligations.ofIdentityReflectionBridge
       (A := A) (Alg := Alg) G σ continuumHamiltonian continuumNormSq continuumEnergy
       h_gap_eq_finite h_quadratic_bound
-      euclidean_green_functions euclidean_covariance schwinger_symmetry
-      clustering reconstructed_hilbert_space_exists
+      euclidean_green_functions covariance_witness symmetry_witness
+      clustering_witness reconstructed_hilbert_witness
       poincare_covariance_in_limit positive_energy_in_limit microcausality_in_limit
       vacuum_cyclic_in_limit vacuum_unique_in_limit regularity_in_limit =
     ContinuumLiftObligations.ofClayStepEBridge
       (A := A) (Alg := Alg) G σ continuumHamiltonian continuumNormSq continuumEnergy
       h_gap_eq_finite h_quadratic_bound
       (G.identityReflectionOSCertificate
-        euclidean_covariance schwinger_symmetry clustering
-        reconstructed_hilbert_space_exists)
+        covariance_witness.holds symmetry_witness.holds clustering_witness.holds
+        reconstructed_hilbert_witness.holds)
       euclidean_green_functions
+      covariance_witness symmetry_witness clustering_witness reconstructed_hilbert_witness
       poincare_covariance_in_limit positive_energy_in_limit microcausality_in_limit
       vacuum_cyclic_in_limit vacuum_unique_in_limit regularity_in_limit := by
   rw [ContinuumLiftObligations.ofIdentityReflectionBridge,
@@ -840,8 +891,8 @@ def ContinuumLiftObligations.ofIdentityReflectionBridge
     OsterwalderSchraderProgramHandoff.ofIdentityReflectionBridge_toContinuumLiftObligations
       (A := A) (Alg := Alg) G σ continuumHamiltonian continuumNormSq continuumEnergy
       h_gap_eq_finite h_quadratic_bound
-      euclidean_green_functions euclidean_covariance schwinger_symmetry
-      clustering reconstructed_hilbert_space_exists
+      euclidean_green_functions covariance_witness symmetry_witness
+      clustering_witness reconstructed_hilbert_witness
       poincare_covariance_in_limit positive_energy_in_limit microcausality_in_limit
       vacuum_cyclic_in_limit vacuum_unique_in_limit regularity_in_limit
 
@@ -860,32 +911,28 @@ theorem ContinuumLiftObligations.ofIdentityReflectionBridge_allObligations
     (h_quadratic_bound : ∀ Ψ : G.continuumPhysicalSpace,
       σ.spectral_gap * continuumNormSq Ψ ≤ continuumEnergy Ψ)
     (euclidean_green_functions : EuclideanGreenFunctionWitness)
-    (euclidean_covariance : Prop)
-    (schwinger_symmetry : Prop)
-    (clustering : Prop)
-    (reconstructed_hilbert_space_exists : Prop)
+    (covariance_witness : EuclideanCovarianceWitness A)
+    (symmetry_witness : SchwingerSymmetryWitness euclidean_green_functions)
+    (clustering_witness : ClusteringWitness A)
+    (reconstructed_hilbert_witness : ReconstructedHilbertSpaceWitness)
     (poincare_covariance_in_limit : PoincareCovarianceWitness)
     (positive_energy_in_limit : PositiveEnergyWitness)
     (microcausality_in_limit : MicrocausalityWitness)
     (h_vacuum_cyclic : VacuumCyclicWitness)
     (h_vacuum_unique : VacuumUniqueWitness)
-    (h_regularity : RegularityWitness)
-    (h_covariance : euclidean_covariance)
-    (h_symmetry : schwinger_symmetry)
-    (h_clustering : clustering)
-    (h_reconstruction : reconstructed_hilbert_space_exists) :
+    (h_regularity : RegularityWitness) :
     (ContinuumLiftObligations.ofIdentityReflectionBridge
       (A := A) (Alg := Alg) G σ continuumHamiltonian continuumNormSq continuumEnergy
       h_gap_eq_finite h_quadratic_bound
-      euclidean_green_functions euclidean_covariance schwinger_symmetry
-      clustering reconstructed_hilbert_space_exists
+      euclidean_green_functions covariance_witness symmetry_witness
+      clustering_witness reconstructed_hilbert_witness
       poincare_covariance_in_limit positive_energy_in_limit microcausality_in_limit
       h_vacuum_cyclic h_vacuum_unique h_regularity).osterwalder_schrader.allObligations ∧
     (ContinuumLiftObligations.ofIdentityReflectionBridge
       (A := A) (Alg := Alg) G σ continuumHamiltonian continuumNormSq continuumEnergy
       h_gap_eq_finite h_quadratic_bound
-      euclidean_green_functions euclidean_covariance schwinger_symmetry
-      clustering reconstructed_hilbert_space_exists
+      euclidean_green_functions covariance_witness symmetry_witness
+      clustering_witness reconstructed_hilbert_witness
       poincare_covariance_in_limit positive_energy_in_limit microcausality_in_limit
       h_vacuum_cyclic h_vacuum_unique h_regularity).wightman_limit.allObligations := by
   simpa [ContinuumLiftObligations.ofIdentityReflectionBridge] using
@@ -893,12 +940,12 @@ theorem ContinuumLiftObligations.ofIdentityReflectionBridge_allObligations
       (A := A) (Alg := Alg) G σ continuumHamiltonian continuumNormSq continuumEnergy
       h_gap_eq_finite h_quadratic_bound
       (G.identityReflectionOSCertificate
-        euclidean_covariance schwinger_symmetry clustering
-        reconstructed_hilbert_space_exists)
+        covariance_witness.holds symmetry_witness.holds clustering_witness.holds
+        reconstructed_hilbert_witness.holds)
       euclidean_green_functions
       poincare_covariance_in_limit positive_energy_in_limit microcausality_in_limit
       h_vacuum_cyclic h_vacuum_unique h_regularity
-      h_covariance h_symmetry h_clustering h_reconstruction)
+      covariance_witness symmetry_witness clustering_witness reconstructed_hilbert_witness)
 
 theorem ContinuumLiftObligations.ofIdentityReflectionBridge_allObligations_of_stepD_instance
     {A : DirectedApproximationSystem}
@@ -916,22 +963,18 @@ theorem ContinuumLiftObligations.ofIdentityReflectionBridge_allObligations_of_st
     (h_quadratic_bound : ∀ Ψ : G.continuumPhysicalSpace,
       σ.spectral_gap * continuumNormSq Ψ ≤ continuumEnergy Ψ)
     (euclidean_green_functions : EuclideanGreenFunctionWitness)
-    (euclidean_covariance : Prop)
-    (schwinger_symmetry : Prop)
-    (clustering : Prop)
-    (reconstructed_hilbert_space_exists : Prop)
+    (covariance_witness : EuclideanCovarianceWitness A)
+    (symmetry_witness : SchwingerSymmetryWitness euclidean_green_functions)
+    (clustering_witness : ClusteringWitness A)
+    (reconstructed_hilbert_witness : ReconstructedHilbertSpaceWitness)
     (poincare_covariance_in_limit : PoincareCovarianceWitness)
     (positive_energy_in_limit : PositiveEnergyWitness)
-    (microcausality_in_limit : MicrocausalityWitness)
-    (h_covariance : euclidean_covariance)
-    (h_symmetry : schwinger_symmetry)
-    (h_clustering : clustering)
-    (h_reconstruction : reconstructed_hilbert_space_exists) :
+    (microcausality_in_limit : MicrocausalityWitness) :
     (ContinuumLiftObligations.ofIdentityReflectionBridge
       (A := A) (Alg := Alg) G σ continuumHamiltonian continuumNormSq continuumEnergy
       h_gap_eq_finite h_quadratic_bound
-      euclidean_green_functions euclidean_covariance schwinger_symmetry
-      clustering reconstructed_hilbert_space_exists
+      euclidean_green_functions covariance_witness symmetry_witness
+      clustering_witness reconstructed_hilbert_witness
       poincare_covariance_in_limit positive_energy_in_limit microcausality_in_limit
       (VacuumCyclicWitness.ofInstance G.continuumPhysicalSpace Alg)
       (spanVacuumUniqueWitness G.continuumPhysicalSpace
@@ -940,8 +983,8 @@ theorem ContinuumLiftObligations.ofIdentityReflectionBridge_allObligations_of_st
     (ContinuumLiftObligations.ofIdentityReflectionBridge
       (A := A) (Alg := Alg) G σ continuumHamiltonian continuumNormSq continuumEnergy
       h_gap_eq_finite h_quadratic_bound
-      euclidean_green_functions euclidean_covariance schwinger_symmetry
-      clustering reconstructed_hilbert_space_exists
+      euclidean_green_functions covariance_witness symmetry_witness
+      clustering_witness reconstructed_hilbert_witness
       poincare_covariance_in_limit positive_energy_in_limit microcausality_in_limit
       (VacuumCyclicWitness.ofInstance G.continuumPhysicalSpace Alg)
       (spanVacuumUniqueWitness G.continuumPhysicalSpace
@@ -950,14 +993,13 @@ theorem ContinuumLiftObligations.ofIdentityReflectionBridge_allObligations_of_st
   exact ContinuumLiftObligations.ofIdentityReflectionBridge_allObligations
     (A := A) (Alg := Alg) G σ continuumHamiltonian continuumNormSq continuumEnergy
     h_gap_eq_finite h_quadratic_bound
-    euclidean_green_functions euclidean_covariance schwinger_symmetry
-    clustering reconstructed_hilbert_space_exists
+    euclidean_green_functions covariance_witness symmetry_witness
+    clustering_witness reconstructed_hilbert_witness
     poincare_covariance_in_limit positive_energy_in_limit microcausality_in_limit
     (VacuumCyclicWitness.ofInstance G.continuumPhysicalSpace Alg)
     (spanVacuumUniqueWitness G.continuumPhysicalSpace
       (WightmanVacuumCyclic.vacuum (H := G.continuumPhysicalSpace) (A := Alg)))
     zeroRegularityWitness
-    h_covariance h_symmetry h_clustering h_reconstruction
 
 /--
 Concrete continuum package using an explicit vacuum-cyclicity witness on the
@@ -1003,10 +1045,10 @@ def ContinuumLiftObligations.ofConcreteIdentityReflectionBridge
     continuumHamiltonian continuumNormSq continuumEnergy
     h_gap_eq_finite h_quadratic_bound
     os_data.euclidean_green_functions
-    (EuclideanCovarianceWitness.holds os_data.euclidean_covariance)
-    (SchwingerSymmetryWitness.holds os_data.symmetry_of_schwinger_functions)
-    (ClusteringWitness.holds os_data.cluster_property)
-    os_data.reconstructed_hilbert_space.holds
+    os_data.euclidean_covariance
+    os_data.symmetry_of_schwinger_functions
+    os_data.cluster_property
+    os_data.reconstructed_hilbert_space
     (PoincareCovarianceWitness.ofWightmanAxioms Φ)
     (PositiveEnergyWitness.ofPromotedContinuumHamiltonian
       G continuumHamiltonianLift h_continuumHamiltonian_positive)
@@ -1052,23 +1094,15 @@ theorem ContinuumLiftObligations.ofConcreteIdentityReflectionBridge_allObligatio
       (A := A) (Alg := Module.End ℝ G.continuumPhysicalSpace) G σ continuumHamiltonian
       continuumNormSq continuumEnergy h_gap_eq_finite h_quadratic_bound
       (EuclideanGreenFunctionWitness.ofWightmanAxioms Φ)
-      (EuclideanCovarianceWitness.holds
-        (EuclideanCovarianceWitness.ofCompatibility compatibility))
-      (SchwingerSymmetryWitness.holds schwinger_symmetry)
-      (ClusteringWitness.holds (ClusteringWitness.ofCompatibility compatibility))
-      (ReconstructedHilbertSpaceWitness.holds
-        (ReconstructedHilbertSpaceWitness.ofHilbertSpace G.continuumPhysicalSpace))
+      (EuclideanCovarianceWitness.ofCompatibility compatibility)
+      schwinger_symmetry
+      (ClusteringWitness.ofCompatibility compatibility)
+      (ReconstructedHilbertSpaceWitness.ofHilbertSpace G.continuumPhysicalSpace)
       (PoincareCovarianceWitness.ofWightmanAxioms Φ)
       (PositiveEnergyWitness.ofPromotedContinuumHamiltonian
         G continuumHamiltonianLift h_continuumHamiltonian_positive)
       (MicrocausalityWitness.ofWightmanAxioms Φ)
-      vacuum_cyclic_in_limit vacuum_unique_in_limit regularity_in_limit
-      (EuclideanCovarianceWitness.holds_proof
-        (EuclideanCovarianceWitness.ofCompatibility compatibility))
-      (SchwingerSymmetryWitness.holds_proof schwinger_symmetry)
-      (ClusteringWitness.ofCompatibility compatibility).clustering_rate_pos
-      (ReconstructedHilbertSpaceWitness.holds_proof
-        (ReconstructedHilbertSpaceWitness.ofHilbertSpace G.continuumPhysicalSpace)))
+      vacuum_cyclic_in_limit vacuum_unique_in_limit regularity_in_limit)
 
 /--
 Concrete continuum package assembled from Yang-Mills Wightman data already typed on the
@@ -1215,10 +1249,10 @@ def ContinuumLiftObligations.ofZ3PersistenceIdentityReflectionBridge
     continuumHamiltonian continuumNormSq continuumEnergy
     h_gap_eq_finite h_quadratic_bound
     os_data.euclidean_green_functions
-    (EuclideanCovarianceWitness.holds os_data.euclidean_covariance)
-    (SchwingerSymmetryWitness.holds os_data.symmetry_of_schwinger_functions)
-    (ClusteringWitness.holds os_data.cluster_property)
-    os_data.reconstructed_hilbert_space.holds
+    os_data.euclidean_covariance
+    os_data.symmetry_of_schwinger_functions
+    os_data.cluster_property
+    os_data.reconstructed_hilbert_space
     (PoincareCovarianceWitness.ofWightmanAxioms Φ)
     (PositiveEnergyWitness.ofPromotedContinuumHamiltonian
       G continuumHamiltonianLift h_continuumHamiltonian_positive)

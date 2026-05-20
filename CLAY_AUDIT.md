@@ -64,7 +64,7 @@ or **OPEN** (no term exists yet).
 | Field | Type | Status | Blocker |
 |-------|------|--------|---------|
 | `Q` | `∀ N, Z3TernaryInvariant N` | **PROVIDED (scaffold)** | Phase 4b: `canonicalZ3TernaryInvariant` from a canonical zero-angle torus frame |
-| `a1` | `A1PrimeMethodologyObligations Q` | **OPEN** | Needs `uniform_bound` (∀ N) and `continuum_gap` (positive subtype) |
+| `a1` | `A1PrimeMethodologyObligations Q` | **PROVIDED (scaffold, trivial canonical Q only)** | Phase 4c: `phase4cCanonicalA1Scaffold`; analytic `A1UniformBoundFor` remains OPEN for physics-derived Q |
 | `reconstruction.lift.directed_system` | `DirectedApproximationSystem` | **PROVIDED (scaffold)** | Phase 3a: `natDirectedApproximationSystem` via `natInfiniteContinuumLiftObligations`; tag `wilsonrp-phase3-reconstruction-lift-scaffold` |
 | `reconstruction.lift.gaussian_projection` | `GaussianProjectionSurvival` | **PROVIDED (scaffold)** | Phase 3a: `natInfiniteGaussianProjectionSurvival` via `natInfiniteContinuumLiftObligations`; tag `wilsonrp-phase3-reconstruction-lift-scaffold` |
 | `reconstruction.lift.uniform_spectral_bound` | `UniformSpectralBoundSurvival` | **PROVIDED (scaffold)** | Phase 3b: `natInfiniteUniformSpectralBoundSurvival`; degenerate nat-infinite quadratic-form scaffold, not yet analytic transport; tag `wilsonrp-phase3-uniform-spectral-bound-scaffold` |
@@ -116,6 +116,16 @@ or **OPEN** (no term exists yet).
 > the endpoint `Q` slot by definitional equality. The A1-prime field remains
 > explicitly open; no analytic `uniform_bound` or continuum-gap alignment is
 > hidden by this scaffold.
+> **Phase 4c A1 scaffold status:** `A1UniformBoundFor` names the genuine A1′
+> theorem surface. `phase4cCanonicalA1Scaffold` fills the A1-prime field only
+> for the Phase 4b canonical `Q`, where `uniform_bound` reduces by `le_rfl`
+> because `gap_value := Z3Ternary.cFold`. This is not an analytic uniform-bound
+> proof for a physics-derived finite-lattice family. The A1/lift gap equality
+> remains explicit in `ofCanonicalA1Scaffold`.
+> **Phase 5 Branch-B stub status:** `QuantumYangMillsTheoryAxioms` names the
+> remaining QFT-side obligations as structure fields, not kernel axioms:
+> `qft`, alignment, spectral port, distinct states, and finite-mass dominance.
+> Constructing the structure still requires all Branch-B data explicitly.
 
 ### 2c. External Theorem Fuel (proved, optional future provenance)
 

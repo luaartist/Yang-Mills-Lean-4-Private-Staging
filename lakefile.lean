@@ -11,7 +11,7 @@ require torchlean from "./lake-packages/torchlean"
 lean_lib «YangMills» {
   srcDir := "src/YangMills"
   roots := #[`ModelHamiltonian, `SU3Simplicity, `YangMills, `ModelConstants, `TorusPrimitives,
-    `FiniteSigmaConstants, `BridgeToClay, `Quantum, `QuantumFoundations,
+    `FiniteSigmaConstants, `A1RecoveredNumericalEvidenceBridge, `BridgeToClay, `Quantum, `QuantumFoundations,
     `QuantumWightman, `MillenniumCore, `Millennium, `SU3, `SU3TopologicalGroup,
     `SU3Weights, `SU3Bias,
     `SU3WeightBiasCompass,
