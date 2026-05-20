@@ -60,6 +60,7 @@ lean_lib «YangMills» {
     `SU3WarningLieIdealBridge,
     `ConnectorInteroperabilityContract,
     `Phase3ScaffoldCertificate,
+    `Phase3UniformSpectralBoundScaffold,
     `SpectralExclusionPort,
     `OsterwalderSchraderCertificates,
     `ModelWitnessCertificates, `ProjectionWitnessCertificates,

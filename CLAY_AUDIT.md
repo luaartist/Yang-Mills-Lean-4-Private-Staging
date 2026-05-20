@@ -65,9 +65,9 @@ or **OPEN** (no term exists yet).
 |-------|------|--------|---------|
 | `Q` | `∀ N, Z3TernaryInvariant N` | **OPEN** | Need concrete Z3-ternary invariants per lattice spacing |
 | `a1` | `A1PrimeMethodologyObligations Q` | **OPEN** | Needs `uniform_bound` (∀ N) and `continuum_gap` (positive subtype) |
-| `reconstruction.lift.directed_system` | `DirectedApproximationSystem` | **PROVIDED** | `natDirectedApproximationSystem` via `natInfiniteContinuumLiftObligations` |
-| `reconstruction.lift.gaussian_projection` | `GaussianProjectionSurvival` | **PROVIDED** | `natInfiniteGaussianProjectionSurvival` via `natInfiniteContinuumLiftObligations` |
-| `reconstruction.lift.uniform_spectral_bound` | `UniformSpectralBoundSurvival` | **OPEN** | Uniform spectral bound |
+| `reconstruction.lift.directed_system` | `DirectedApproximationSystem` | **PROVIDED (scaffold)** | Phase 3a: `natDirectedApproximationSystem` via `natInfiniteContinuumLiftObligations`; tag `wilsonrp-phase3-reconstruction-lift-scaffold` |
+| `reconstruction.lift.gaussian_projection` | `GaussianProjectionSurvival` | **PROVIDED (scaffold)** | Phase 3a: `natInfiniteGaussianProjectionSurvival` via `natInfiniteContinuumLiftObligations`; tag `wilsonrp-phase3-reconstruction-lift-scaffold` |
+| `reconstruction.lift.uniform_spectral_bound` | `UniformSpectralBoundSurvival` | **PROVIDED (scaffold)** | Phase 3b: `natInfiniteUniformSpectralBoundSurvival`; degenerate nat-infinite quadratic-form scaffold, not yet analytic transport; tag `wilsonrp-phase3-uniform-spectral-bound-scaffold` |
 | `reconstruction.lift.osterwalder_schrader` | `OsterwalderSchraderReconstruction` | **OPEN** | OS axioms (5 fields, all `Prop`) |
 | `reconstruction.os_discharged` | proof of `allObligations` | **OPEN** | 5-way conjunction |
 | `reconstruction.lift.wightman_limit` | `WightmanLimitCertificate` | **OPEN** | Wightman W1–W4 + gap match (7 fields) |
@@ -79,6 +79,21 @@ or **OPEN** (no term exists yet).
 | `psi₁, psi₂` | elements of `qft.hilbertSpace` | **OPEN** | Two distinct vacuum states |
 | `states_distinct` | `psi₁ ≠ psi₂` | **OPEN** | Distinctness proof |
 | `finite_mass_atom` | `BackwardFiniteMassAtom` | **OPEN** | Bound + positivity + dominance |
+
+> **Phase 3 scaffold status:** The first three reconstruction-lift fields are
+> concretely supplied by the nat-infinite scaffold. Phase 3a provides the
+> directed approximation system and Gaussian projection survival. Phase 3b
+> provides the uniform spectral-bound field through
+> `natInfiniteUniformSpectralBoundSurvival`.
+>
+> These entries are marked **PROVIDED (scaffold)** rather than **PROVED
+> (analytic transport)**. The current uniform spectral-bound term is the existing
+> degenerate nat-infinite quadratic-form scaffold from `QuantumInfinityHarness.lean`;
+> it is type-correct and wired into `natInfiniteContinuumLiftObligations`, but it
+> is not yet a genuine transferred spectral analysis artifact. A future analytic
+> step should connect theorem fuel through project-owned interfaces into
+> `UniformSpectralBoundSurvival` and then upgrade this row to **PROVED (analytic
+> transport)**.
 
 ### 2c. External Theorem Fuel (proved, optional future provenance)
 
@@ -154,8 +169,8 @@ person-named external transport layer.
 ### "What must still be constructed?"
 > The proof chain is **correct and kernel-verified as conditional**: given a
 > term of type `DouglasEndpointRunSeed SU3`, the Lean kernel confirms the
-> Clay target. The term itself requires 13 remaining open data obligations
-> after the two nat-infinite reconstruction-lift fields supplied in Section 2b,
+> Clay target. The term itself still has open data obligations after the three
+> nat-infinite reconstruction-lift scaffold fields supplied in Section 2b,
 > most notably:
 >
 > 1. A concrete `QuantumYangMillsTheory SU3` (Hilbert space + Wightman axioms)
