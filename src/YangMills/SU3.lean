@@ -490,10 +490,11 @@ structure ConnectedNormalSubgroupLieIdealBridge
     lieIdealOf H h_normal h_connected = ⊤ → H = ⊤
 
 /--
-The connected-normal-subgroup axiom follows from a completed Lie-ideal bridge.
+The connected-normal-subgroup conclusion follows from a completed Lie-ideal bridge.
 
-This is the next proof target in exact Lean form: replace `SU3Assumptions.no_normal_subgroups`
-by a construction of `ConnectedNormalSubgroupLieIdealBridge` for the correct `su(3)` Lie model.
+The concrete closed-subgroup bridge for `SU3LieAlgebraModel` is promoted in
+`SU3NormalSubgroupLieIdeal.lean`; this generic theorem records the older bridge
+interface in an axiom-free form.
 -/
 theorem no_normal_subgroups_of_lieIdealBridge
     {L : Type} [LieRing L] [LieAlgebra ℝ L]
@@ -566,33 +567,6 @@ theorem isSimple_of_lieEquiv
     exact LieAlgebra.IsSimple.non_abelian (R := ℝ) (L := L)
       ((lie_abelian_iff_equiv_lie_abelian e).mpr h)
 
-/-- SU(3) has no non-trivial closed connected normal subgroups.
-
-  Standard reference: Helgason, "Differential Geometry, Lie Groups, and
-  Symmetric Spaces" (Academic Press, 1978), Chapter VIII.  The corresponding
-  Lie-algebra simplicity statement is proved mechanically for
-  `SU3LieAlgebraModel`; the remaining deferred bridge is the closed-subgroup
-  correspondence from connected normal Lie subgroups of SU(3) to ideals of
-  su(3), which is not currently available in this Mathlib setup for
-  `Matrix.specialUnitaryGroup`.
-
-  Current Mathlib inspection suggests the expected first infrastructure gap is
-  even lower-level: `Matrix.specialUnitaryGroup (Fin 3) ℂ`
-  appears to be available as an algebraic subgroup, but not yet as the manifold
-  / Lie-group object needed for the standard connected-Lie-subgroup-to-Lie-ideal
-  theorem.  The likely upstream prerequisites are a manifold structure for the
-  special unitary group and the implicit/inverse-function infrastructure needed
-  to treat it as the smooth level set cut out by the unitary and determinant
-  equations.
-
-  This is deliberately a named axiom rather than an anonymous proof placeholder,
-  so any downstream theorem records the exact TODO in `#print axioms`.  Once the
-  bridge is formalized, this declaration can be changed back to a theorem with
-  the same statement and name. -/
-axiom no_normal_subgroups : ∀ (H : Subgroup SU3),
-    H.Normal → IsClosed (H : Set SU3) →
-      MillenniumYangMillsDefs.IsConnected (H : Set SU3) → H = ⊥ ∨ H = ⊤
-
 /-- SU(3) is compact as a closed bounded subtype of the finite-dimensional matrix space. -/
 theorem compact : CompactSpace SU3 := by
   haveI : ProperSpace (Matrix (Fin 3) (Fin 3) ℂ) :=
@@ -642,11 +616,6 @@ theorem compact : CompactSpace SU3 := by
     exact g.property.1
 
 end SU3Assumptions
-
-/-- SU(3) is a simple Lie group -/
-instance : IsSimpleLieGroup SU3 where
-  non_abelian := SU3_non_abelian
-  no_normal_subgroups := SU3Assumptions.no_normal_subgroups
 
 /-- The Lie algebra su(3) as a real vector space of matrices -/
 structure su3_LieAlgebra where
@@ -826,10 +795,6 @@ noncomputable instance : CompactGaugeGroup SU3 where
   space_struct := inferInstance
   finite_dim := inferInstance
   compact := SU3Assumptions.compact
-
-noncomputable instance : CompactSimpleGaugeGroup SU3 where
-  toCompactGaugeGroup := inferInstance
-  simple := inferInstance
 
 @[simp]
 lemma sqrt_3_sq : (↑(Real.sqrt 3) : ℂ) ^ 2 = 3 := by

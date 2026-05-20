@@ -31,6 +31,7 @@ the construction work for arbitrary (not-necessarily-closed) subgroups.
   `SU3LieAlgebraModel`, used to isolate the remaining bottom-branch theorem.
 -/
 import SU3
+import SU3Simplicity
 import SU3ExponentialMap
 import SU3Connected
 import SU3LieTrotter
@@ -38,6 +39,7 @@ import Mathlib.Algebra.Order.Floor.Ring
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Normed.Module.FiniteDimension
+import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Analysis.SpecialFunctions.Complex.Log
 import Mathlib.Order.Filter.AtTopBot.Basic
 import Mathlib.Topology.Algebra.Group.Basic
@@ -667,6 +669,61 @@ theorem mem_lieIdealOfNormalConnectedSubgroup_iff_closed_of_isClosed
       (Z : Matrix (Fin 3) (Fin 3) ℂ) ∈ lieAlgebraOfClosedSubgroup H := by
   simpa [lieIdealOfNormalConnectedSubgroup] using
     mem_lieIdealOfNormalSubgroup_iff_closed_of_isClosed (H := H) h_closed Z
+
+/-- Closed-carrier `Ad`-invariance for closed normal subgroups, transported
+from the closure-based carrier. -/
+theorem ad_invariant_closed_matrix {H : Subgroup SU3} [H.Normal]
+    (h_closed : IsClosed (H : Set SU3))
+  {X : Matrix (Fin 3) (Fin 3) ℂ} (hX : X ∈ lieAlgebraOfClosedSubgroup H) (g : SU3) :
+  ((g : Matrix (Fin 3) (Fin 3) ℂ) * X *
+    star (g : Matrix (Fin 3) (Fin 3) ℂ)) ∈
+      lieAlgebraOfClosedSubgroup H := by
+  have hX_open : X ∈ lieAlgebraOfSubgroup H := by
+    rw [lieAlgebraOfSubgroup_eq_lieAlgebraOfClosedSubgroup_of_isClosed H h_closed]
+    exact hX
+  have hAd_open := ad_invariant_matrix hX_open g
+  rwa [lieAlgebraOfSubgroup_eq_lieAlgebraOfClosedSubgroup_of_isClosed H h_closed]
+    at hAd_open
+
+/-- A nonzero closed-carrier element gives a nonzero normal-subgroup Lie ideal. -/
+theorem lieIdealOfNormalSubgroup_ne_bot_of_nonzero_closed_carrier
+    {H : Subgroup SU3} [H.Normal] (h_closed : IsClosed (H : Set SU3))
+    {X : SU3LieAlgebraModel} (hX_ne : X ≠ 0)
+  (hX_mem : (X : Matrix (Fin 3) (Fin 3) ℂ) ∈ lieAlgebraOfClosedSubgroup H) :
+    lieIdealOfNormalSubgroup H ≠ ⊥ := by
+  intro hbot
+  have hXI : X ∈ lieIdealOfNormalSubgroup H := by
+    exact (mem_lieIdealOfNormalSubgroup_iff_closed_of_isClosed
+      (H := H) h_closed X).mpr hX_mem
+  have hX_bot : X ∈ (⊥ : LieIdeal ℝ SU3LieAlgebraModel) := by
+    simpa [hbot] using hXI
+  exact hX_ne ((LieSubmodule.mem_bot X).mp hX_bot)
+
+/-- A nonzero closed-carrier element forces the normal-subgroup Lie ideal to be
+all of `su(3)`, by simplicity of `SU3LieAlgebraModel`. -/
+theorem lieIdealOfNormalSubgroup_eq_top_of_nonzero_closed_carrier
+    {H : Subgroup SU3} [H.Normal] (h_closed : IsClosed (H : Set SU3))
+    {X : SU3LieAlgebraModel} (hX_ne : X ≠ 0)
+  (hX_mem : (X : Matrix (Fin 3) (Fin 3) ℂ) ∈ lieAlgebraOfClosedSubgroup H) :
+    lieIdealOfNormalSubgroup H = ⊤ := by
+  have h_ne_bot : lieIdealOfNormalSubgroup H ≠ ⊥ :=
+    lieIdealOfNormalSubgroup_ne_bot_of_nonzero_closed_carrier
+      (H := H) h_closed hX_ne hX_mem
+  rcases LieAlgebra.IsSimple.eq_bot_or_eq_top
+      (I := lieIdealOfNormalSubgroup H) with hbot | htop
+  · exact False.elim (h_ne_bot hbot)
+  · exact htop
+
+/-- Connected-wrapper version of the nonzero-carrier top Lie-ideal bridge. -/
+theorem lieIdealOfNormalConnectedSubgroup_eq_top_of_nonzero_closed_carrier
+    {H : Subgroup SU3} [H.Normal] (h_closed : IsClosed (H : Set SU3))
+    (h_connected : MillenniumYangMillsDefs.IsConnected (H : Set SU3))
+    {X : SU3LieAlgebraModel} (hX_ne : X ≠ 0)
+  (hX_mem : (X : Matrix (Fin 3) (Fin 3) ℂ) ∈ lieAlgebraOfClosedSubgroup H) :
+    lieIdealOfNormalConnectedSubgroup H h_connected = ⊤ := by
+  simpa [lieIdealOfNormalConnectedSubgroup] using
+    lieIdealOfNormalSubgroup_eq_top_of_nonzero_closed_carrier
+      (H := H) h_closed hX_ne hX_mem
 
 /-! ### §6 — Closure support for normal connected subgroups -/
 
@@ -1357,6 +1414,104 @@ theorem subgroup_discreteTopology_of_mem_nhds_one_isolated {G : Type*} [Group G]
   have hx_eq : x = 1 := by simpa using hx
   simpa [hx_eq] using hsingleton_mem
 
+/-- A sequence with distance bounded by `1 / (n + 1)` tends to the identity. -/
+lemma tendsto_one_of_dist_lt_inv_succ
+    (seq : ℕ → SU3)
+    (hseq_dist : ∀ n : ℕ,
+      dist (seq n) (1 : SU3) < (1 : ℝ) / ((n : ℝ) + 1)) :
+    Filter.Tendsto seq Filter.atTop (nhds (1 : SU3)) := by
+  refine Metric.tendsto_atTop.mpr ?_
+  intro ε hε
+  have hinv : Filter.Tendsto (fun n : ℕ => (1 : ℝ) / ((n : ℝ) + 1))
+      Filter.atTop (nhds (0 : ℝ)) :=
+    tendsto_one_div_add_atTop_nhds_zero_nat
+  obtain ⟨N, hN⟩ := Metric.tendsto_atTop.mp hinv ε hε
+  refine ⟨N, ?_⟩
+  intro n hn
+  have hbound := hseq_dist n
+  have hsmall : (1 : ℝ) / ((n : ℝ) + 1) < ε := by
+    have hdist := hN n hn
+    have hden_pos : 0 < (n : ℝ) + 1 := by positivity
+    have hdist' : |(n : ℝ) + 1|⁻¹ < ε := by
+      simpa [Real.dist_eq, one_div] using hdist
+    simpa [one_div, abs_of_pos hden_pos] using hdist'
+  exact lt_trans hbound hsmall
+
+/-- If the identity is not isolated in a subgroup, there is a nontrivial
+sequence in the subgroup accumulating at the identity. -/
+lemma exists_accumulating_seq_of_not_isolated
+    {H : Subgroup SU3}
+    (h_not_isolated :
+      ¬ ∃ U : Set SU3, U ∈ 𝓝 (1 : SU3) ∧
+        ∀ {g : SU3}, g ∈ H → g ∈ U → g = 1) :
+    ∃ seq : ℕ → SU3,
+      (∀ n : ℕ, seq n ∈ H) ∧
+      Filter.Tendsto seq Filter.atTop (nhds (1 : SU3)) ∧
+      ∀ n : ℕ, seq n ≠ 1 := by
+  classical
+  have hchoose : ∀ n : ℕ,
+      ∃ g : SU3,
+        g ∈ H ∧
+        g ∈ Metric.ball (1 : SU3) ((1 : ℝ) / ((n : ℝ) + 1)) ∧
+        g ≠ 1 := by
+    intro n
+    have hr : (0 : ℝ) < (1 : ℝ) / ((n : ℝ) + 1) := by positivity
+    have hball_nhds : Metric.ball (1 : SU3) ((1 : ℝ) / ((n : ℝ) + 1)) ∈
+        𝓝 (1 : SU3) :=
+      Metric.ball_mem_nhds (1 : SU3) hr
+    have hfail : ¬ ∀ {g : SU3},
+        g ∈ H → g ∈ Metric.ball (1 : SU3) ((1 : ℝ) / ((n : ℝ) + 1)) →
+          g = 1 := by
+      intro hgood
+      exact h_not_isolated
+        ⟨Metric.ball (1 : SU3) ((1 : ℝ) / ((n : ℝ) + 1)), hball_nhds, hgood⟩
+    push Not at hfail
+    exact hfail
+  choose seq hseq_mem hseq_ball hseq_ne using hchoose
+  refine ⟨seq, hseq_mem, ?_, hseq_ne⟩
+  apply tendsto_one_of_dist_lt_inv_succ
+  intro n
+  simpa [Metric.mem_ball] using hseq_ball n
+
+/-- If the closed infinitesimal carrier of a closed subgroup is trivial, then
+the identity is isolated in that subgroup. -/
+theorem subgroup_identity_isolated_of_trivial_closed_lieAlgebra
+    {H : Subgroup SU3} (h_closed : IsClosed (H : Set SU3))
+    (h_trivial : ∀ X : SU3LieAlgebraModel,
+      (X : SU3Matrix) ∈ lieAlgebraOfClosedSubgroup H → X = 0) :
+    ∃ U : Set SU3, U ∈ 𝓝 (1 : SU3) ∧
+      ∀ {g : SU3}, g ∈ H → g ∈ U → g = 1 := by
+  by_contra h_not_isolated
+  obtain ⟨seq, hseq_mem, hseq_lim, hseq_ne⟩ :=
+    exists_accumulating_seq_of_not_isolated (H := H) h_not_isolated
+  obtain ⟨X, hX_ne, hX_mem⟩ :=
+    lieAlgebra_element_of_accumulating_seq h_closed seq hseq_mem hseq_lim hseq_ne
+  exact hX_ne (h_trivial X hX_mem)
+
+/-- A closed subgroup with trivial closed infinitesimal carrier is discrete. -/
+theorem subgroup_discreteTopology_of_trivial_closed_lieAlgebra
+    {H : Subgroup SU3} (h_closed : IsClosed (H : Set SU3))
+    (h_trivial : ∀ X : SU3LieAlgebraModel,
+      (X : SU3Matrix) ∈ lieAlgebraOfClosedSubgroup H → X = 0) :
+    DiscreteTopology H := by
+  obtain ⟨U, hU, h_isolated⟩ :=
+    subgroup_identity_isolated_of_trivial_closed_lieAlgebra
+      (H := H) h_closed h_trivial
+  exact subgroup_discreteTopology_of_mem_nhds_one_isolated H hU
+    (fun hg hmem => h_isolated hg hmem)
+
+/-- Connected Case A: a closed connected subgroup with trivial closed carrier is
+the bottom subgroup. -/
+theorem subgroup_eq_bot_of_connected_of_trivial_closed_lieAlgebra
+    {H : Subgroup SU3} (h_closed : IsClosed (H : Set SU3))
+    (h_connected : MillenniumYangMillsDefs.IsConnected (H : Set SU3))
+    (h_trivial : ∀ X : SU3LieAlgebraModel,
+      (X : SU3Matrix) ∈ lieAlgebraOfClosedSubgroup H → X = 0) :
+    H = ⊥ := by
+  exact subgroup_eq_bot_of_connected_of_discrete H h_connected
+    (subgroup_discreteTopology_of_trivial_closed_lieAlgebra
+      (H := H) h_closed h_trivial)
+
 /-! ### §9 — Top reflection via `log_mem_su3` -/
 
 /-- **Top reflection.**  If every element of `su3LieSubalgebra` lies in `L(H)`,
@@ -1420,6 +1575,19 @@ theorem subgroup_eq_top_of_lieIdeal_eq_top_of_isClosed {H : Subgroup SU3} [H.Nor
   rw [h_closed.closure_eq] at hg_set
   exact hg_set
 
+/-- Connected Case B: a closed connected normal subgroup with nonzero closed
+infinitesimal carrier is the top subgroup. -/
+theorem subgroup_eq_top_of_nonzero_closed_carrier
+    {H : Subgroup SU3} [H.Normal] (h_closed : IsClosed (H : Set SU3))
+    (h_connected : MillenniumYangMillsDefs.IsConnected (H : Set SU3))
+    {X : SU3LieAlgebraModel} (hX_ne : X ≠ 0)
+    (hX_mem : (X : SU3Matrix) ∈ lieAlgebraOfClosedSubgroup H) :
+    H = ⊤ := by
+  have hTop : lieIdealOfNormalConnectedSubgroup H h_connected = ⊤ :=
+    lieIdealOfNormalConnectedSubgroup_eq_top_of_nonzero_closed_carrier
+      (H := H) h_closed h_connected hX_ne hX_mem
+  exact subgroup_eq_top_of_lieIdeal_eq_top_of_isClosed h_closed h_connected hTop
+
 /-- A subgroup containing a neighborhood of the identity is open. -/
 theorem subgroup_isOpen_of_mem_nhds_one {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] (H : Subgroup G)
@@ -1474,5 +1642,40 @@ theorem subgroup_eq_top_of_lieIdeal_eq_top_of_mem_nhds_one {H : Subgroup SU3} [H
     simpa [Subgroup.topologicalClosure_coe] using hset
   exact subgroup_eq_top_of_dense_of_isOpen H hDense
     (subgroup_isOpen_of_mem_nhds_one H h_nhds)
+
+/-- Closed connected normal subgroups of `SU(3)` are either bottom or top.
+
+This composes the production bottom branch (trivial closed carrier gives
+discreteness, and connected discrete subgroups are trivial) with the production
+top branch (a nonzero closed-carrier element gives a nonzero Lie ideal; by
+`su(3)` simplicity the ideal is top, and top reflection gives `H = ⊤`). -/
+theorem no_normal_subgroups_lie_bridge
+    (H : Subgroup SU3) (h_normal : H.Normal)
+    (h_closed : IsClosed (H : Set SU3))
+    (h_connected : MillenniumYangMillsDefs.IsConnected (H : Set SU3)) :
+    H = ⊥ ∨ H = ⊤ := by
+  haveI : H.Normal := h_normal
+  by_cases h_trivial : ∀ X : SU3LieAlgebraModel,
+      (X : SU3Matrix) ∈ lieAlgebraOfClosedSubgroup H → X = 0
+  · exact Or.inl
+      (subgroup_eq_bot_of_connected_of_trivial_closed_lieAlgebra
+        (H := H) h_closed h_connected h_trivial)
+  · push Not at h_trivial
+    rcases h_trivial with ⟨X, hX_mem, hX_ne⟩
+    exact Or.inr
+      (subgroup_eq_top_of_nonzero_closed_carrier
+        (H := H) h_closed h_connected hX_ne hX_mem)
+
+/-- SU(3) is a simple Lie group, backed by the promoted closed-connected-normal
+subgroup theorem rather than by the former named axiom in `SU3.lean`. -/
+instance : IsSimpleLieGroup SU3 where
+  non_abelian := SU3_non_abelian
+  no_normal_subgroups := no_normal_subgroups_lie_bridge
+
+/-- Concrete compact simple gauge-group instance for `SU3`, with simplicity now
+coming from `no_normal_subgroups_lie_bridge`. -/
+noncomputable instance : CompactSimpleGaugeGroup SU3 where
+  toCompactGaugeGroup := inferInstance
+  simple := inferInstance
 
 end SU3NormalSubgroupLieIdeal

@@ -5,7 +5,7 @@ import ModelWitnessCertificates
 import BridgeToClay
 import ContinuumMassGapProgram
 import QuantumMeshStructural
-import SU3
+import SU3NormalSubgroupLieIdeal
 
 open MillenniumYangMillsDefs
 open MillenniumYangMills

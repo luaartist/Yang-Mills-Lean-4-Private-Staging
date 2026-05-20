@@ -1,5 +1,6 @@
 import SU3WeightBiasCompass
 import QuantumInfinityHarness
+import SU3NormalSubgroupLieIdeal
 
 namespace SU3CompassAxiomHarness
 
@@ -8,21 +9,20 @@ open SU3WeightBiasCompass
 /-!
 # SU(3) Compass Axiom Harness
 
-This module connects three existing pieces without claiming a new proof of the
-SU(3) connected-normal-subgroup statement:
+This module connects three existing pieces to the production proof of the
+SU(3) closed connected normal-subgroup statement:
 
 * the weight/bias compass map into Gell-Mann directions,
 * the canonical quantum-infinity continuum staging harness, and
-* the current named axiom `SU3Assumptions.no_normal_subgroups`.
+* the production Lie-bridge theorem
+  `SU3NormalSubgroupLieIdeal.no_normal_subgroups_lie_bridge`.
 
-The point is dependency transparency.  Downstream code can use a theorem shaped
-around the compass/Gell-Mann harness today, and `#print axioms` will still show
-the exact remaining SU(3) theorem gap.  If the Lie-subgroup-to-Lie-ideal bridge
-is later formalized, this module should survive with the same public theorem
-names while the axiom dependency disappears.
+The point is dependency transparency. Downstream code can use a theorem shaped
+around the compass/Gell-Mann harness while the normal-subgroup conclusion is
+now supplied by the promoted Lie-ideal bridge.
 -/
 
-/-- The theorem shape supplied by the current named SU(3) axiom. -/
+/-- The theorem shape supplied by the promoted SU(3) Lie bridge. -/
 def NormalSubgroupConclusion (H : Subgroup SU3) : Prop :=
   H = ⊥ ∨ H = ⊤
 
@@ -57,7 +57,7 @@ theorem canonicalZeroCompassHarness_rayMatrix_eq
     (canonicalZeroCompassHarness anchor).rayMatrix r = rayGellMannMatrix r := by
   rfl
 
-/-- The compass harness can use the current SU(3) normal-subgroup axiom transparently. -/
+/-- The compass harness can use the promoted SU(3) normal-subgroup theorem transparently. -/
 theorem no_normal_subgroups_through_compass
     (_A : GellMannCompassInfinityHarness) :
     ∀ (H : Subgroup SU3),
@@ -65,9 +65,10 @@ theorem no_normal_subgroups_through_compass
         MillenniumYangMillsDefs.IsConnected (H : Set SU3) →
         NormalSubgroupConclusion H := by
   intro H h_normal h_closed h_connected
-  exact SU3Assumptions.no_normal_subgroups H h_normal h_closed h_connected
+  exact SU3NormalSubgroupLieIdeal.no_normal_subgroups_lie_bridge
+    H h_normal h_closed h_connected
 
-/-- Canonical zero-bias specialization of the same axiom-carrier theorem. -/
+/-- Canonical zero-bias specialization of the same Lie-bridge theorem. -/
 theorem canonicalZeroCompass_no_normal_subgroups
     (anchor : SU3Weights.Weight) :
     ∀ (H : Subgroup SU3),
