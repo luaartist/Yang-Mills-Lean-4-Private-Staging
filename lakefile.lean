@@ -67,6 +67,7 @@ lean_lib «YangMills» {
     `Phase4bZ3ScaffoldCertificate,
     `A1UniformBoundSurface,
     `A1FinitarySpectralOptions,
+    `A1ProjectedGapEndpointBridge,
     `Phase4cA1CanonicalScaffold,
     `Phase5QFTAxiomStub,
     `SpectralExclusionPort,
