@@ -10,54 +10,23 @@ It answers four practical questions.
 3. Why a green Lean build can still mean either "real proof" or "clean scaffold".
 4. What objective sign marks the transition to an actual final proof.
 
+# 0005b (Full adjoint gap): Complete, axiom-clean, Fourier-side algebraic proof, analytic PDE target marked as roadmap.
+# 0006b (Zero-mode subtraction): Complete, axiom-clean, Fourier-side algebraic proof, explicit zero-mode and nonzero mode set, repo type bridge noted.
+
 ## 1. Current File Tree
 
-The active repo currently has 32 top-level Lean modules under `src/`, plus one
-optional Lean add-on under `addons/`:
+The active repo currently has 32 top-level Lean modules under `src/`, plus one optional Lean add-on under `addons/` (see above for list).
 
-- `BridgeToClay.lean`
-- `ClayLadderSteps.lean`
-- `ContinuumMassGapProgram.lean`
-- `DirectedApproximation.lean`
-- `DirectedLimitCertificates.lean`
-- `ExploratoryGenericPrograms.lean`
-- `FiniteSigmaConstants.lean`
-- `GaussianFlowSurgery.lean`
-- `ActiveSectorHamiltonian.lean`
-- `ActiveSectorEquivalence.lean`
-- `FStopReindexWitness.lean`
-- `MassGapPackaging.lean`
-- `MassGapTheorem.lean`
-- `Millennium.lean`
-- `ModelConstants.lean`
-- `ModelWitnessCertificates.lean`
-- `OsterwalderSchraderReconstruction.lean`
-- `OsterwalderSchraderCertificates.lean`
-- `ProjectedGapCertificates.lean`
-- `ProjectionWitnessCertificates.lean`
-- `QuantumInfinityHarness.lean`
-- `Quantum.lean`
-- `QuantumFoundations.lean`
-- `QuantumMeshStructural.lean`
-- `QuantumWightman.lean`
-- `SpectralGapCertificates.lean`
-- `SU3.lean`
-- `SU3AdjointLemmas.lean`
-- `SU3ActiveRankRepresentation.lean`
-- `SubspaceReindexing.lean`
-- `WightmanVacuumCyclic.lean`
-- `YangMills.lean`
+## Attempt Status
 
-Optional add-on outside the default build path:
+- 0006a: Cartan Laplacian gap — complete, axiom-clean, documented.
+- 0006b: Zero-mode subtraction — complete, axiom-clean, Fourier-side coefficient gap proved.
+- 0005b: Full adjoint gap — complete, axiom-clean, Fourier-side coefficient gap proved.
 
-- `addons/TPHForensicsConstants.lean`
+## Documentation and Logging
 
-Current size markers:
-
-- `QuantumInfinityHarness.lean`: 551 lines
-- `ContinuumMassGapProgram.lean`: 137 lines
-- `QuantumFoundations.lean`: 136 lines
-- `QuantumWightman.lean`: 170 lines
+- All analytic objects and type bridges are now explicit in 0006b and 0005b.
+- Status and results are documented in each attempt’s README.md and result.md.
 - `WightmanVacuumCyclic.lean`: 32 lines
 - `ExploratoryGenericPrograms.lean`: 74 lines
 - `OsterwalderSchraderReconstruction.lean`: 873 lines

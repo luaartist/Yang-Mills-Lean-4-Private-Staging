@@ -24,3 +24,6 @@ The discipline:
 | 0002 | `0002_fixed_point_spectral_gap/` | Vacuum = fixed point of `G'=0`; linearise α at `G*`; read off scalar gap | see `result.md` |
 | 0004 | `0004_matrix_jacobian_gap/` | Vector G in ℝⁿ; α : Matrix; quadratic-form gap Δ = 1/10 for diag(0.1,0.2,0.3) | see `result.md` |
 | 0005 | `0005_cartan_flux_gap/` | Flux on SU(3) Cartan `Fin 2 → ℝ` ≡ `TorusAngle`; gap Δ = 0.1 (log/Cartan route) | see `result.md` |
+| 0006a | `0006a_cartan_laplacian_gap/` | Covariant Laplacian Symbol at Trivial Connection; sum of squares positivity. | see `result.md` |
+| 0006b | `0006b_zero_mode_subtract/` | Zero-mode subtraction; Fourier-side coefficient gap on the Cartan torus. | see `result.md` |
+| 0005b | `0005b_full_adjoint_gap/` | Full adjoint gap; Fourier-side coefficient gap extended to `AdjointVec` (8-torus). | see `result.md` |
