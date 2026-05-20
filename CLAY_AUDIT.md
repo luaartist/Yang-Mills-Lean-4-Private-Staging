@@ -65,8 +65,8 @@ or **OPEN** (no term exists yet).
 |-------|------|--------|---------|
 | `Q` | `∀ N, Z3TernaryInvariant N` | **OPEN** | Need concrete Z3-ternary invariants per lattice spacing |
 | `a1` | `A1PrimeMethodologyObligations Q` | **OPEN** | Needs `uniform_bound` (∀ N) and `continuum_gap` (positive subtype) |
-| `reconstruction.lift.directed_system` | `DirectedApproximationSystem` | **OPEN** | Concrete lattice system |
-| `reconstruction.lift.gaussian_projection` | `GaussianProjectionSurvival` | **OPEN** | Gaussian decay survival proof |
+| `reconstruction.lift.directed_system` | `DirectedApproximationSystem` | **PROVIDED** | `natDirectedApproximationSystem` via `natInfiniteContinuumLiftObligations` |
+| `reconstruction.lift.gaussian_projection` | `GaussianProjectionSurvival` | **PROVIDED** | `natInfiniteGaussianProjectionSurvival` via `natInfiniteContinuumLiftObligations` |
 | `reconstruction.lift.uniform_spectral_bound` | `UniformSpectralBoundSurvival` | **OPEN** | Uniform spectral bound |
 | `reconstruction.lift.osterwalder_schrader` | `OsterwalderSchraderReconstruction` | **OPEN** | OS axioms (5 fields, all `Prop`) |
 | `reconstruction.os_discharged` | proof of `allObligations` | **OPEN** | 5-way conjunction |
@@ -153,14 +153,15 @@ into `FullDouglasTransport` fields.
 ### "What must still be constructed?"
 > The proof chain is **correct and kernel-verified as conditional**: given a
 > term of type `DouglasEndpointRunSeed SU3`, the Lean kernel confirms the
-> Clay target. The term itself requires ~15 open data obligations (Section 2b),
+> Clay target. The term itself requires 13 remaining open data obligations
+> after the two nat-infinite reconstruction-lift fields supplied in Section 2b,
 > most notably:
 >
 > 1. A concrete `QuantumYangMillsTheory SU3` (Hilbert space + Wightman axioms)
-> 2. A concrete `DirectedApproximationSystem` (lattice discretisation)
-> 3. Discharged OS and Wightman obligations (OS 5-axioms + W1–W4 + gap match)
-> 4. Z3-ternary invariants with uniform gap bound
-> 5. Spectral exclusion and finite-mass bound
+> 2. Discharged OS and Wightman obligations (OS 5-axioms + W1–W4 + gap match)
+> 3. Z3-ternary invariants with uniform gap bound
+> 4. Spectral exclusion and finite-mass bound
+> 5. A1/lift gap alignment and continuum-QFT quadratic alignment
 >
 > External theorem fuel (lgt, bochner, hille-yosida, spectral-positivity) is
 > proved and transport adapters are wired, but the fuel must be connected to
