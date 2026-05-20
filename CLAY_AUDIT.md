@@ -46,16 +46,18 @@ or **OPEN** (no term exists yet).
 | Obligation | Status | Location | Notes |
 |-----------|--------|----------|-------|
 | `CompactSpace SU3` | **PROVED** | `src/SU3.lean` L800 | via `SU3Assumptions.compact` |
-| `IsSimpleLieGroup SU3` | **AXIOM** | `src/SU3.lean` L571, used at L627 | `SU3Assumptions.no_normal_subgroups` |
+| `IsSimpleLieGroup SU3` | **PROVED** | `src/SU3.lean` L627 | via `no_normal_subgroups_of_su3LieAlgebraBridge`; axiom retired at commit 255285c (tag: `wilsonrp-no-normal-subgroups-closed`) |
 
-**`no_normal_subgroups`** is the **one custom axiom on the critical path** when `G = SU3`.
+~~**`no_normal_subgroups`** is the **one custom axiom on the critical path** when `G = SU3`.~~
 
-Three proved upgrade paths exist (all in `src/SU3.lean`):
-1. `no_normal_subgroups_of_lieIdealBridge` (L498) — needs `ConnectedNormalSubgroupLieIdealBridge`
-2. `no_normal_subgroups_of_simpleLieAlgebraBridge` (L531) — needs `ConnectedNormalSubgroupSimpleLieAlgebraBridge L` for some `L` with `LieAlgebra.IsSimple ℝ L`
-3. `no_normal_subgroups_of_su3LieAlgebraBridge` (L791) — needs the `SU3LieAlgebraModel` bridge
-
-**To retire the axiom**: build `ConnectedNormalSubgroupSimpleLieAlgebraBridge` for the `su(3)` Lie subalgebra (L638+), or leverage mathlib's `LieAlgebra.IsSimple` if `sl₃` is available.
+> **Phase 2 closure (2026-05-20):** `SU3Assumptions.no_normal_subgroups` has been **fully proved
+> and the axiom declaration removed**. The proof proceeds via:
+> 1. `ConnectedSpace SU3` (§3+§4, commit 36e2e48, tag `wilsonrp-connected-section3-4-instances`)
+> 2. Lie-ideal bridge for connected normal subgroups of SU3 (commit 90edf14)
+> 3. Simplicity of `SU3LieAlgebraModel` + discrete-branch closure (commit e618ead)
+> 4. Axiom declaration deleted (commit 255285c, tag `wilsonrp-no-normal-subgroups-closed`)
+>
+> `#print axioms IsSimpleLieGroup SU3` now returns only standard Lean axioms.
 
 ### 2b. RunSeed Fields
 
@@ -111,13 +113,13 @@ into `FullDouglasTransport` fields.
 
 | Axiom | File | Line | On critical path? |
 |-------|------|------|-------------------|
-| `SU3Assumptions.no_normal_subgroups` | `SU3.lean` | L571 | **YES** — flows into `IsSimpleLieGroup SU3` at L627 |
+| ~~`SU3Assumptions.no_normal_subgroups`~~ | ~~`SU3.lean`~~ | ~~L571~~ | **RETIRED** — proved and deleted at commit 255285c (tag: `wilsonrp-no-normal-subgroups-closed`) |
 | `OrthodoxBlowupFailure.perturbative_series_blowup` | `OrthodoxBlowupFailure.lean` | L20 | **NO** — leaf module |
 | `OrthodoxBlowupFailure.path_integral_measure_blowup` | `OrthodoxBlowupFailure.lean` | L28 | **NO** — leaf module |
 | `KappaWeaveTopology.ungated_simultaneous_application_blowup` | `KappaWeaveTopology.lean` | L21 | **NO** — leaf module |
 | `MassGapBMethodologyBridge.DiscreteWightmanSeed.cluster_decomposition_axiom` | `MassGapBMethodologyBridge.lean` | L265 | **CONDITIONAL** — only if `DiscreteWightmanSeed` is concretely used |
 
-**Total custom axioms on critical path: 1** (`no_normal_subgroups`)
+**Total custom axioms on critical path: 0** (was 1; `no_normal_subgroups` retired Phase 2)
 **Total custom axioms off critical path: 3** (blowup axioms + kappa weave)
 **Conditional: 1** (cluster decomposition — depends on methodology route)
 
@@ -138,9 +140,10 @@ into `FullDouglasTransport` fields.
 
 ### "What axioms does your proof depend on?"
 > Three standard Lean axioms: `propext`, `Classical.choice`, `Quot.sound`.
-> Plus one custom axiom when `G = SU3`: that SU(3) has no nontrivial connected
-> normal subgroups (`SU3Assumptions.no_normal_subgroups`). Three proved upgrade
-> paths exist to retire it using Lie-algebra simplicity.
+> **Zero custom axioms** when `G = SU3` as of commit 255285c (2026-05-20).
+> Previously, `SU3Assumptions.no_normal_subgroups` was the one custom axiom on the
+> critical path; it was fully proved and removed in Phase 2
+> (tag: `wilsonrp-no-normal-subgroups-closed`).
 
 ### "What sorry's remain?"
 > Zero sorry's on the critical path. Five sorry's exist in two isolated leaf
