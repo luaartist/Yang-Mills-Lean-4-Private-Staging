@@ -63,7 +63,7 @@ or **OPEN** (no term exists yet).
 
 | Field | Type | Status | Blocker |
 |-------|------|--------|---------|
-| `Q` | `∀ N, Z3TernaryInvariant N` | **OPEN** | Need concrete Z3-ternary invariants per lattice spacing |
+| `Q` | `∀ N, Z3TernaryInvariant N` | **PROVIDED (scaffold)** | Phase 4b: `canonicalZ3TernaryInvariant` from a canonical zero-angle torus frame |
 | `a1` | `A1PrimeMethodologyObligations Q` | **OPEN** | Needs `uniform_bound` (∀ N) and `continuum_gap` (positive subtype) |
 | `reconstruction.lift.directed_system` | `DirectedApproximationSystem` | **PROVIDED (scaffold)** | Phase 3a: `natDirectedApproximationSystem` via `natInfiniteContinuumLiftObligations`; tag `wilsonrp-phase3-reconstruction-lift-scaffold` |
 | `reconstruction.lift.gaussian_projection` | `GaussianProjectionSurvival` | **PROVIDED (scaffold)** | Phase 3a: `natInfiniteGaussianProjectionSurvival` via `natInfiniteContinuumLiftObligations`; tag `wilsonrp-phase3-reconstruction-lift-scaffold` |
@@ -108,6 +108,14 @@ or **OPEN** (no term exists yet).
 > `MassGapBForwardChain.EndpointInputs.ofReconstructionScaffold` then keeps all
 > remaining upstream endpoint data explicit: `Q`, `a1`, gap alignment, `qft`,
 > quadratic alignment, spectral port, distinct states, and finite mass bound.
+> **Phase 4b Z3 scaffold status:** `canonicalTorusFrameSample` supplies a
+> concrete neutral `∀ N, TorusFrameSample N` family with empty links, zero
+> angles, and center-branch labels. `canonicalZ3TernaryInvariant` packages that
+> family through `mkZ3FromTorus`, and
+> `MassGapBForwardChain.EndpointInputs.ofCanonicalZ3Scaffold` carries it into
+> the endpoint `Q` slot by definitional equality. The A1-prime field remains
+> explicitly open; no analytic `uniform_bound` or continuum-gap alignment is
+> hidden by this scaffold.
 
 ### 2c. External Theorem Fuel (proved, optional future provenance)
 
