@@ -1,0 +1,8 @@
+'Attempt0005.cartan_vacuum_condition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Attempt0005.cartan_jacobian_constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Attempt0005.cartan_linearisation_about_fp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Attempt0005.archiveCartanAlpha_mulVec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Attempt0005.archive_cartan_quadratic_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Attempt0005.archive_cartan_gap_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Attempt0005.archive_cartan_gap_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Attempt0005.cartan_to_torus_angle_type_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
