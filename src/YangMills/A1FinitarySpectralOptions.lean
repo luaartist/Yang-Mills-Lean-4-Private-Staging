@@ -47,6 +47,85 @@ def toA1UniformBoundSurface (D : A1FiniteProjectionDominance Q) :
 end A1FiniteProjectionDominance
 
 /--
+Stronger route option: the `Q` family reports the checked projected Hamiltonian
+gap exactly. This is the cleanest bridge shape if the production extractor is
+meant to make `gap_value` equal to the finite projected spectral gap.
+-/
+structure A1ProjectedGapValueFamily (Q : ∀ N, Z3TernaryInvariant N) where
+  gap_value_eq_projected_gap :
+    ∀ N, (Q N).gap_value = finiteProjectedGapCertificate.gap
+
+namespace A1ProjectedGapValueFamily
+
+variable {Q : ∀ N, Z3TernaryInvariant N}
+
+/-- Exact projected-gap reporting implies the finite-projection dominance route. -/
+def toFiniteProjectionDominance (E : A1ProjectedGapValueFamily Q) :
+    A1FiniteProjectionDominance Q where
+  gap_value_dominates_projected_gap := fun N =>
+    le_of_eq (E.gap_value_eq_projected_gap N).symm
+
+/-- Exact projected-gap reporting is sufficient for the A1 uniform-bound surface. -/
+def toA1UniformBoundSurface (E : A1ProjectedGapValueFamily Q) :
+    A1UniformBoundSurface Q :=
+  E.toFiniteProjectionDominance.toA1UniformBoundSurface
+
+@[simp] theorem toFiniteProjectionDominance_gap_value_dominates_projected_gap
+    (E : A1ProjectedGapValueFamily Q) :
+    E.toFiniteProjectionDominance.gap_value_dominates_projected_gap = fun N =>
+      le_of_eq (E.gap_value_eq_projected_gap N).symm :=
+  rfl
+
+end A1ProjectedGapValueFamily
+
+/--
+Generic scalar route: any lower bound above `cFold` that is uniformly below the
+`Q` gap values closes A1. This records future routes without privileging the
+finite projected gap as the only possible transported scalar.
+-/
+structure A1ScalarLowerBoundRoute (Q : ∀ N, Z3TernaryInvariant N) where
+  lower_bound : ℝ
+  cFold_le_lower_bound : Z3Ternary.cFold ≤ lower_bound
+  lower_bound_le_gap_value : ∀ N, lower_bound ≤ (Q N).gap_value
+
+namespace A1ScalarLowerBoundRoute
+
+variable {Q : ∀ N, Z3TernaryInvariant N}
+
+/-- A scalar route supplies the A1 uniform-bound surface by transitivity. -/
+def toA1UniformBoundSurface (R : A1ScalarLowerBoundRoute Q) :
+    A1UniformBoundSurface Q where
+  uniform_bound := fun N =>
+    le_trans R.cFold_le_lower_bound (R.lower_bound_le_gap_value N)
+
+@[simp] theorem toA1UniformBoundSurface_uniform_bound
+    (R : A1ScalarLowerBoundRoute Q) :
+    R.toA1UniformBoundSurface.uniform_bound = fun N =>
+      le_trans R.cFold_le_lower_bound (R.lower_bound_le_gap_value N) :=
+  rfl
+
+end A1ScalarLowerBoundRoute
+
+/-- The finite-projection route is a scalar lower-bound route. -/
+def A1FiniteProjectionDominance.toScalarLowerBoundRoute
+    {Q : ∀ N, Z3TernaryInvariant N} (D : A1FiniteProjectionDominance Q) :
+    A1ScalarLowerBoundRoute Q where
+  lower_bound := finiteProjectedGapCertificate.gap
+  cFold_le_lower_bound := cFold_le_finiteProjectedGap
+  lower_bound_le_gap_value := D.gap_value_dominates_projected_gap
+
+/--
+The raw TPH basis witness is positive and feeds finite quadratic bounds, but it
+is smaller than `cFold`; by itself it cannot close the A1-prime fold bound.
+-/
+theorem tphBasisComputedGapWitness_lt_cFold :
+    tphBasisComputedGapWitness < Z3Ternary.cFold := by
+  rw [Z3Ternary.cFold_eq]
+  norm_num [tphBasisComputedGapWitness,
+    ModelWitnessCertificates.tphBasisComputedDeltaGapScaled,
+    ModelWitnessCertificates.tphBasisScale]
+
+/--
 Route option: an exact fold-gap family closes A1 by equality. This includes the
 Phase 4b canonical scaffold but is stated independently of that particular `Q`.
 -/
