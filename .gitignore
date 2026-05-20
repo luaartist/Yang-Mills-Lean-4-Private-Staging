@@ -43,3 +43,6 @@ docs/public-drafts/
 
 # Local exploratory TorchLean/JEPA bridge scratchpad.
 src/PointCloudBlowup.lean
+
+# Keep evidence logs inside attempts/
+!attempts/**/*.log

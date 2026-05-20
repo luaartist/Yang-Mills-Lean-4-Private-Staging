@@ -1,0 +1,6 @@
+'Attempt0001.traj_flatlines' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Attempt0001.traj_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Attempt0001.switch_always' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Attempt0001.guarded_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Attempt0001.risk_ge_100' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Attempt0001.metadata_derivative_archive_value' depends on axioms: [propext, Classical.choice, Quot.sound]
