@@ -457,6 +457,35 @@ theorem sTop_flip_invariant {N : ℕ} (S : TorusFrameSample N) :
 
 end TorusFrameSample
 
+/-- Package a torus frame sample as a finite `Z₃` invariant witness. -/
+def mkZ3FromTorus {N : ℕ}
+    (S : TorusFrameSample N) (gapValue : ℝ) (gapPos : 0 < gapValue) :
+    Z3TernaryInvariant N :=
+  TorusFrameSample.invariantWitness S gapValue gapPos
+
+/--
+Canonical neutral torus frame used only as a concrete `Q` scaffold source.
+It chooses empty links, zero angles, and the center branch at every lattice site.
+-/
+def canonicalTorusFrameSample (N : ℕ) : TorusFrameSample N where
+  links := ∅
+  angle := fun _ _ => 0
+  classify := fun _ => Branch5.center
+  sampleIndex := ⟨N⟩
+  majorRadius := 1
+  minorRadius := 0
+  point := fun _ => standardTorusChart 1 0 (fun _ => 0)
+  point_eq_chart := fun _ => rfl
+
+/-- Canonical finite-`N` `Z₃` family built from the neutral torus frame scaffold. -/
+def canonicalZ3TernaryInvariant (N : ℕ) : Z3TernaryInvariant N :=
+  mkZ3FromTorus (canonicalTorusFrameSample N) Z3Ternary.cFold Z3Ternary.cFold_pos
+
+@[simp] theorem canonicalZ3TernaryInvariant_eq_mkZ3FromTorus (N : ℕ) :
+    canonicalZ3TernaryInvariant N =
+      mkZ3FromTorus (canonicalTorusFrameSample N) Z3Ternary.cFold Z3Ternary.cFold_pos :=
+  rfl
+
 /-- Occupancy field induced by the option-1 branch fold. -/
 def branchOccupancy {N : ℕ} (B : BranchLiftData N) : Fin N → Fin 3 :=
   fun i => branchToZ3 (B.classify i)
