@@ -1,0 +1,23 @@
+# attempts/ — Lean 4 acceptance log
+
+This folder records iterative attempts to encode user research into Lean 4.
+The discipline:
+
+1. **Never delete an attempt.** Failures are data.
+2. **Each attempt is its own numbered subfolder**:
+   `NNNN_short_name/` with the files
+   - `notes.md`      — the seed (verbatim user text + theorem candidates)
+   - `Attempt.lean`  — the Lean encoding
+   - `build.log`     — verbatim `lake env lean` output
+   - `result.md`     — honest verdict: what Lean accepted, what it rejected
+2. **Continuation = versioning.** If an attempt continues, copy it forward
+   into the next number (e.g. `0001 → 0002_dynamic_flux_followup`).
+   The earlier copy stays untouched.
+3. **No claims beyond Lean's verdict.** We do not assert that Lean accepts
+   anything we have not run through `lake env lean` (or a kernel check).
+
+## Index
+
+| # | Folder | Seed | Status |
+|---|--------|------|--------|
+| 0001 | `0001_dynamic_flux_formula/` | User's `G'(t) = S − α·G(t) + ΔM + U − F` (50-step iteration, archive constants) | see `result.md` |
