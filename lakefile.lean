@@ -61,6 +61,8 @@ lean_lib «YangMills» {
     `ConnectorInteroperabilityContract,
     `Phase3ScaffoldCertificate,
     `Phase3UniformSpectralBoundScaffold,
+    `Phase3OsterwalderSchraderScaffold,
+    `Phase3WightmanLimitScaffold,
     `SpectralExclusionPort,
     `OsterwalderSchraderCertificates,
     `ModelWitnessCertificates, `ProjectionWitnessCertificates,
