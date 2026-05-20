@@ -566,7 +566,7 @@ theorem isSimple_of_lieEquiv
     exact LieAlgebra.IsSimple.non_abelian (R := ℝ) (L := L)
       ((lie_abelian_iff_equiv_lie_abelian e).mpr h)
 
-/-- SU(3) has no non-trivial connected normal subgroups.
+/-- SU(3) has no non-trivial closed connected normal subgroups.
 
   Standard reference: Helgason, "Differential Geometry, Lie Groups, and
   Symmetric Spaces" (Academic Press, 1978), Chapter VIII.  The corresponding
@@ -590,7 +590,8 @@ theorem isSimple_of_lieEquiv
   bridge is formalized, this declaration can be changed back to a theorem with
   the same statement and name. -/
 axiom no_normal_subgroups : ∀ (H : Subgroup SU3),
-    H.Normal → MillenniumYangMillsDefs.IsConnected (H : Set SU3) → H = ⊥ ∨ H = ⊤
+    H.Normal → IsClosed (H : Set SU3) →
+      MillenniumYangMillsDefs.IsConnected (H : Set SU3) → H = ⊥ ∨ H = ⊤
 
 /-- SU(3) is compact as a closed bounded subtype of the finite-dimensional matrix space. -/
 theorem compact : CompactSpace SU3 := by

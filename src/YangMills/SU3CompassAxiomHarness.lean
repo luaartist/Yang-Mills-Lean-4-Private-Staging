@@ -61,16 +61,18 @@ theorem canonicalZeroCompassHarness_rayMatrix_eq
 theorem no_normal_subgroups_through_compass
     (_A : GellMannCompassInfinityHarness) :
     ∀ (H : Subgroup SU3),
-      H.Normal → MillenniumYangMillsDefs.IsConnected (H : Set SU3) →
+      H.Normal → IsClosed (H : Set SU3) →
+        MillenniumYangMillsDefs.IsConnected (H : Set SU3) →
         NormalSubgroupConclusion H := by
-  intro H h_normal h_connected
-  exact SU3Assumptions.no_normal_subgroups H h_normal h_connected
+  intro H h_normal h_closed h_connected
+  exact SU3Assumptions.no_normal_subgroups H h_normal h_closed h_connected
 
 /-- Canonical zero-bias specialization of the same axiom-carrier theorem. -/
 theorem canonicalZeroCompass_no_normal_subgroups
     (anchor : SU3Weights.Weight) :
     ∀ (H : Subgroup SU3),
-      H.Normal → MillenniumYangMillsDefs.IsConnected (H : Set SU3) →
+      H.Normal → IsClosed (H : Set SU3) →
+        MillenniumYangMillsDefs.IsConnected (H : Set SU3) →
         NormalSubgroupConclusion H :=
   no_normal_subgroups_through_compass (canonicalZeroCompassHarness anchor)
 

@@ -15,6 +15,9 @@ the construction work for arbitrary (not-necessarily-closed) subgroups.
 * `IsTopologicalGroup SU3` is registered (via `ContinuousInv` from `star`).
 * `oneParamSubgroup X hX t : SU3` (the curve `t ↦ exp (tX)`).
 * `lieAlgebraOfSubgroup H : Set (Matrix (Fin 3) (Fin 3) ℂ)` — the carrier.
+* `lieAlgebraOfClosedSubgroup H` — the same carrier with `H` in place of
+  `H.topologicalClosure`, plus equivalence back to `lieAlgebraOfSubgroup` when
+  `H` is closed.
 * Containment in `su3LieSubalgebra`.
 * `0 ∈ L(H)` and closure under real-scalar multiplication.
 * `Ad`-invariance:  `g · X · star g ∈ L(H)` for `H ⊴ SU(3)` and `g : SU(3)`,
@@ -24,13 +27,24 @@ the construction work for arbitrary (not-necessarily-closed) subgroups.
 * Bracket closure, using the derivative of `g · Y · g⁻¹` along `g = exp(tX)`.
 * **Top reflection** (using `log_mem_su3` from `SU3Connected`):
   if `L(H) ⊇ su3LieSubalgebra` then `H.topologicalClosure = ⊤`.
+* Local exponential infrastructure at `0` and compactness of the unit sphere in
+  `SU3LieAlgebraModel`, used to isolate the remaining bottom-branch theorem.
 -/
 import SU3
 import SU3ExponentialMap
 import SU3Connected
 import SU3LieTrotter
+import Mathlib.Algebra.Order.Floor.Ring
+import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
 import Mathlib.Analysis.Calculus.Deriv.Slope
+import Mathlib.Analysis.Normed.Module.FiniteDimension
+import Mathlib.Analysis.SpecialFunctions.Complex.Log
+import Mathlib.Order.Filter.AtTopBot.Basic
 import Mathlib.Topology.Algebra.Group.Basic
+import Mathlib.Topology.Connected.Basic
+import Mathlib.Topology.MetricSpace.ProperSpace
+import Mathlib.Topology.Sequences
+import Mathlib.Topology.Separation.Connected
 
 open Matrix Complex MillenniumYangMillsDefs
 open NormedSpace
@@ -155,6 +169,66 @@ lemma mem_lieAlgebraOfSubgroup_iff {H : Subgroup SU3}
 lemma lieAlgebraOfSubgroup_subset_su3 (H : Subgroup SU3) :
     lieAlgebraOfSubgroup H ⊆ (su3LieSubalgebra : Set (Matrix (Fin 3) (Fin 3) ℂ)) :=
   fun _ hX => hX.1
+
+/-- Closed-subgroup variant of `lieAlgebraOfSubgroup`: the one-parameter
+subgroup is required to lie in `H` itself rather than in `H.topologicalClosure`.
+
+This is the natural carrier for the closed-subgroup Lie correspondence.  The
+closure-based carrier remains the default because it is available for arbitrary
+algebraic subgroups. -/
+def lieAlgebraOfClosedSubgroup (H : Subgroup SU3) : Set (Matrix (Fin 3) (Fin 3) ℂ) :=
+  { X | ∃ hX : X ∈ su3LieSubalgebra,
+        ∀ t : ℝ, oneParamSubgroup X hX t ∈ H }
+
+lemma mem_lieAlgebraOfClosedSubgroup_iff {H : Subgroup SU3}
+    (X : Matrix (Fin 3) (Fin 3) ℂ) :
+    X ∈ lieAlgebraOfClosedSubgroup H ↔
+      ∃ hX : X ∈ su3LieSubalgebra,
+        ∀ t : ℝ, oneParamSubgroup X hX t ∈ H := Iff.rfl
+
+lemma lieAlgebraOfClosedSubgroup_subset_su3 (H : Subgroup SU3) :
+    lieAlgebraOfClosedSubgroup H ⊆
+      (su3LieSubalgebra : Set (Matrix (Fin 3) (Fin 3) ℂ)) :=
+  fun _ hX => hX.1
+
+/-- The closed-subgroup carrier maps into the closure-based carrier for every
+subgroup. -/
+lemma lieAlgebraOfClosedSubgroup_subset_lieAlgebraOfSubgroup (H : Subgroup SU3) :
+    lieAlgebraOfClosedSubgroup H ⊆ lieAlgebraOfSubgroup H := by
+  intro X hX
+  rcases hX with ⟨hX_su3, hX_oneParam⟩
+  refine ⟨hX_su3, ?_⟩
+  intro t
+  simpa [Subgroup.topologicalClosure_coe] using
+    (subset_closure (hX_oneParam t) :
+      oneParamSubgroup X hX_su3 t ∈ closure (H : Set SU3))
+
+/-- If `H` is closed, the closure-based carrier maps back into the
+closed-subgroup carrier. -/
+lemma lieAlgebraOfSubgroup_subset_lieAlgebraOfClosedSubgroup_of_isClosed
+    (H : Subgroup SU3) (h_closed : IsClosed (H : Set SU3)) :
+    lieAlgebraOfSubgroup H ⊆ lieAlgebraOfClosedSubgroup H := by
+  intro X hX
+  rcases hX with ⟨hX_su3, hX_oneParam⟩
+  refine ⟨hX_su3, ?_⟩
+  intro t
+  have ht : oneParamSubgroup X hX_su3 t ∈ closure (H : Set SU3) := by
+    rw [← Subgroup.topologicalClosure_coe]
+    exact hX_oneParam t
+  change oneParamSubgroup X hX_su3 t ∈ (H : Set SU3)
+  exact h_closed.closure_eq ▸ ht
+
+/-- For closed subgroups, the closure-based and closed one-parameter carriers
+are equal. -/
+theorem lieAlgebraOfSubgroup_eq_lieAlgebraOfClosedSubgroup_of_isClosed
+    (H : Subgroup SU3) (h_closed : IsClosed (H : Set SU3)) :
+    lieAlgebraOfSubgroup H = lieAlgebraOfClosedSubgroup H := by
+  ext X
+  constructor
+  · intro hX
+    exact lieAlgebraOfSubgroup_subset_lieAlgebraOfClosedSubgroup_of_isClosed H h_closed hX
+  · intro hX
+    exact lieAlgebraOfClosedSubgroup_subset_lieAlgebraOfSubgroup H hX
 
 /-! ### §4 — Zero and real-scalar closure -/
 
@@ -565,7 +639,725 @@ noncomputable def lieIdealOfNormalConnectedSubgroup
     LieIdeal ℝ su3LieSubalgebra :=
   lieIdealOfNormalSubgroup H
 
-/-! ### §6 — Top reflection via `log_mem_su3` -/
+/-- Membership in the normal-subgroup Lie ideal is membership in the
+closure-based carrier, retyped to `su3LieSubalgebra`. -/
+theorem mem_lieIdealOfNormalSubgroup_iff {H : Subgroup SU3} [H.Normal]
+    (Z : su3LieSubalgebra) :
+    Z ∈ lieIdealOfNormalSubgroup H ↔
+      (Z : Matrix (Fin 3) (Fin 3) ℂ) ∈ lieAlgebraOfSubgroup H :=
+  Iff.rfl
+
+/-- For closed normal subgroups, the existing normal-subgroup Lie ideal has the
+closed one-parameter carrier. -/
+theorem mem_lieIdealOfNormalSubgroup_iff_closed_of_isClosed
+    {H : Subgroup SU3} [H.Normal] (h_closed : IsClosed (H : Set SU3))
+    (Z : su3LieSubalgebra) :
+    Z ∈ lieIdealOfNormalSubgroup H ↔
+      (Z : Matrix (Fin 3) (Fin 3) ℂ) ∈ lieAlgebraOfClosedSubgroup H := by
+  change (Z : Matrix (Fin 3) (Fin 3) ℂ) ∈ lieAlgebraOfSubgroup H ↔
+    (Z : Matrix (Fin 3) (Fin 3) ℂ) ∈ lieAlgebraOfClosedSubgroup H
+  rw [lieAlgebraOfSubgroup_eq_lieAlgebraOfClosedSubgroup_of_isClosed H h_closed]
+
+/-- Closed-carrier view of `lieIdealOfNormalConnectedSubgroup`. -/
+theorem mem_lieIdealOfNormalConnectedSubgroup_iff_closed_of_isClosed
+    {H : Subgroup SU3} [H.Normal] (h_closed : IsClosed (H : Set SU3))
+    (h_connected : MillenniumYangMillsDefs.IsConnected (H : Set SU3))
+    (Z : su3LieSubalgebra) :
+    Z ∈ lieIdealOfNormalConnectedSubgroup H h_connected ↔
+      (Z : Matrix (Fin 3) (Fin 3) ℂ) ∈ lieAlgebraOfClosedSubgroup H := by
+  simpa [lieIdealOfNormalConnectedSubgroup] using
+    mem_lieIdealOfNormalSubgroup_iff_closed_of_isClosed (H := H) h_closed Z
+
+/-! ### §6 — Closure support for normal connected subgroups -/
+
+/-- Convert the project-local connectedness predicate to Mathlib's `IsConnected`. -/
+theorem mathlib_isConnected_of_millennium {X : Type} [TopologicalSpace X]
+    {S : Set X} (hS : MillenniumYangMillsDefs.IsConnected S) :
+    _root_.IsConnected S := by
+  refine ⟨hS.1, ?_⟩
+  intro U V hU hV hsub hSU hSV
+  have hSU_ne : S ∩ U ≠ ∅ := hSU.ne_empty
+  have hSV_ne : S ∩ V ≠ ∅ := hSV.ne_empty
+  have hSUV_ne : S ∩ U ∩ V ≠ ∅ := hS.2 U V hU hV hsub hSU_ne hSV_ne
+  rcases Set.nonempty_iff_ne_empty.mpr hSUV_ne with ⟨x, hx⟩
+  rcases hx with ⟨⟨hxS, hxU⟩, hxV⟩
+  exact ⟨x, hxS, hxU, hxV⟩
+
+/-- Convert Mathlib's `IsConnected` to the project-local connectedness predicate. -/
+theorem millennium_isConnected_of_mathlib {X : Type} [TopologicalSpace X]
+    {S : Set X} (hS : _root_.IsConnected S) :
+    MillenniumYangMillsDefs.IsConnected S := by
+  refine ⟨hS.1, ?_⟩
+  intro U V hU hV hsub hSU_ne hSV_ne
+  have hSU : (S ∩ U).Nonempty := Set.nonempty_iff_ne_empty.mpr hSU_ne
+  have hSV : (S ∩ V).Nonempty := Set.nonempty_iff_ne_empty.mpr hSV_ne
+  have hSUV : (S ∩ (U ∩ V)).Nonempty := hS.2 U V hU hV hsub hSU hSV
+  exact Set.nonempty_iff_ne_empty.mp <| by
+    rcases hSUV with ⟨x, hxS, hxU, hxV⟩
+    exact ⟨x, ⟨⟨hxS, hxU⟩, hxV⟩⟩
+
+/-- The topological closure of a project-connected subgroup is project-connected. -/
+theorem topologicalClosure_connected_of_connected {H : Subgroup SU3}
+    (h_connected : MillenniumYangMillsDefs.IsConnected (H : Set SU3)) :
+    MillenniumYangMillsDefs.IsConnected (H.topologicalClosure : Set SU3) := by
+  have h_math : _root_.IsConnected (H : Set SU3) :=
+    mathlib_isConnected_of_millennium h_connected
+  have h_closure : _root_.IsConnected (closure (H : Set SU3)) := h_math.closure
+  exact millennium_isConnected_of_mathlib <| by
+    simpa [Subgroup.topologicalClosure_coe] using h_closure
+
+/-- The closure of a normal connected subgroup is closed, normal, and connected.
+
+This records the exact Mathlib-supported closure route. It does not say that
+`H` itself is closed. -/
+theorem topologicalClosure_closed_normal_connected {H : Subgroup SU3} [H.Normal]
+    (h_connected : MillenniumYangMillsDefs.IsConnected (H : Set SU3)) :
+    IsClosed (H.topologicalClosure : Set SU3) ∧
+      (H.topologicalClosure).Normal ∧
+      MillenniumYangMillsDefs.IsConnected (H.topologicalClosure : Set SU3) := by
+  exact ⟨Subgroup.isClosed_topologicalClosure H,
+    Subgroup.is_normal_topologicalClosure H,
+    topologicalClosure_connected_of_connected h_connected⟩
+
+/-- SU(3) is compact as a topological space; equivalently, its whole carrier is compact. -/
+theorem su3_isCompact_univ : IsCompact (Set.univ : Set SU3) :=
+  CompactSpace.isCompact_univ
+
+/-! ### §7 — Local exponential and compact unit sphere support -/
+
+abbrev SU3Matrix := Matrix (Fin 3) (Fin 3) ℂ
+
+noncomputable instance instNormedSpaceSU3LieAlgebraModel : NormedSpace ℝ SU3LieAlgebraModel where
+  norm_smul_le r X := by
+    simpa using (norm_smul_le (r : ℂ) (X : SU3Matrix))
+
+/-- The ambient matrix exponential has invertible strict derivative at `0`. -/
+lemma ambient_exp_hasStrictFDerivAt_zero :
+    HasStrictFDerivAt (fun X : SU3Matrix => NormedSpace.exp X)
+      ((ContinuousLinearEquiv.refl ℝ SU3Matrix : SU3Matrix ≃L[ℝ] SU3Matrix) :
+        SU3Matrix →L[ℝ] SU3Matrix) 0 := by
+  simpa using (hasStrictFDerivAt_exp_zero (𝕂 := ℝ) (𝔸 := SU3Matrix))
+
+/-- The local chart supplied by the inverse function theorem for ambient matrix exp at `0`. -/
+noncomputable def ambientExpLocalChart : OpenPartialHomeomorph SU3Matrix SU3Matrix :=
+  ambient_exp_hasStrictFDerivAt_zero.toOpenPartialHomeomorph
+    (fun X : SU3Matrix => NormedSpace.exp X)
+
+/-- The local inverse to ambient matrix exp near `1`. -/
+noncomputable def ambientExpLocalInverse : SU3Matrix → SU3Matrix :=
+  ambient_exp_hasStrictFDerivAt_zero.localInverse
+    (fun X : SU3Matrix => NormedSpace.exp X) (ContinuousLinearEquiv.refl ℝ SU3Matrix) 0
+
+lemma ambient_exp_eventually_left_inverse :
+    ∀ᶠ X in 𝓝 (0 : SU3Matrix), ambientExpLocalInverse (NormedSpace.exp X) = X := by
+  simpa [ambientExpLocalInverse] using
+    ambient_exp_hasStrictFDerivAt_zero.eventually_left_inverse
+
+lemma zero_mem_ambientExpLocalChart_source :
+    (0 : SU3Matrix) ∈ ambientExpLocalChart.source := by
+  simpa [ambientExpLocalChart] using
+    ambient_exp_hasStrictFDerivAt_zero.mem_toOpenPartialHomeomorph_source
+
+lemma ambientExpLocalChart_open_source : IsOpen ambientExpLocalChart.source :=
+  ambientExpLocalChart.open_source
+
+lemma ambient_exp_injOn_source :
+    Set.InjOn (fun X : SU3Matrix => NormedSpace.exp X) ambientExpLocalChart.source := by
+  simpa [ambientExpLocalChart] using ambientExpLocalChart.injOn
+
+lemma one_mem_ambientExpLocalChart_target :
+    (1 : SU3Matrix) ∈ ambientExpLocalChart.target := by
+  simpa [ambientExpLocalChart, NormedSpace.exp_zero] using
+    ambient_exp_hasStrictFDerivAt_zero.image_mem_toOpenPartialHomeomorph_target
+
+lemma seq_matrix_tendsto_one
+    (seq : ℕ → SU3)
+    (hseq_lim : Filter.Tendsto seq Filter.atTop (nhds 1)) :
+    Filter.Tendsto (fun n => ((seq n : SU3) : SU3Matrix))
+      Filter.atTop (nhds (1 : SU3Matrix)) := by
+  have hcoe : Filter.Tendsto (fun n => ((seq n : SU3) : SU3Matrix))
+      Filter.atTop (nhds (((1 : SU3) : SU3Matrix))) :=
+    (continuous_subtype_val.tendsto (1 : SU3)).comp hseq_lim
+  simpa using hcoe
+
+lemma eventually_seq_matrix_mem_ambientExp_target
+    (seq : ℕ → SU3)
+    (hseq_lim : Filter.Tendsto seq Filter.atTop (nhds 1)) :
+    ∀ᶠ n in Filter.atTop,
+      ((seq n : SU3) : SU3Matrix) ∈ ambientExpLocalChart.target := by
+  exact (seq_matrix_tendsto_one seq hseq_lim).eventually
+    (ambientExpLocalChart.open_target.mem_nhds one_mem_ambientExpLocalChart_target)
+
+lemma ambient_inverse_mem_source_of_target
+    {Y : SU3Matrix} (hY : Y ∈ ambientExpLocalChart.target) :
+    ambientExpLocalInverse Y ∈ ambientExpLocalChart.source := by
+  have hsource : ambientExpLocalChart.symm Y ∈ ambientExpLocalChart.symm.target :=
+    ambientExpLocalChart.symm.map_source hY
+  simpa [ambientExpLocalInverse, ambientExpLocalChart] using hsource
+
+lemma eventually_ambient_inverse_mem_source
+    (seq : ℕ → SU3)
+    (hseq_lim : Filter.Tendsto seq Filter.atTop (nhds 1)) :
+    ∀ᶠ n in Filter.atTop,
+      ambientExpLocalInverse (((seq n : SU3) : SU3Matrix)) ∈ ambientExpLocalChart.source := by
+  exact (eventually_seq_matrix_mem_ambientExp_target seq hseq_lim).mono
+    (fun _n hn => ambient_inverse_mem_source_of_target hn)
+
+lemma ambient_inverse_seq_tendsto_zero
+    (seq : ℕ → SU3)
+    (hseq_lim : Filter.Tendsto seq Filter.atTop (nhds 1)) :
+    Filter.Tendsto
+      (fun n => ambientExpLocalInverse (((seq n : SU3) : SU3Matrix)))
+      Filter.atTop (nhds (0 : SU3Matrix)) := by
+  have hinv : Filter.Tendsto ambientExpLocalInverse
+      (nhds (1 : SU3Matrix)) (nhds (0 : SU3Matrix)) := by
+    simpa [ambientExpLocalInverse, NormedSpace.exp_zero] using
+      ambient_exp_hasStrictFDerivAt_zero.localInverse_tendsto
+  exact hinv.comp (seq_matrix_tendsto_one seq hseq_lim)
+
+lemma eventually_star_ambient_inverse_mem_source
+    (seq : ℕ → SU3)
+    (hseq_lim : Filter.Tendsto seq Filter.atTop (nhds 1)) :
+    ∀ᶠ n in Filter.atTop,
+      star (ambientExpLocalInverse (((seq n : SU3) : SU3Matrix))) ∈
+        ambientExpLocalChart.source := by
+  have hstar_tendsto : Filter.Tendsto
+      (fun n => star (ambientExpLocalInverse (((seq n : SU3) : SU3Matrix))))
+      Filter.atTop (nhds (0 : SU3Matrix)) := by
+    simpa using
+      (continuous_star.tendsto (0 : SU3Matrix)).comp
+        (ambient_inverse_seq_tendsto_zero seq hseq_lim)
+  exact hstar_tendsto.eventually
+    (ambientExpLocalChart_open_source.mem_nhds zero_mem_ambientExpLocalChart_source)
+
+lemma eventually_neg_ambient_inverse_mem_source
+    (seq : ℕ → SU3)
+    (hseq_lim : Filter.Tendsto seq Filter.atTop (nhds 1)) :
+    ∀ᶠ n in Filter.atTop,
+      -ambientExpLocalInverse (((seq n : SU3) : SU3Matrix)) ∈
+        ambientExpLocalChart.source := by
+  have hneg_tendsto : Filter.Tendsto
+      (fun n => -ambientExpLocalInverse (((seq n : SU3) : SU3Matrix)))
+      Filter.atTop (nhds (0 : SU3Matrix)) := by
+    simpa using
+      (continuous_neg.tendsto (0 : SU3Matrix)).comp
+        (ambient_inverse_seq_tendsto_zero seq hseq_lim)
+  exact hneg_tendsto.eventually
+    (ambientExpLocalChart_open_source.mem_nhds zero_mem_ambientExpLocalChart_source)
+
+lemma eventually_exp_ambient_inverse_seq_eq_seq_matrix
+    (seq : ℕ → SU3)
+    (hseq_lim : Filter.Tendsto seq Filter.atTop (nhds 1)) :
+    ∀ᶠ n in Filter.atTop,
+      NormedSpace.exp (ambientExpLocalInverse (((seq n : SU3) : SU3Matrix))) =
+        ((seq n : SU3) : SU3Matrix) := by
+  have hright : ∀ᶠ Y in nhds (1 : SU3Matrix),
+      NormedSpace.exp (ambientExpLocalInverse Y) = Y := by
+    simpa [ambientExpLocalInverse, NormedSpace.exp_zero] using
+      ambient_exp_hasStrictFDerivAt_zero.eventually_right_inverse
+  exact (seq_matrix_tendsto_one seq hseq_lim).eventually hright
+
+lemma exp_star_eq_exp_neg_of_exp_eq_su3
+    (g : SU3) (Z : SU3Matrix)
+    (hZ : NormedSpace.exp Z = (g : SU3Matrix)) :
+    NormedSpace.exp (star Z) = NormedSpace.exp (-Z) := by
+  calc
+    NormedSpace.exp (star Z)
+        = star (NormedSpace.exp Z) := by
+            simpa [Matrix.star_eq_conjTranspose] using
+              (Matrix.exp_conjTranspose (A := Z))
+    _ = star (g : SU3Matrix) := by rw [hZ]
+    _ = ((g : SU3Matrix))⁻¹ := (coe_inv_eq_star g).symm
+    _ = (NormedSpace.exp Z)⁻¹ := by rw [hZ]
+    _ = NormedSpace.exp (-Z) := (Matrix.exp_neg Z).symm
+
+lemma eventually_ambientLocalLog_skew_of_seq
+    (seq : ℕ → SU3)
+    (hseq_lim : Filter.Tendsto seq Filter.atTop (nhds 1)) :
+    ∀ᶠ n in Filter.atTop,
+      star (ambientExpLocalInverse (((seq n : SU3) : SU3Matrix))) =
+        -ambientExpLocalInverse (((seq n : SU3) : SU3Matrix)) := by
+  filter_upwards
+    [eventually_star_ambient_inverse_mem_source seq hseq_lim,
+     eventually_neg_ambient_inverse_mem_source seq hseq_lim,
+     eventually_exp_ambient_inverse_seq_eq_seq_matrix seq hseq_lim]
+    with n hstar_source hneg_source hExp
+  exact ambient_exp_injOn_source hstar_source hneg_source
+    (exp_star_eq_exp_neg_of_exp_eq_su3 (seq n)
+      (ambientExpLocalInverse (((seq n : SU3) : SU3Matrix))) hExp)
+
+lemma det_exp_eq_exp_trace_of_skew
+    (X : SU3Matrix) (hSkew : star X = -X) :
+    (NormedSpace.exp X).det = NormedSpace.exp X.trace := by
+  have hSkew' : Xᴴ = -X := by
+    simpa [Matrix.star_eq_conjTranspose] using hSkew
+  have hH : (-Complex.I • X).IsHermitian :=
+    SU3ExponentialMap.negI_smul_isHermitian_of_skew X hSkew'
+  rw [SU3ExponentialMap.exp_X_conj X hH]
+  rw [SU3ExponentialMap.exp_diag_X X hH]
+  rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_diagonal]
+  have hUU :
+      (SU3ExponentialMap.specU X hH).det *
+        (star hH.eigenvectorUnitary : SU3Matrix).det = 1 := by
+    rw [← Matrix.det_mul, SU3ExponentialMap.specU_mul_star X hH, Matrix.det_one]
+  rw [show
+        (SU3ExponentialMap.specU X hH).det *
+          (∏ i : Fin 3, NormedSpace.exp (Complex.I *
+            (SU3ExponentialMap.specEigs X hH i : ℂ))) *
+          (star hH.eigenvectorUnitary : SU3Matrix).det
+        = ((SU3ExponentialMap.specU X hH).det *
+            (star hH.eigenvectorUnitary : SU3Matrix).det) *
+          (∏ i : Fin 3, NormedSpace.exp (Complex.I *
+            (SU3ExponentialMap.specEigs X hH i : ℂ))) from by ring]
+  rw [hUU, one_mul]
+  rw [SU3ExponentialMap.prod_exp_eq_exp_sum,
+      SU3ExponentialMap.sum_smul_eq_smul_sum]
+  have hTrace :
+      X.trace = Complex.I *
+        (∑ i : Fin 3, (SU3ExponentialMap.specEigs X hH i : ℂ)) := by
+    have hSpec := SU3ExponentialMap.trace_negI_smul_eq_sum_eigen X hH
+    have hTraceS : (-Complex.I • X).trace = -Complex.I * X.trace := by
+      rw [Matrix.trace_smul]
+      ring
+    rw [hTraceS] at hSpec
+    have hRecover : Complex.I * (-Complex.I * X.trace) = X.trace := by
+      calc
+        Complex.I * (-Complex.I * X.trace) = (Complex.I * -Complex.I) * X.trace := by ring
+        _ = 1 * X.trace := by rw [mul_neg, Complex.I_mul_I, neg_neg]
+        _ = X.trace := by rw [one_mul]
+    calc
+      X.trace = Complex.I * (-Complex.I * X.trace) := hRecover.symm
+      _ = Complex.I *
+          (∑ i : Fin 3, (SU3ExponentialMap.specEigs X hH i : ℂ)) := by rw [hSpec]
+  rw [hTrace]
+
+lemma exp_trace_eq_one_of_exp_eq_su3
+    (g : SU3) (Z : SU3Matrix)
+    (hSkew : star Z = -Z)
+    (hZ : NormedSpace.exp Z = (g : SU3Matrix)) :
+    NormedSpace.exp Z.trace = 1 := by
+  have hdetTrace := det_exp_eq_exp_trace_of_skew Z hSkew
+  have hdetG : (g : SU3Matrix).det = 1 := SU3Connected.SU3.det_eq_one g
+  rw [hZ, hdetG] at hdetTrace
+  exact hdetTrace.symm
+
+lemma complex_exp_eq_one_of_normed_exp_eq_one {z : ℂ}
+    (hz : NormedSpace.exp z = 1) : Complex.exp z = 1 := by
+  rwa [Complex.exp_eq_exp_ℂ]
+
+lemma complex_exp_eq_one_near_zero {z : ℂ}
+    (hzExp : NormedSpace.exp z = 1)
+    (hzImLower : -Real.pi < z.im)
+    (hzImUpper : z.im ≤ Real.pi) :
+    z = 0 := by
+  have hzExpC : Complex.exp z = Complex.exp 0 := by
+    rw [Complex.exp_zero]
+    exact complex_exp_eq_one_of_normed_exp_eq_one hzExp
+  have hzeroLower : -Real.pi < (0 : ℂ).im := by
+    simp
+    linarith [Real.pi_pos]
+  have hzeroUpper : (0 : ℂ).im ≤ Real.pi := by
+    simp
+    linarith [Real.pi_pos]
+  exact Complex.exp_inj_of_neg_pi_lt_of_le_pi
+    hzImLower hzImUpper hzeroLower hzeroUpper hzExpC
+
+lemma trace_ambient_inverse_seq_tendsto_zero
+    (seq : ℕ → SU3)
+    (hseq_lim : Filter.Tendsto seq Filter.atTop (nhds 1)) :
+    Filter.Tendsto
+      (fun n => Matrix.trace (ambientExpLocalInverse (((seq n : SU3) : SU3Matrix))))
+      Filter.atTop (nhds (0 : ℂ)) := by
+  have hcont : Continuous fun X : SU3Matrix => Matrix.trace X := by
+    simpa using (continuous_id.matrix_trace : Continuous fun X : SU3Matrix => Matrix.trace X)
+  simpa using hcont.tendsto (0 : SU3Matrix) |>.comp
+    (ambient_inverse_seq_tendsto_zero seq hseq_lim)
+
+lemma eventually_trace_im_in_exp_strip_of_seq
+    (seq : ℕ → SU3)
+    (hseq_lim : Filter.Tendsto seq Filter.atTop (nhds 1)) :
+    ∀ᶠ n in Filter.atTop,
+      -Real.pi < (Matrix.trace
+        (ambientExpLocalInverse (((seq n : SU3) : SU3Matrix)))).im ∧
+      (Matrix.trace
+        (ambientExpLocalInverse (((seq n : SU3) : SU3Matrix)))).im ≤ Real.pi := by
+  have him_tendsto : Filter.Tendsto
+      (fun n => (Matrix.trace
+        (ambientExpLocalInverse (((seq n : SU3) : SU3Matrix)))).im)
+      Filter.atTop (nhds (0 : ℝ)) := by
+    simpa using (continuous_im.tendsto (0 : ℂ)).comp
+      (trace_ambient_inverse_seq_tendsto_zero seq hseq_lim)
+  exact (him_tendsto.eventually
+    (isOpen_Ioo.mem_nhds ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩)).mono
+    (fun _ hn => ⟨hn.1, hn.2.le⟩)
+
+lemma eventually_ambientLocalLog_trace_zero_of_seq
+    (seq : ℕ → SU3)
+    (hseq_lim : Filter.Tendsto seq Filter.atTop (nhds 1)) :
+    ∀ᶠ n in Filter.atTop,
+      Matrix.trace (ambientExpLocalInverse (((seq n : SU3) : SU3Matrix))) = 0 := by
+  filter_upwards
+    [eventually_ambientLocalLog_skew_of_seq seq hseq_lim,
+     eventually_exp_ambient_inverse_seq_eq_seq_matrix seq hseq_lim,
+     eventually_trace_im_in_exp_strip_of_seq seq hseq_lim]
+    with n hSkew hExp hStrip
+  exact complex_exp_eq_one_near_zero
+    (exp_trace_eq_one_of_exp_eq_su3 (seq n)
+      (ambientExpLocalInverse (((seq n : SU3) : SU3Matrix))) hSkew hExp)
+    hStrip.1 hStrip.2
+
+lemma eventually_ambientLocalLog_mem_su3LieSubalgebra_of_seq
+    (seq : ℕ → SU3)
+    (hseq_lim : Filter.Tendsto seq Filter.atTop (nhds 1)) :
+    ∀ᶠ n in Filter.atTop,
+      ambientExpLocalInverse (((seq n : SU3) : SU3Matrix)) ∈ su3LieSubalgebra := by
+  filter_upwards
+    [eventually_ambientLocalLog_skew_of_seq seq hseq_lim,
+     eventually_ambientLocalLog_trace_zero_of_seq seq hseq_lim]
+    with n hSkew hTrace
+  exact (mem_su3LieSubalgebra_iff _).mpr
+    ⟨by simpa [Matrix.star_eq_conjTranspose] using hSkew, hTrace⟩
+
+/-- The one-parameter exponential map at time `1`, typed on the concrete `su(3)` model. -/
+noncomputable def localExpToSU3 (X : SU3LieAlgebraModel) : SU3 :=
+  oneParamSubgroup (X : SU3Matrix) X.property 1
+
+/-- The source neighborhood in `su(3)` inherited from the ambient local exp chart. -/
+def su3LieExpSource : Set SU3LieAlgebraModel :=
+  { X | (X : SU3Matrix) ∈ ambientExpLocalChart.source }
+
+lemma zero_mem_su3LieExpSource : (0 : SU3LieAlgebraModel) ∈ su3LieExpSource := by
+  simpa [su3LieExpSource] using zero_mem_ambientExpLocalChart_source
+
+lemma su3LieExpSource_mem_nhds_zero : su3LieExpSource ∈ 𝓝 (0 : SU3LieAlgebraModel) := by
+  change Subtype.val ⁻¹' ambientExpLocalChart.source ∈ 𝓝 (0 : SU3LieAlgebraModel)
+  exact continuous_subtype_val.continuousAt
+    (ambientExpLocalChart_open_source.mem_nhds zero_mem_ambientExpLocalChart_source)
+
+lemma localExpToSU3_injOn_su3LieExpSource : Set.InjOn localExpToSU3 su3LieExpSource := by
+  intro X hX Y hY hXY
+  apply Subtype.ext
+  have hmat : NormedSpace.exp (X : SU3Matrix) = NormedSpace.exp (Y : SU3Matrix) := by
+    have hval := congrArg Subtype.val hXY
+    simpa [localExpToSU3, oneParamSubgroup] using hval
+  exact ambient_exp_injOn_source hX hY hmat
+
+lemma su3LieAlgebraModel_properSpace : ProperSpace SU3LieAlgebraModel := by
+  exact FiniteDimensional.proper ℝ SU3LieAlgebraModel
+
+lemma su3LieAlgebraModel_unitSphere_compact :
+    IsCompact (Metric.sphere (0 : SU3LieAlgebraModel) 1) := by
+  haveI : ProperSpace SU3LieAlgebraModel := su3LieAlgebraModel_properSpace
+  exact isCompact_sphere (0 : SU3LieAlgebraModel) 1
+
+lemma su3LieAlgebraModel_unit_norm_set_eq_sphere :
+    { X : SU3LieAlgebraModel | ‖X‖ = (1 : ℝ) } =
+      Metric.sphere (0 : SU3LieAlgebraModel) 1 := by
+  ext X
+  simp [Metric.sphere, dist_eq_norm]
+
+lemma su3LieAlgebraModel_unit_norm_set_compact :
+    IsCompact { X : SU3LieAlgebraModel | ‖X‖ = (1 : ℝ) } := by
+  rw [su3LieAlgebraModel_unit_norm_set_eq_sphere]
+  exact su3LieAlgebraModel_unitSphere_compact
+
+lemma unit_norm_sequence_has_convergent_subsequence
+    (Y : ℕ → SU3LieAlgebraModel)
+    (hY : ∀ n, ‖Y n‖ = (1 : ℝ)) :
+    ∃ X : SU3LieAlgebraModel,
+      ‖X‖ = (1 : ℝ) ∧
+        ∃ φ : ℕ → ℕ, StrictMono φ ∧
+          Filter.Tendsto (fun k => Y (φ k)) Filter.atTop (nhds X) := by
+  obtain ⟨X, hX, φ, hφ, hlim⟩ :=
+    su3LieAlgebraModel_unit_norm_set_compact.tendsto_subseq
+      (x := Y) (fun n => hY n)
+  exact ⟨X, hX, φ, hφ, hlim⟩
+
+lemma unit_norm_limit_ne_zero
+    {X : SU3LieAlgebraModel} (hX : ‖X‖ = (1 : ℝ)) : X ≠ 0 := by
+  intro hzero
+  have : ‖X‖ = (0 : ℝ) := by simp [hzero]
+  linarith
+
+lemma norm_inv_norm_smul_eq_one
+    {X : SU3LieAlgebraModel} (hX : X ≠ 0) :
+    ‖(‖X‖⁻¹ : ℝ) • X‖ = (1 : ℝ) := by
+  have hnorm_pos : 0 < ‖X‖ := norm_pos_iff.mpr hX
+  rw [norm_smul]
+  rw [Real.norm_eq_abs, abs_of_nonneg (inv_nonneg.mpr hnorm_pos.le)]
+  exact inv_mul_cancel₀ hnorm_pos.ne'
+
+/-! ### §7.5 — Bottom-branch arithmetic support -/
+
+/-- Integer multiples of a positive real `b` can approximate `t` from below
+with error at most `b`, using the floor of `t / b`. -/
+lemma floor_mul_error_bound (t b : ℝ) (hb : 0 < b) :
+    |((⌊t / b⌋ : ℤ) : ℝ) * b - t| ≤ b := by
+  have hfloor : ((⌊t / b⌋ : ℤ) : ℝ) ≤ t / b := Int.floor_le (t / b)
+  have hlt : t / b < ((⌊t / b⌋ : ℤ) : ℝ) + 1 := Int.lt_floor_add_one (t / b)
+  have hnonneg : 0 ≤ t - ((⌊t / b⌋ : ℤ) : ℝ) * b := by
+    have hmul := mul_le_mul_of_nonneg_right hfloor hb.le
+    have hle : ((⌊t / b⌋ : ℤ) : ℝ) * b ≤ t := by
+      simpa [div_mul_cancel₀ t hb.ne'] using hmul
+    linarith
+  have hle_bound : t - ((⌊t / b⌋ : ℤ) : ℝ) * b ≤ b := by
+    have hmul := mul_lt_mul_of_pos_right hlt hb
+    have hlt' : t < (((⌊t / b⌋ : ℤ) : ℝ) + 1) * b := by
+      simpa [div_mul_cancel₀ t hb.ne'] using hmul
+    linarith
+  calc
+    |((⌊t / b⌋ : ℤ) : ℝ) * b - t| = |t - ((⌊t / b⌋ : ℤ) : ℝ) * b| :=
+      abs_sub_comm _ _
+    _ = t - ((⌊t / b⌋ : ℤ) : ℝ) * b := abs_of_nonneg hnonneg
+    _ ≤ b := hle_bound
+
+theorem exists_int_multiples_tendsto
+    (t : ℝ) (a : ℕ → ℝ) (ha : Filter.Tendsto a Filter.atTop (𝓝 0))
+    (ha_pos : ∀ n, 0 < a n) :
+    ∃ m : ℕ → ℤ,
+      Filter.Tendsto (fun n => (m n : ℝ) * a n) Filter.atTop (𝓝 t) := by
+  refine ⟨fun n => ⌊t / a n⌋, ?_⟩
+  have hbound : ∀ n,
+      |(((⌊t / a n⌋ : ℤ) : ℝ) * a n) - t| ≤ a n := by
+    intro n
+    exact floor_mul_error_bound t (a n) (ha_pos n)
+  have habs_tendsto :
+      Filter.Tendsto (fun n => |(((⌊t / a n⌋ : ℤ) : ℝ) * a n) - t|)
+        Filter.atTop (𝓝 0) := by
+    exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds ha
+      (fun n => abs_nonneg _)
+      hbound
+  rw [tendsto_iff_norm_sub_tendsto_zero]
+  simpa [Real.norm_eq_abs] using habs_tendsto
+
+lemma matrix_exp_intCast_smul_eq_zpow
+    (X : Matrix (Fin 3) (Fin 3) ℂ) (m : ℤ) :
+    NormedSpace.exp ((m : ℝ) • X) = NormedSpace.exp X ^ m := by
+  rw [Int.cast_smul_eq_zsmul ℝ m X]
+  exact Matrix.exp_zsmul m X
+
+lemma oneParamSubgroup_natCast_eq_pow
+    (X : Matrix (Fin 3) (Fin 3) ℂ) (hX : X ∈ su3LieSubalgebra) (n : ℕ) :
+    oneParamSubgroup X hX (n : ℝ) = (oneParamSubgroup X hX 1) ^ n := by
+  apply Subtype.ext
+  change NormedSpace.exp ((n : ℝ) • X) =
+    (((oneParamSubgroup X hX 1 : SU3) ^ n : SU3) : Matrix (Fin 3) (Fin 3) ℂ)
+  have hcoe :
+      (((oneParamSubgroup X hX 1 : SU3) ^ n : SU3) : Matrix (Fin 3) (Fin 3) ℂ) =
+        ((oneParamSubgroup X hX 1 : SU3) : Matrix (Fin 3) (Fin 3) ℂ) ^ n := by
+    exact SubmonoidClass.coe_pow (oneParamSubgroup X hX 1) n
+  rw [hcoe]
+  change NormedSpace.exp ((n : ℝ) • X) = NormedSpace.exp ((1 : ℝ) • X) ^ n
+  rw [Nat.cast_smul_eq_nsmul ℝ n X]
+  rw [Matrix.exp_nsmul]
+  simp
+
+lemma oneParamSubgroup_neg_eq_inv
+    (X : Matrix (Fin 3) (Fin 3) ℂ) (hX : X ∈ su3LieSubalgebra) (t : ℝ) :
+    oneParamSubgroup X hX (-t) = (oneParamSubgroup X hX t)⁻¹ := by
+  apply Subtype.ext
+  change NormedSpace.exp ((-t : ℝ) • X) =
+    (((oneParamSubgroup X hX t : SU3)⁻¹ : SU3) : Matrix (Fin 3) (Fin 3) ℂ)
+  rw [SU3_coe_inv]
+  rw [oneParamSubgroup_coe]
+  rw [star_exp_real_smul_of_mem_su3LieSubalgebra hX t]
+  congr 1
+  rw [smul_neg, neg_smul]
+
+lemma oneParamSubgroup_intCast_eq_zpow
+    (X : Matrix (Fin 3) (Fin 3) ℂ) (hX : X ∈ su3LieSubalgebra) (m : ℤ) :
+    oneParamSubgroup X hX (m : ℝ) = (oneParamSubgroup X hX 1) ^ m := by
+  obtain ⟨n, rfl | rfl⟩ := m.eq_nat_or_neg
+  · rw [zpow_natCast]
+    exact oneParamSubgroup_natCast_eq_pow X hX n
+  · rw [Int.cast_neg, _root_.zpow_neg, zpow_natCast]
+    have hneg := oneParamSubgroup_neg_eq_inv X hX (n : ℝ)
+    have hpow := oneParamSubgroup_natCast_eq_pow X hX n
+    simpa [hpow] using hneg
+
+theorem oneParamSubgroup_intCast_mem_of_unit_time_mem
+    (H : Subgroup SU3) (X : Matrix (Fin 3) (Fin 3) ℂ)
+    (hX : X ∈ su3LieSubalgebra)
+    (hunit : oneParamSubgroup X hX 1 ∈ H) (m : ℤ) :
+    oneParamSubgroup X hX (m : ℝ) ∈ H := by
+  rw [oneParamSubgroup_intCast_eq_zpow]
+  exact H.zpow_mem hunit m
+
+theorem lieAlgebra_element_of_accumulating_seq
+    {H : Subgroup SU3} (hH_closed : IsClosed (H : Set SU3))
+    (seq : ℕ → SU3) (hseq_mem : ∀ n, seq n ∈ H)
+    (hseq_lim : Filter.Tendsto seq Filter.atTop (nhds 1))
+    (hseq_ne : ∀ n, seq n ≠ 1) :
+    ∃ X : SU3LieAlgebraModel, X ≠ 0 ∧
+      (X : SU3Matrix) ∈ lieAlgebraOfClosedSubgroup H := by
+  let rawZ : ℕ → SU3Matrix := fun n =>
+    ambientExpLocalInverse (((seq n : SU3) : SU3Matrix))
+  have hGood : ∀ᶠ n in Filter.atTop,
+      rawZ n ∈ su3LieSubalgebra ∧
+        NormedSpace.exp (rawZ n) = ((seq n : SU3) : SU3Matrix) :=
+    (eventually_ambientLocalLog_mem_su3LieSubalgebra_of_seq seq hseq_lim).and
+      (eventually_exp_ambient_inverse_seq_eq_seq_matrix seq hseq_lim)
+  obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp hGood
+  let Z : ℕ → SU3Matrix := fun k => rawZ (k + N)
+  have hZ_su3 : ∀ k, Z k ∈ su3LieSubalgebra := by
+    intro k
+    exact (hN (k + N) (Nat.le_add_left N k)).1
+  have hZ_exp : ∀ k,
+      NormedSpace.exp (Z k) = ((seq (k + N) : SU3) : SU3Matrix) := by
+    intro k
+    exact (hN (k + N) (Nat.le_add_left N k)).2
+  have hZ_ne : ∀ k, Z k ≠ 0 := by
+    intro k hzero
+    have hmat : ((seq (k + N) : SU3) : SU3Matrix) = 1 := by
+      rw [← hZ_exp k, hzero, NormedSpace.exp_zero]
+    exact hseq_ne (k + N) (Subtype.ext hmat)
+  have hZ_tendsto_zero : Filter.Tendsto Z Filter.atTop (nhds (0 : SU3Matrix)) := by
+    simpa [Z, rawZ] using
+      (ambient_inverse_seq_tendsto_zero seq hseq_lim).comp (Filter.tendsto_add_atTop_nat N)
+  let Zmodel : ℕ → SU3LieAlgebraModel := fun k => ⟨Z k, hZ_su3 k⟩
+  have hZmodel_ne : ∀ k, Zmodel k ≠ 0 := by
+    intro k hzero
+    apply hZ_ne k
+    simpa [Zmodel] using congrArg Subtype.val hzero
+  have hZmodel_tendsto_zero :
+      Filter.Tendsto Zmodel Filter.atTop (nhds (0 : SU3LieAlgebraModel)) := by
+    apply tendsto_subtype_rng.mpr
+    simpa [Zmodel] using hZ_tendsto_zero
+  let Y : ℕ → SU3LieAlgebraModel := fun k => (‖Zmodel k‖⁻¹ : ℝ) • Zmodel k
+  have hYnorm : ∀ k, ‖Y k‖ = (1 : ℝ) := by
+    intro k
+    exact norm_inv_norm_smul_eq_one (hZmodel_ne k)
+  obtain ⟨X, hXnorm, φ, hφ, hYlim⟩ :=
+    unit_norm_sequence_has_convergent_subsequence Y hYnorm
+  refine ⟨X, unit_norm_limit_ne_zero hXnorm, ?_⟩
+  refine ⟨X.property, ?_⟩
+  intro t
+  let b : ℕ → ℝ := fun k => ‖Zmodel k‖
+  have hb_tendsto : Filter.Tendsto b Filter.atTop (nhds (0 : ℝ)) := by
+    simpa [b] using (continuous_norm.tendsto (0 : SU3LieAlgebraModel)).comp
+      hZmodel_tendsto_zero
+  have hbφ_tendsto :
+      Filter.Tendsto (fun k => b (φ k)) Filter.atTop (nhds (0 : ℝ)) :=
+    hb_tendsto.comp hφ.tendsto_atTop
+  have hbφ_pos : ∀ k, 0 < b (φ k) := by
+    intro k
+    exact norm_pos_iff.mpr (hZmodel_ne (φ k))
+  obtain ⟨mseq, hmseq⟩ := exists_int_multiples_tendsto t (fun k => b (φ k))
+    hbφ_tendsto hbφ_pos
+  let a : ℕ → ℝ := fun k => (mseq k : ℝ) * b (φ k)
+  let xseq : ℕ → SU3 := fun k =>
+    oneParamSubgroup (Y (φ k) : SU3Matrix) (Y (φ k)).property (a k)
+  have hxseq_mem : ∀ k, xseq k ∈ H := by
+    intro k
+    let j : ℕ := φ k
+    have hunit : oneParamSubgroup (Zmodel j : SU3Matrix) (Zmodel j).property 1 ∈ H := by
+      have hEq : oneParamSubgroup (Zmodel j : SU3Matrix) (Zmodel j).property 1 =
+          seq (j + N) := by
+        apply Subtype.ext
+        simpa [oneParamSubgroup_coe, one_smul, Zmodel, Z, rawZ, j] using hZ_exp j
+      simpa [hEq] using hseq_mem (j + N)
+    have hInt : oneParamSubgroup (Zmodel j : SU3Matrix) (Zmodel j).property (mseq k : ℝ) ∈ H :=
+      oneParamSubgroup_intCast_mem_of_unit_time_mem H (Zmodel j : SU3Matrix)
+        (Zmodel j).property hunit (mseq k)
+    have hEq : xseq k =
+        oneParamSubgroup (Zmodel j : SU3Matrix) (Zmodel j).property (mseq k : ℝ) := by
+      apply Subtype.ext
+      show NormedSpace.exp (a k • (Y (φ k) : SU3Matrix)) =
+        NormedSpace.exp ((mseq k : ℝ) • (Zmodel j : SU3Matrix))
+      have hj : φ k = j := rfl
+      have hb_ne : b j ≠ 0 := (norm_pos_iff.mpr (hZmodel_ne j)).ne'
+      have hcoef : a k * ‖Zmodel j‖⁻¹ = (mseq k : ℝ) := by
+        calc
+          a k * ‖Zmodel j‖⁻¹ = ((mseq k : ℝ) * b (φ k)) * ‖Zmodel j‖⁻¹ := by rfl
+          _ = ((mseq k : ℝ) * b j) * ‖Zmodel j‖⁻¹ := by rw [hj]
+          _ = ((mseq k : ℝ) * ‖Zmodel j‖) * ‖Zmodel j‖⁻¹ := by rfl
+          _ = (mseq k : ℝ) * (‖Zmodel j‖ * ‖Zmodel j‖⁻¹) := by ring
+          _ = (mseq k : ℝ) * 1 := by rw [mul_inv_cancel₀ hb_ne]
+          _ = (mseq k : ℝ) := by rw [mul_one]
+      have hsmul_eq : a k • (Y (φ k) : SU3Matrix) =
+          (mseq k : ℝ) • (Zmodel j : SU3Matrix) := by
+        calc
+          a k • (Y (φ k) : SU3Matrix)
+              = a k • ((‖Zmodel j‖⁻¹ : ℝ) • (Zmodel j : SU3Matrix)) := by
+                  simp [Y, j]
+          _ = (a k * ‖Zmodel j‖⁻¹ : ℝ) • (Zmodel j : SU3Matrix) := by
+                  rw [smul_smul]
+          _ = (mseq k : ℝ) • (Zmodel j : SU3Matrix) := by rw [hcoef]
+      rw [hsmul_eq]
+    rw [hEq]
+    exact hInt
+  have hYmat_lim : Filter.Tendsto (fun k => (Y (φ k) : SU3Matrix))
+      Filter.atTop (nhds (X : SU3Matrix)) :=
+    (continuous_subtype_val.tendsto X).comp hYlim
+  have ha_lim : Filter.Tendsto a Filter.atTop (nhds t) := by
+    simpa [a] using hmseq
+  have hsmul_lim : Filter.Tendsto
+      (fun k => (a k : ℝ) • (Y (φ k) : SU3Matrix))
+      Filter.atTop (nhds ((t : ℝ) • (X : SU3Matrix))) :=
+    by
+      have haC_lim : Filter.Tendsto (fun k => (a k : ℂ)) Filter.atTop (nhds (t : ℂ)) :=
+        (Complex.continuous_ofReal.tendsto t).comp ha_lim
+      simpa [real_smul_eq_complex_smul] using haC_lim.smul hYmat_lim
+  have hexp_lim : Filter.Tendsto
+      (fun k => NormedSpace.exp ((a k : ℝ) • (Y (φ k) : SU3Matrix)))
+      Filter.atTop (nhds (NormedSpace.exp ((t : ℝ) • (X : SU3Matrix)))) :=
+    (NormedSpace.exp_analytic (𝕂 := ℂ) ((t : ℝ) • (X : SU3Matrix))).continuousAt.tendsto.comp
+      hsmul_lim
+  have hxseq_lim : Filter.Tendsto xseq Filter.atTop
+      (nhds (oneParamSubgroup (X : SU3Matrix) X.property t)) := by
+    apply tendsto_subtype_rng.mpr
+    simpa [xseq, oneParamSubgroup_coe, a] using hexp_lim
+  exact hH_closed.mem_of_tendsto hxseq_lim
+    (Filter.Eventually.of_forall hxseq_mem)
+
+/-! ### §8 — Bottom topology support -/
+
+/-- A connected discrete subgroup is trivial.
+
+This isolates the purely topological end of the bottom reflection branch: once
+Lie theory supplies discreteness of a closed subgroup with zero infinitesimal
+carrier, connectedness collapses the subgroup to `⊥`. -/
+theorem subgroup_eq_bot_of_isConnected_of_discrete {G : Type*} [Group G]
+    [TopologicalSpace G] (H : Subgroup G)
+    (h_connected : _root_.IsConnected (H : Set G))
+    (h_discrete : DiscreteTopology H) :
+    H = ⊥ := by
+  haveI : PreconnectedSpace H := Subtype.preconnectedSpace h_connected.isPreconnected
+  haveI : DiscreteTopology H := h_discrete
+  have h_subsingleton : Subsingleton H := PreconnectedSpace.trivial_of_discrete
+  refine eq_bot_iff.mpr ?_
+  intro g hg
+  have h_eq : (⟨g, hg⟩ : H) = ⟨1, H.one_mem⟩ := Subsingleton.elim _ _
+  exact congrArg Subtype.val h_eq
+
+/-- Project-connected version of `subgroup_eq_bot_of_isConnected_of_discrete`. -/
+theorem subgroup_eq_bot_of_connected_of_discrete (H : Subgroup SU3)
+    (h_connected : MillenniumYangMillsDefs.IsConnected (H : Set SU3))
+    (h_discrete : DiscreteTopology H) :
+    H = ⊥ :=
+  subgroup_eq_bot_of_isConnected_of_discrete H
+    (mathlib_isConnected_of_millennium h_connected) h_discrete
+
+/-- A subgroup is discrete if it is isolated at the identity inside the ambient group. -/
+theorem subgroup_discreteTopology_of_mem_nhds_one_isolated {G : Type*} [Group G]
+    [TopologicalSpace G] [IsTopologicalGroup G] (H : Subgroup G) {U : Set G}
+    (hU : U ∈ 𝓝 (1 : G))
+    (h_isolated : ∀ {g : G}, g ∈ H → g ∈ U → g = 1) :
+    DiscreteTopology H := by
+  have hpre : (Subtype.val ⁻¹' U : Set H) ∈ 𝓝 (1 : H) :=
+    continuous_subtype_val.continuousAt hU
+  have hsingleton_mem : ({1} : Set H) ∈ 𝓝 (1 : H) := by
+    refine Filter.mem_of_superset hpre ?_
+    intro x hx
+    apply Subtype.ext
+    exact h_isolated x.property hx
+  refine discreteTopology_of_isOpen_singleton_one ?_
+  rw [isOpen_iff_mem_nhds]
+  intro x hx
+  have hx_eq : x = 1 := by simpa using hx
+  simpa [hx_eq] using hsingleton_mem
+
+/-! ### §9 — Top reflection via `log_mem_su3` -/
 
 /-- **Top reflection.**  If every element of `su3LieSubalgebra` lies in `L(H)`,
 then `H.topologicalClosure = ⊤`.
@@ -589,5 +1381,98 @@ theorem topologicalClosure_eq_top_of_full_lieAlgebra {H : Subgroup SU3}
     exact hExp
   rw [← h_eq]
   exact h1
+
+/-- If the Lie ideal of a normal connected subgroup is all of `su(3)`, then the
+subgroup is dense: its topological closure is `⊤`.
+
+This is the direct reflection result supported by the closure-based definition
+of `lieAlgebraOfSubgroup`. Turning this into `H = ⊤` requires an additional
+closedness/open-neighborhood input for `H`. -/
+theorem topologicalClosure_eq_top_of_lieIdeal_eq_top {H : Subgroup SU3} [H.Normal]
+    (h_connected : MillenniumYangMillsDefs.IsConnected (H : Set SU3))
+    (hTop : lieIdealOfNormalConnectedSubgroup H h_connected = ⊤) :
+    H.topologicalClosure = ⊤ := by
+  apply topologicalClosure_eq_top_of_full_lieAlgebra
+  intro X hX
+  let Z : su3LieSubalgebra := ⟨X, hX⟩
+  have hZ : Z ∈ lieIdealOfNormalConnectedSubgroup H h_connected := by
+    rw [hTop]
+    exact LieSubmodule.mem_top Z
+  simpa [Z, lieIdealOfNormalConnectedSubgroup, lieIdealOfNormalSubgroup] using hZ
+
+/-- Closed-subgroup version of top reflection. If the Lie ideal is `⊤` and the
+subgroup is known to be closed, then density upgrades to `H = ⊤`. -/
+theorem subgroup_eq_top_of_lieIdeal_eq_top_of_isClosed {H : Subgroup SU3} [H.Normal]
+    (h_closed : IsClosed (H : Set SU3))
+    (h_connected : MillenniumYangMillsDefs.IsConnected (H : Set SU3))
+    (hTop : lieIdealOfNormalConnectedSubgroup H h_connected = ⊤) :
+    H = ⊤ := by
+  have hclosure : H.topologicalClosure = ⊤ :=
+    topologicalClosure_eq_top_of_lieIdeal_eq_top h_connected hTop
+  refine eq_top_iff.mpr ?_
+  intro g _
+  have hg_closure : g ∈ H.topologicalClosure := by
+    rw [hclosure]
+    trivial
+  have hg_set : g ∈ closure (H : Set SU3) := by
+    change g ∈ (H.topologicalClosure : Set SU3)
+    exact hg_closure
+  rw [h_closed.closure_eq] at hg_set
+  exact hg_set
+
+/-- A subgroup containing a neighborhood of the identity is open. -/
+theorem subgroup_isOpen_of_mem_nhds_one {G : Type*} [Group G] [TopologicalSpace G]
+    [IsTopologicalGroup G] (H : Subgroup G)
+    (hH : (H : Set G) ∈ 𝓝 (1 : G)) :
+    IsOpen (H : Set G) := by
+  rw [isOpen_iff_mem_nhds]
+  intro x hx
+  rw [← map_mul_left_nhds_one x]
+  rw [Filter.mem_map]
+  convert hH using 1
+  ext y
+  constructor
+  · intro hy
+    have hxy : x⁻¹ * (x * y) ∈ H := H.mul_mem (H.inv_mem hx) hy
+    simpa [mul_assoc] using hxy
+  · intro hy
+    exact H.mul_mem hx hy
+
+/-- A dense open subgroup of a topological group is the whole group. -/
+theorem subgroup_eq_top_of_dense_of_isOpen {G : Type*} [Group G] [TopologicalSpace G]
+    [IsTopologicalGroup G] (H : Subgroup G)
+    (hDense : Dense (H : Set G))
+    (hOpen : IsOpen (H : Set G)) :
+    H = ⊤ := by
+  refine eq_top_iff.mpr ?_
+  intro g _
+  let U : Set G := (fun h : G => g * h) '' (H : Set G)
+  have hU_open : IsOpen U := (isOpenMap_mul_left g) (H : Set G) hOpen
+  have hU_nonempty : U.Nonempty := by
+    exact ⟨g, ⟨1, H.one_mem, by simp⟩⟩
+  obtain ⟨x, hxU, hxH⟩ := hDense.inter_open_nonempty U hU_open hU_nonempty
+  rcases hxU with ⟨h, hhH, rfl⟩
+  have hg : (g * h) * h⁻¹ ∈ H := H.mul_mem hxH (H.inv_mem hhH)
+  simpa [mul_assoc] using hg
+
+/-- Open-neighborhood version of top reflection. If `L(H) = ⊤` and `H` itself
+contains a neighborhood of the identity, then the density result upgrades to
+`H = ⊤`.
+
+The remaining SU(3)-specific top-branch task is to supply the neighborhood
+input from Lie-theoretic local exponential structure. -/
+theorem subgroup_eq_top_of_lieIdeal_eq_top_of_mem_nhds_one {H : Subgroup SU3} [H.Normal]
+    (h_connected : MillenniumYangMillsDefs.IsConnected (H : Set SU3))
+    (hTop : lieIdealOfNormalConnectedSubgroup H h_connected = ⊤)
+    (h_nhds : (H : Set SU3) ∈ 𝓝 (1 : SU3)) :
+    H = ⊤ := by
+  have hclosure : H.topologicalClosure = ⊤ :=
+    topologicalClosure_eq_top_of_lieIdeal_eq_top h_connected hTop
+  have hDense : Dense (H : Set SU3) := by
+    rw [dense_iff_closure_eq]
+    have hset := congrArg (fun K : Subgroup SU3 => (K : Set SU3)) hclosure
+    simpa [Subgroup.topologicalClosure_coe] using hset
+  exact subgroup_eq_top_of_dense_of_isOpen H hDense
+    (subgroup_isOpen_of_mem_nhds_one H h_nhds)
 
 end SU3NormalSubgroupLieIdeal

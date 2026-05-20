@@ -71,11 +71,12 @@ def IsConnected {X : Type} [TopologicalSpace X] (S : Set X) : Prop :=
     ∀ (U V : Set X), IsOpen U → IsOpen V → S ⊆ U ∪ V →
       S ∩ U ≠ ∅ → S ∩ V ≠ ∅ → S ∩ U ∩ V ≠ ∅
 
-/-- A simple Lie group has no nontrivial connected normal subgroups. -/
+/-- A simple Lie group has no nontrivial closed connected normal subgroups. -/
 class IsSimpleLieGroup (G : Type) [Group G] [TopologicalSpace G] : Prop where
   non_abelian : ¬(∀ (g h : G), g * h = h * g)
   no_normal_subgroups :
-    ∀ (H : Subgroup G), H.Normal → IsConnected (H : Set G) → H = ⊥ ∨ H = ⊤
+    ∀ (H : Subgroup G), H.Normal → IsClosed (H : Set G) →
+      IsConnected (H : Set G) → H = ⊥ ∨ H = ⊤
 
 /-- Core compact gauge-group structure used by the current witness and packaging path. -/
 class CompactGaugeGroup (G : Type) extends Group G, TopologicalSpace G where
