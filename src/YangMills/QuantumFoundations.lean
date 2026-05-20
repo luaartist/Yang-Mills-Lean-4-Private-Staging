@@ -196,7 +196,7 @@ theorem covariantDerivative_is_installed_model {G : Type} [CompactGaugeGroup G]
 This theorem is intentionally only as strong as `gaugeTransformedConnection`:
 that transform preserves the `fieldStrength` record by definition, while the
 nontrivial SU(3) covariance route is developed in `GaugeCovariance` and bridged
-to lattice input in `LGTBridge`. -/
+to project-owned lattice-link trace input in `FiniteLatticeLinks`. -/
 theorem fieldStrength_is_gauge_covariant {G : Type} [CompactGaugeGroup G]
     (A : GaugeField G) (u : GaugeTransformation G) :
     FieldStrength G (gaugeTransformedConnection A u) = FieldStrength G A := by

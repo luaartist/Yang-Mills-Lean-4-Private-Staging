@@ -1,5 +1,6 @@
 import MassGapBMethodologyBridge
 import ContinuumMassGapProgram
+import SpectralExclusionPort
 
 open MillenniumYangMills MillenniumYangMillsDefs
 
@@ -27,7 +28,7 @@ structure EndpointInputs (G : Type) [CompactSimpleGaugeGroup G] where
       lift.uniform_spectral_bound.inherited_gap
   qft : QuantumYangMillsTheory G
   alignment : ContinuumQFTQuadraticAlignment G lift qft
-  spectral_port : DouglasTier1Bridge.SpectralExclusionPortSurface G qft
+  spectral_port : SpectralExclusionPortSurface G qft
     lift.uniform_spectral_bound.inherited_gap
   psi₁ : qft.hilbertSpace
   psi₂ : qft.hilbertSpace
@@ -51,7 +52,7 @@ theorem a1_gap_eq_finiteProjectedGap (I : EndpointInputs G) :
       finiteProjectedGapCertificate.gap := by
   rw [I.a1_gap_eq_lift_gap, I.lift.uniform_spectral_bound.inherited_gap_eq_finite_gap]
 
-/-- Convert the Douglas spectral port into the project's Clay-facing spectrum certificate. -/
+/-- Convert the spectral port into the project's Clay-facing spectrum certificate. -/
 def spectralExclusion (I : EndpointInputs G) :
     HamiltonianSpectralExclusionCertificate G I.qft
       I.lift.uniform_spectral_bound.inherited_gap :=

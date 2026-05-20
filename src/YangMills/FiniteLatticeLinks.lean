@@ -1,6 +1,5 @@
 import SU3TopologicalGroup
 import PositiveTimeRegion
-import LGTBridge
 import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
 import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.MeasureTheory.Group.Defs
@@ -350,12 +349,20 @@ theorem WilsonActionReceiver.positivePlaquette_is_positive_time
       (R.plaquetteObservable P) :=
   R.positivePlaquette_supported P hP
 
-/-- The local LGT trace mirror is available for the SU(3) link values used here. -/
+/-- Project-owned trace mirror for the SU(3) link values used here. -/
+noncomputable def su3GaugeTraceMirror (g : SU3) : ℂ :=
+  Matrix.trace (g : Matrix (Fin 3) (Fin 3) ℂ)
+
+@[simp] theorem su3GaugeTraceMirror_eq_matrix_trace (g : SU3) :
+    su3GaugeTraceMirror g = Matrix.trace (g : Matrix (Fin 3) (Fin 3) ℂ) :=
+  rfl
+
+/-- The local trace mirror is available for the SU(3) link values used here. -/
 theorem linkField_trace_input_available {L : Nat} (U : LinkField L)
     (e : LatticeLink L) :
-    LGTBridge.gaugeTraceMirror SU3 3 (U e) =
+    su3GaugeTraceMirror (U e) =
       Matrix.trace ((U e : SU3) : Matrix (Fin 3) (Fin 3) ℂ) :=
-  LGTBridge.su3_gaugeTraceMirror_eq_matrix_trace (U e)
+  rfl
 
 end
 

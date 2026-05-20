@@ -1,5 +1,4 @@
 import Z3TernaryInvariant
-import DouglasTier1Bridge
 import SpectralGapCertificates
 
 open MillenniumYangMillsDefs

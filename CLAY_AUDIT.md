@@ -80,7 +80,7 @@ or **OPEN** (no term exists yet).
 | `states_distinct` | `psi₁ ≠ psi₂` | **OPEN** | Distinctness proof |
 | `finite_mass_atom` | `BackwardFiniteMassAtom` | **OPEN** | Bound + positivity + dominance |
 
-### 2c. External Theorem Fuel (proved, ready to transport)
+### 2c. External Theorem Fuel (proved, optional future provenance)
 
 | Theorem | Repo | Status | Axioms |
 |---------|------|--------|--------|
@@ -91,8 +91,10 @@ or **OPEN** (no term exists yet).
 | `semigroupGroupBochnerExtension` | hille-yosida | **PROVED** (sorry-free) | standard only |
 | `jentzsch_theorem_proved` | spectral-positivity | **PROVED** (sorry-free) | standard only |
 
-Transport adapters exist in `src/DouglasTheoremTransport.lean` (L441–L746) mapping these
-into `FullDouglasTransport` fields.
+The earlier Douglas/LGT transport adapter files have been removed from the
+production source surface. These external theorem names remain useful future
+provenance targets, but no current default-build module depends on a
+person-named external transport layer.
 
 ---
 
@@ -103,7 +105,6 @@ into `FullDouglasTransport` fields.
 | `PointCloudBlowup.lean` | 4 | L286, L325, L342, L366 | **NO** — leaf module, nothing imports it |
 | `OrthodoxBlowupFailure.lean` | 1 | L39 | **NO** — leaf module, nothing imports it |
 | `Tier2HardenedBridge.lean` | 0 (1 in comment) | L71 | N/A — comment only |
-| `DouglasTheoremTransport.lean` | 0 (1 in docstring) | L18 | N/A — docstring only |
 
 **Total sorry on critical path: ZERO.**
 
@@ -163,9 +164,11 @@ into `FullDouglasTransport` fields.
 > 4. Spectral exclusion and finite-mass bound
 > 5. A1/lift gap alignment and continuum-QFT quadratic alignment
 >
-> External theorem fuel (lgt, bochner, hille-yosida, spectral-positivity) is
-> proved and transport adapters are wired, but the fuel must be connected to
-> concrete instances of the structures above.
+> External theorem fuel (lgt, bochner, hille-yosida, spectral-positivity) remains
+> optional future provenance, but the production proof surface no longer carries
+> the earlier Douglas/LGT transport adapter files. Any future analytic upgrade
+> must connect theorem fuel to concrete instances of the structures above through
+> project-owned interfaces.
 
 ### "Where is the golden bridge most likely?"
 > The reverse chain (`ClayMillenniumReverseChain.proves_target`) is fully proved.
