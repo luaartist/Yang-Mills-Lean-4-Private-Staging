@@ -21,3 +21,4 @@ The discipline:
 | # | Folder | Seed | Status |
 |---|--------|------|--------|
 | 0001 | `0001_dynamic_flux_formula/` | User's `G'(t) = S − α·G(t) + ΔM + U − F` (50-step iteration, archive constants) | see `result.md` |
+| 0002 | `0002_fixed_point_spectral_gap/` | Vacuum = fixed point of `G'=0`; linearise α at `G*`; read off scalar gap | see `result.md` |
