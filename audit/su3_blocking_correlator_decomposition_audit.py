@@ -97,8 +97,10 @@ def binned_jackknife(stat_fn, n_cfg: int, bin_size: int) -> tuple[float, float]:
     return full, err
 
 
-def cosh_meff(r: float, d: int, T: int = LT) -> float | None:
+def cosh_meff(r: float, d: int, T: int | None = None) -> float | None:
     """Solve r = cosh(m (d - T/2)) / cosh(m (d + 1 - T/2)) for m > 0 (None if r <= 1 or invalid)."""
+    if T is None:
+        T = LT
     if not np.isfinite(r) or r <= 1.0:
         return None
     f = lambda m: math.cosh(m * (d - T / 2)) / math.cosh(m * (d + 1 - T / 2)) - r

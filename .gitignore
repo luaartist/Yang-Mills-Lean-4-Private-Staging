@@ -47,3 +47,5 @@ src/PointCloudBlowup.lean
 # Keep evidence logs inside attempts/
 !attempts/**/*.log
 .archive_history/
+
+audit/production_shards/
