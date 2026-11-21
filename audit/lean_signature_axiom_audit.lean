@@ -51,3 +51,10 @@ open MillenniumYangMillsDefs
 
 #check @DouglasTheoremTransport.FullDouglasTransport.completes_a1_from_regimeC_scale_transfer
 #print axioms DouglasTheoremTransport.FullDouglasTransport.completes_a1_from_regimeC_scale_transfer
+
+-- 5. Calibrated FakeFez (ibm_fez 156q Heron r2) 3-Sigma Hardware-Twin Certificates
+#check @WilsonLoopGramFormGapBridge.fakefez_3sigma_rational_form_floor
+#print axioms WilsonLoopGramFormGapBridge.fakefez_3sigma_rational_form_floor
+
+#check @WilsonLoopGramFormGapBridge.fakefez_3sigma_quadratic_form_gap
+#print axioms WilsonLoopGramFormGapBridge.fakefez_3sigma_quadratic_form_gap

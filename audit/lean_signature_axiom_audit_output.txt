@@ -124,3 +124,17 @@ Flavor15RegimeCMultiscaleBridge.regimeC_eigenvalue_spectral_gap_all_N : ∀ (N :
 'DouglasTheoremTransport.FullDouglasTransport.completes_a1_from_regimeC_scale_transfer' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
+WilsonLoopGramFormGapBridge.fakefez_3sigma_rational_form_floor : 174399 / 100000 <
+  (1 - 22406 / 100000) * min (224759 / 100000) (39799 / 10000)
+'WilsonLoopGramFormGapBridge.fakefez_3sigma_rational_form_floor' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@WilsonLoopGramFormGapBridge.fakefez_3sigma_quadratic_form_gap : ∀ {H : Type} [inst : NormedAddCommGroup H]
+  [inst_1 : InnerProductSpace ℝ H] (p q : H),
+  inner ℝ p q = 0 →
+    ∀ {𝔞 𝔡 𝔟 : ℝ},
+      224759 / 100000 * ‖p‖ ^ 2 ≤ 𝔞 →
+        39799 / 10000 * ‖q‖ ^ 2 ≤ 𝔡 → |𝔟| ≤ 22406 / 100000 * √(𝔞 * 𝔡) → 174399 / 100000 * ‖p + q‖ ^ 2 ≤ 𝔞 + 𝔡 + 2 * 𝔟
+'WilsonLoopGramFormGapBridge.fakefez_3sigma_quadratic_form_gap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

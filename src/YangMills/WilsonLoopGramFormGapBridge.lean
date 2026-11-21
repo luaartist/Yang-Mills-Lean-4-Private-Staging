@@ -1105,4 +1105,43 @@ theorem su3_3x3x3_strong_coupling_rational_thresholds :
     (200 / 3 : ℝ) < 85 := by
   norm_num
 
+/-! ## §6. Calibrated `FakeFez` (`ibm_fez` 156q Heron r2) Conservative `3σ` Hardware-Twin Bounds -/
+
+/-- **Calibrated `FakeFez` (`ibm_fez` 156q Heron r2) Rational `3σ` Floor:**
+    Machine-checked rational inequality certifying that the conservative `3σ` bootstrap
+    lower/upper inputs `Δ_str_3σ = 2.24759`, `M_rem_3σ = 3.9799`, `η_3σ = 0.22406` from
+    `AerSimulator.from_backend(FakeFez())` (`16,384` shots, `208` QWC groups, TREX readout
+    mitigation + `|11⟩` qutrit leakage filter at `g² = 1.2`) yield a strictly positive
+    Kato–Schur lower bound exceeding `1.74399`. -/
+theorem fakefez_3sigma_rational_form_floor :
+    (174399 / 100000 : ℝ) <
+      (1 - 22406 / 100000) * min (224759 / 100000) (39799 / 10000) := by
+  norm_num
+
+/-- **Calibrated `FakeFez` `3σ` Hardware-Twin Quadratic-Form Gap Certificate:**
+    Any orthogonal retained/remainder split `ψ = p + q` (`⟨p, q⟩ = 0`) whose quadratic
+    expectation values satisfy the conservative `3σ` `FakeFez` confidence bounds
+    `(224759 / 100000) * ‖p‖² ≤ 𝔞`, `(39799 / 10000) * ‖q‖² ≤ 𝔡`, and
+    `|𝔟| ≤ (22406 / 100000) * √(𝔞 𝔡)` satisfies `(174399 / 100000) * ‖p + q‖² ≤ 𝔞 + 𝔡 + 2 𝔟`. -/
+theorem fakefez_3sigma_quadratic_form_gap
+    {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    (p q : H) (horth : inner ℝ p q = 0)
+    {𝔞 𝔡 𝔟 : ℝ}
+    (ha : (224759 / 100000 : ℝ) * ‖p‖ ^ 2 ≤ 𝔞)
+    (hd : (39799 / 10000 : ℝ) * ‖q‖ ^ 2 ≤ 𝔡)
+    (hb : |𝔟| ≤ (22406 / 100000 : ℝ) * Real.sqrt (𝔞 * 𝔡)) :
+    (174399 / 100000 : ℝ) * ‖p + q‖ ^ 2 ≤ 𝔞 + 𝔡 + 2 * 𝔟 := by
+  have hmain :=
+    (quadratic_form_gap_of_relative_coupling p q horth
+      (by norm_num : (0 : ℝ) < 224759 / 100000)
+      (by norm_num : (0 : ℝ) < 39799 / 10000)
+      (by norm_num : (0 : ℝ) ≤ 22406 / 100000)
+      (by norm_num : (22406 / 100000 : ℝ) < 1)
+      ha hd hb).2
+  have hfloor :
+      (174399 / 100000 : ℝ) * ‖p + q‖ ^ 2 ≤
+        ((1 - 22406 / 100000 : ℝ) * min (224759 / 100000) (39799 / 10000)) * ‖p + q‖ ^ 2 := by
+    exact mul_le_mul_of_nonneg_right (le_of_lt fakefez_3sigma_rational_form_floor) (sq_nonneg _)
+  exact le_trans hfloor hmain
+
 end WilsonLoopGramFormGapBridge
