@@ -89,10 +89,96 @@
       "request_id": "mock-req-su3-heron-gate-001"
     },
     "live_api_status": {
-      "perplexity_api_key_present_in_env": false,
+      "perplexity_api_key_present_in_env": true,
       "endpoint": "https://api.perplexity.ai/v1/decisions",
       "model": "pplx-decider-latest",
-      "live_smoke_note": "PERPLEXITY_API_KEY not currently exported in shell; contract & transport verified via httpx.MockTransport. Export PERPLEXITY_API_KEY from https://console.perplexity.ai to run live."
+      "live_http_status": 200,
+      "live_request_id": "12567261-6080-49c1-9bdd-a5588d56d012",
+      "live_gate_decision": {
+        "gate_unlocked": true,
+        "approve_probability": 0.9615,
+        "approval_threshold": 0.72,
+        "recommended_route": "submit_heron_phase2_18q",
+        "route_confidence": 0.8047,
+        "readiness_score_0_to_4": 2.8152,
+        "readiness_threshold": 2.75,
+        "input_tokens": 1427,
+        "request_id": "12567261-6080-49c1-9bdd-a5588d56d012"
+      }
     }
+  },
+  "ibm_fez_and_heron_backend_inventory": {
+    "fake_heron_backends_in_qiskit": [
+      "FakeFez",
+      "FakeKingston",
+      "FakeMarrakesh",
+      "FakeTorino"
+    ],
+    "fake_fez_156q_verification": {
+      "backend_name": "fake_fez",
+      "processor_family": "Heron r2 (156-qubit tunable-coupler heavy-hex)",
+      "num_qubits": 156,
+      "native_basis_gates": [
+        "cz",
+        "delay",
+        "for_loop",
+        "id",
+        "if_else",
+        "measure",
+        "reset",
+        "rz",
+        "switch_case",
+        "sx",
+        "x"
+      ],
+      "transpiled_8qubit_2x2_plaquette_on_FakeFez": {
+        "total_depth": 64,
+        "cz_depth": 23,
+        "gate_counts": {
+          "sx": 94,
+          "rz": 69,
+          "cz": 44,
+          "measure": 8,
+          "x": 2,
+          "barrier": 1
+        }
+      }
+    },
+    "live_ibm_account_backends": [
+      {
+        "name": "ibm_fez",
+        "qubits": 156,
+        "processor_type": {
+          "family": "Heron",
+          "revision": "2"
+        },
+        "operational": true,
+        "pending_jobs": 1,
+        "default_rep_delay_sec": 0.00025
+      },
+      {
+        "name": "ibm_kingston",
+        "qubits": 156,
+        "processor_type": {
+          "family": "Heron",
+          "revision": "2"
+        },
+        "operational": true,
+        "pending_jobs": 0,
+        "default_rep_delay_sec": 0.00025
+      },
+      {
+        "name": "ibm_marrakesh",
+        "qubits": 156,
+        "processor_type": {
+          "family": "Heron",
+          "revision": "2"
+        },
+        "operational": true,
+        "pending_jobs": 0,
+        "default_rep_delay_sec": 0.00025
+      }
+    ],
+    "live_ibm_query_note": null
   }
 }
