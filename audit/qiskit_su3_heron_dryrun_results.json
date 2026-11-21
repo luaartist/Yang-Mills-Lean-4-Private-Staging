@@ -1,0 +1,98 @@
+{
+  "qiskit_environment": "vessel-production/.venv (Python 3.12.10, qiskit 2.6.1, qiskit-aer 0.18.2)",
+  "qpu_minutes_spent": 0.0,
+  "phase1_electric_calibration_gate": {
+    "g_squared": 1.5,
+    "exact_8g2_over_3a": 4.0,
+    "statevector_measured": 4.000000000000001,
+    "noisy_heron_raw_measured": 4.1012,
+    "noisy_heron_raw_rel_error_pct": 2.53,
+    "noisy_heron_11_filtered_only_measured": 4.13898,
+    "noisy_heron_11_filtered_only_rel_error_pct": 3.474,
+    "noisy_heron_trex_mitigated_measured": 3.98869,
+    "noisy_heron_trex_mitigated_rel_error_pct": 0.283,
+    "passes_under_2_5_pct_gate": true,
+    "circuit_telemetry": {
+      "unique_pauli_strings": 8,
+      "qwc_measurement_groups": 1,
+      "pauli_compression_ratio": 8.0,
+      "max_cz_depth": 2,
+      "max_cz_gate_count": 2,
+      "shots_per_qwc_group": 16384,
+      "z_basis_forbidden_11_discard_fraction": 0.01001
+    }
+  },
+  "coupled_cluster_intensive_scaling_g2_1_2": [
+    {
+      "grid": "2x1 (2 plaquettes, 4 qubits)",
+      "theta_star": 0.2,
+      "e0_cc_per_plaq": 2.380251,
+      "coupled_cluster_intensive_gap": 3.009351
+    },
+    {
+      "grid": "2x2 (4 plaquettes, 8 qubits)",
+      "theta_star": 0.2,
+      "e0_cc_per_plaq": 2.380113,
+      "coupled_cluster_intensive_gap": 2.996148
+    },
+    {
+      "grid": "3x2 (6 plaquettes, 12 qubits)",
+      "theta_star": 0.2025,
+      "e0_cc_per_plaq": 2.380065,
+      "coupled_cluster_intensive_gap": 2.991002
+    }
+  ],
+  "phase2_8qubit_noisy_aer_schur_block_audit": {
+    "qwc_circuit_telemetry": {
+      "unique_pauli_strings": 2231,
+      "qwc_measurement_groups": 211,
+      "pauli_compression_ratio": 10.57,
+      "max_cz_depth": 10,
+      "max_cz_gate_count": 24,
+      "shots_per_qwc_group": 16384,
+      "z_basis_forbidden_11_discard_fraction": 0.01074
+    },
+    "exact_statevector_reference": {
+      "E0_per_plaq": 2.38106,
+      "multi_plaq_retained_ritz": 2.99479,
+      "multi_plaq_remainder_ritz": 6.00835,
+      "multi_plaq_eta": 0.00152,
+      "multi_plaq_form_bound": 2.99024,
+      "joint_ritz_gap": 2.99478,
+      "single_shell_retained_ritz": 2.99485,
+      "single_shell_eta": 0.00149,
+      "single_shell_form_bound": 2.99039
+    },
+    "noisy_heron_11_postselected_shots": {
+      "E0_per_plaq": 2.3862,
+      "multi_plaq_retained_ritz": 3.06975,
+      "multi_plaq_remainder_ritz": 4.49151,
+      "multi_plaq_eta": 0.38171,
+      "multi_plaq_form_bound": 1.898,
+      "joint_ritz_gap": 3.03773,
+      "single_shell_retained_ritz": 3.09083,
+      "single_shell_eta": 0.26337,
+      "single_shell_form_bound": 2.27679
+    }
+  },
+  "perplexity_decisions_stage_gate": {
+    "contract_self_test_passed": true,
+    "mock_gate_evaluation": {
+      "gate_unlocked": true,
+      "approve_probability": 0.9312,
+      "approval_threshold": 0.72,
+      "recommended_route": "submit_heron_phase1",
+      "route_confidence": 0.8945,
+      "readiness_score_0_to_4": 3.68,
+      "readiness_threshold": 2.75,
+      "input_tokens": 612,
+      "request_id": "mock-req-su3-heron-gate-001"
+    },
+    "live_api_status": {
+      "perplexity_api_key_present_in_env": false,
+      "endpoint": "https://api.perplexity.ai/v1/decisions",
+      "model": "pplx-decider-latest",
+      "live_smoke_note": "PERPLEXITY_API_KEY not currently exported in shell; contract & transport verified via httpx.MockTransport. Export PERPLEXITY_API_KEY from https://console.perplexity.ai to run live."
+    }
+  }
+}
