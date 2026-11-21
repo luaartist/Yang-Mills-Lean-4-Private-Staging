@@ -82,19 +82,21 @@ noncomputable def rayGellMannMatrix (r : Ray) : Matrix (Fin 3) (Fin 3) ℂ :=
 /-- The first three injected ray directions carry the basic `f_{123}` SU(3) bracket. -/
 theorem ray_012_structureConstant :
     SU3.su3StructureConstant (rayAdjointIndex 0) (rayAdjointIndex 1) (rayAdjointIndex 2) = 1 := by
-  norm_num [rayAdjointIndex, SU3.su3StructureConstant]
+  simp [rayAdjointIndex, SU3.su3StructureConstant, SU3.su3RatHalf, SU3.su3Sqrt3Half]
 
 /-- Ray directions `3` and `4` close into the reserved eighth Gell-Mann direction. -/
 theorem ray_34_reserved_structureConstant :
     SU3.su3StructureConstant (rayAdjointIndex 3) (rayAdjointIndex 4) reservedCartanIndex =
       Real.sqrt 3 / 2 := by
-  simp [rayAdjointIndex, reservedCartanIndex, SU3.su3StructureConstant]
+  simp [rayAdjointIndex, reservedCartanIndex, SU3.su3StructureConstant,
+    SU3.su3RatHalf, SU3.su3Sqrt3Half]
 
 /-- Ray directions `5` and `6` also close into the reserved eighth Gell-Mann direction. -/
 theorem ray_56_reserved_structureConstant :
     SU3.su3StructureConstant (rayAdjointIndex 5) (rayAdjointIndex 6) reservedCartanIndex =
       Real.sqrt 3 / 2 := by
-  simp [rayAdjointIndex, reservedCartanIndex, SU3.su3StructureConstant]
+  simp [rayAdjointIndex, reservedCartanIndex, SU3.su3StructureConstant,
+    SU3.su3RatHalf, SU3.su3Sqrt3Half]
 
 /-- A compass state anchors a bias profile at one SU(3) weight point. -/
 structure CompassState where

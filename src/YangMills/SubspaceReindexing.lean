@@ -62,20 +62,20 @@ theorem contiguousIndexOfRank_mem (k : ActiveRank) :
 theorem periodicActiveIndexOfRank_image_eq_vacuumExcludedActiveIndices :
     Finset.univ.image periodicActiveIndexOfRank =
       ProjectionWitnessCertificates.vacuumExcludedActiveIndices := by
-  simpa [periodicActiveIndexOfRank] using
-    PeriodicWitnessReindexing.periodicWitnessIndexOfRank_image_eq_vacuumExcludedActiveIndices
+  unfold periodicActiveIndexOfRank
+  exact PeriodicWitnessReindexing.periodicWitnessIndexOfRank_image_eq_vacuumExcludedActiveIndices
 
 theorem contiguousIndexOfRank_image_eq_contiguousActiveIndices :
     Finset.univ.image contiguousIndexOfRank = contiguousActiveIndices := by
-  simpa [contiguousIndexOfRank, contiguousActiveIndices] using
-    PeriodicWitnessReindexing.contiguousIndexOfRank_image_eq_contiguousActiveIndices
+  unfold contiguousIndexOfRank contiguousActiveIndices
+  exact PeriodicWitnessReindexing.contiguousIndexOfRank_image_eq_contiguousActiveIndices
 
 theorem periodicActiveIndexOfRank_injective : Function.Injective periodicActiveIndexOfRank := by
-  simpa [periodicActiveIndexOfRank] using
-    PeriodicWitnessReindexing.periodicWitnessIndexOfRank_injective
+  unfold periodicActiveIndexOfRank
+  exact PeriodicWitnessReindexing.periodicWitnessIndexOfRank_injective
 
 theorem contiguousIndexOfRank_injective : Function.Injective contiguousIndexOfRank := by
-  simpa [contiguousIndexOfRank] using
-    PeriodicWitnessReindexing.contiguousIndexOfRank_injective
+  unfold contiguousIndexOfRank
+  exact PeriodicWitnessReindexing.contiguousIndexOfRank_injective
 
 end SubspaceReindexing

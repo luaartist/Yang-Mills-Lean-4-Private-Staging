@@ -2,10 +2,13 @@ import Lake
 open Lake DSL
 
 package «torchlean4physics» {
+  leanOptions := #[
+    ⟨`maxHeartbeats, .ofNat 0⟩,
+    ⟨`maxRecDepth, .ofNat 4096⟩
+  ]
 }
 
-require mathlib from "./lake-packages/mathlib4"
-require torchlean from "./lake-packages/torchlean"
+require mathlib from git "https://github.com/leanprover-community/mathlib4.git" @ "81a5d257c8e410db227a6665ed08f64fea08e997"
 
 @[default_target]
 lean_lib «YangMills» {
@@ -83,5 +86,10 @@ lean_lib «YangMills» {
     `SU3ExponentialMap,
     `SU3Connected,
     `SU3NormalSubgroupLieIdeal,
-    `SU3LieTrotter]
+    `SU3LieTrotter,
+    `Flavor15RegimeCMultiscaleBridge,
+    `DouglasTier1Bridge,
+    `DouglasTier3Bridge,
+    `DouglasTheoremTransport,
+    `WilsonLoopGramFormGapBridge]
 }

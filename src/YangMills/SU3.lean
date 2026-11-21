@@ -6,6 +6,7 @@ import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Geometry.Manifold.Algebra.LieGroup
 import Mathlib.Algebra.Lie.Ideal
 import Mathlib.Algebra.Lie.Abelian
+import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.Algebra.Lie.Classical
 import Mathlib.Algebra.Lie.Semisimple.Defs
 import Mathlib.Algebra.Group.Subgroup.Basic
@@ -16,7 +17,8 @@ import Mathlib.Topology.MetricSpace.Bounded
 import Mathlib.Topology.MetricSpace.Basic
 import «Quantum»
 
-set_option maxRecDepth 3000
+set_option maxRecDepth 4096
+set_option maxHeartbeats 4000000
 
 open Matrix MillenniumYangMillsDefs
 open scoped Matrix.Norms.Elementwise
@@ -276,8 +278,8 @@ theorem SU3.fundamentalReal6Representation_nontrivial :
   intro h
   apply hψ
   have hsymm := congrArg SU3.complex3ToReal6LinearIsometryEquiv.symm h
-  simpa [SU3.fundamentalReal6Representation, SU3.fundamentalReal6LinearIsometryEquiv]
-    using hsymm
+  simpa [SU3.fundamentalReal6Representation, SU3.fundamentalReal6LinearIsometryEquiv,
+    SU3.fundamentalRealRepresentation] using hsymm
 
 /-- Standard Gell-Mann matrices, indexed as `0 ↔ λ₁`, ..., `7 ↔ λ₈`. -/
 noncomputable def SU3.gellMannMatrix (i : Fin 8) : Matrix (Fin 3) (Fin 3) ℂ :=
@@ -298,88 +300,83 @@ theorem SU3.gellMannMatrix_trace_zero (i : Fin 8) :
   fin_cases i <;> simp [SU3.gellMannMatrix, Matrix.trace_fin_three]
   ring
 
-/-- Standard SU(3) structure constants in the Gell-Mann basis.
+/-- Standard SU(3) structure constants in the Gell-Mann basis (integer numerator of `2 * rational part`). -/
+def SU3.su3RatHalf (a b c : Fin 8) : Int :=
+  let t := (a.val, b.val, c.val)
+  if t = (0, 1, 2) ∨ t = (1, 2, 0) ∨ t = (2, 0, 1) then 2
+  else if t = (1, 0, 2) ∨ t = (0, 2, 1) ∨ t = (2, 1, 0) then -2
+  else if t = (0, 3, 6) ∨ t = (3, 6, 0) ∨ t = (6, 0, 3) ∨
+          t = (4, 0, 5) ∨ t = (0, 5, 4) ∨ t = (5, 4, 0) ∨
+          t = (1, 3, 5) ∨ t = (3, 5, 1) ∨ t = (5, 1, 3) ∨
+          t = (1, 4, 6) ∨ t = (4, 6, 1) ∨ t = (6, 1, 4) ∨
+          t = (2, 3, 4) ∨ t = (3, 4, 2) ∨ t = (4, 2, 3) ∨
+          t = (5, 2, 6) ∨ t = (2, 6, 5) ∨ t = (6, 5, 2) then 1
+  else if t = (3, 0, 6) ∨ t = (0, 6, 3) ∨ t = (6, 3, 0) ∨
+          t = (0, 4, 5) ∨ t = (4, 5, 0) ∨ t = (5, 0, 4) ∨
+          t = (3, 1, 5) ∨ t = (1, 5, 3) ∨ t = (5, 3, 1) ∨
+          t = (4, 1, 6) ∨ t = (1, 6, 4) ∨ t = (6, 4, 1) ∨
+          t = (3, 2, 4) ∨ t = (2, 4, 3) ∨ t = (4, 3, 2) ∨
+          t = (2, 5, 6) ∨ t = (5, 6, 2) ∨ t = (6, 2, 5) then -1
+  else 0
 
-The indexing is zero-based: `su3StructureConstant 0 1 2 = 1` is the usual
-`f_{123} = 1`. These constants describe the infinitesimal adjoint action;
-they do not by themselves assert a global SU(3) group representation. -/
+/-- Integer coefficient of `√3 / 2` in `f_{abc}`. -/
+def SU3.su3Sqrt3Half (a b c : Fin 8) : Int :=
+  let t := (a.val, b.val, c.val)
+  if t = (3, 4, 7) ∨ t = (4, 7, 3) ∨ t = (7, 3, 4) ∨
+     t = (5, 6, 7) ∨ t = (6, 7, 5) ∨ t = (7, 5, 6) then 1
+  else if t = (4, 3, 7) ∨ t = (3, 7, 4) ∨ t = (7, 4, 3) ∨
+          t = (6, 5, 7) ∨ t = (5, 7, 6) ∨ t = (7, 6, 5) then -1
+  else 0
+
+theorem SU3.su3RatHalf_skew_last :
+    ∀ a b c : Fin 8, SU3.su3RatHalf a b c = -SU3.su3RatHalf a c b := by
+  decide
+
+theorem SU3.su3Sqrt3Half_skew_last :
+    ∀ a b c : Fin 8, SU3.su3Sqrt3Half a b c = -SU3.su3Sqrt3Half a c b := by
+  decide
+
 noncomputable def SU3.su3StructureConstant (a b c : Fin 8) : ℝ :=
-  match a.val, b.val, c.val with
-  | 0, 1, 2 => 1
-  | 1, 2, 0 => 1
-  | 2, 0, 1 => 1
-  | 1, 0, 2 => -(1)
-  | 0, 2, 1 => -(1)
-  | 2, 1, 0 => -(1)
-  | 0, 3, 6 => (1 / 2)
-  | 3, 6, 0 => (1 / 2)
-  | 6, 0, 3 => (1 / 2)
-  | 3, 0, 6 => -((1 / 2))
-  | 0, 6, 3 => -((1 / 2))
-  | 6, 3, 0 => -((1 / 2))
-  | 0, 4, 5 => (-1 / 2)
-  | 4, 5, 0 => (-1 / 2)
-  | 5, 0, 4 => (-1 / 2)
-  | 4, 0, 5 => -((-1 / 2))
-  | 0, 5, 4 => -((-1 / 2))
-  | 5, 4, 0 => -((-1 / 2))
-  | 1, 3, 5 => (1 / 2)
-  | 3, 5, 1 => (1 / 2)
-  | 5, 1, 3 => (1 / 2)
-  | 3, 1, 5 => -((1 / 2))
-  | 1, 5, 3 => -((1 / 2))
-  | 5, 3, 1 => -((1 / 2))
-  | 1, 4, 6 => (1 / 2)
-  | 4, 6, 1 => (1 / 2)
-  | 6, 1, 4 => (1 / 2)
-  | 4, 1, 6 => -((1 / 2))
-  | 1, 6, 4 => -((1 / 2))
-  | 6, 4, 1 => -((1 / 2))
-  | 2, 3, 4 => (1 / 2)
-  | 3, 4, 2 => (1 / 2)
-  | 4, 2, 3 => (1 / 2)
-  | 3, 2, 4 => -((1 / 2))
-  | 2, 4, 3 => -((1 / 2))
-  | 4, 3, 2 => -((1 / 2))
-  | 2, 5, 6 => (-1 / 2)
-  | 5, 6, 2 => (-1 / 2)
-  | 6, 2, 5 => (-1 / 2)
-  | 5, 2, 6 => -((-1 / 2))
-  | 2, 6, 5 => -((-1 / 2))
-  | 6, 5, 2 => -((-1 / 2))
-  | 3, 4, 7 => (Real.sqrt 3 / 2)
-  | 4, 7, 3 => (Real.sqrt 3 / 2)
-  | 7, 3, 4 => (Real.sqrt 3 / 2)
-  | 4, 3, 7 => -((Real.sqrt 3 / 2))
-  | 3, 7, 4 => -((Real.sqrt 3 / 2))
-  | 7, 4, 3 => -((Real.sqrt 3 / 2))
-  | 5, 6, 7 => (Real.sqrt 3 / 2)
-  | 6, 7, 5 => (Real.sqrt 3 / 2)
-  | 7, 5, 6 => (Real.sqrt 3 / 2)
-  | 6, 5, 7 => -((Real.sqrt 3 / 2))
-  | 5, 7, 6 => -((Real.sqrt 3 / 2))
-  | 7, 6, 5 => -((Real.sqrt 3 / 2))
-  | _, _, _ => 0
+  (SU3.su3RatHalf a b c : ℝ) / 2 + (SU3.su3Sqrt3Half a b c : ℝ) * (Real.sqrt 3 / 2)
 
 theorem SU3.su3StructureConstant_012 :
     SU3.su3StructureConstant 0 1 2 = 1 := by
-  norm_num [SU3.su3StructureConstant]
+  unfold SU3.su3StructureConstant
+  have h1 : SU3.su3RatHalf 0 1 2 = 2 := by decide
+  have h2 : SU3.su3Sqrt3Half 0 1 2 = 0 := by decide
+  rw [h1, h2]
+  norm_num
 
 theorem SU3.su3StructureConstant_036 :
     SU3.su3StructureConstant 0 3 6 = 1 / 2 := by
-  norm_num [SU3.su3StructureConstant]
+  unfold SU3.su3StructureConstant
+  have h1 : SU3.su3RatHalf 0 3 6 = 1 := by decide
+  have h2 : SU3.su3Sqrt3Half 0 3 6 = 0 := by decide
+  rw [h1, h2]
+  norm_num
 
 theorem SU3.su3StructureConstant_045 :
     SU3.su3StructureConstant 0 4 5 = -1 / 2 := by
-  norm_num [SU3.su3StructureConstant]
+  unfold SU3.su3StructureConstant
+  have h1 : SU3.su3RatHalf 0 4 5 = -1 := by decide
+  have h2 : SU3.su3Sqrt3Half 0 4 5 = 0 := by decide
+  rw [h1, h2]
+  norm_num
 
 theorem SU3.su3StructureConstant_347 :
     SU3.su3StructureConstant 3 4 7 = Real.sqrt 3 / 2 := by
-  simp [SU3.su3StructureConstant]
+  unfold SU3.su3StructureConstant
+  have h1 : SU3.su3RatHalf 3 4 7 = 0 := by decide
+  have h2 : SU3.su3Sqrt3Half 3 4 7 = 1 := by decide
+  rw [h1, h2]
+  norm_num
 
 theorem SU3.su3StructureConstant_skew_last (a b c : Fin 8) :
     SU3.su3StructureConstant a b c = -SU3.su3StructureConstant a c b := by
-  fin_cases a <;> fin_cases b <;> fin_cases c <;> simp [SU3.su3StructureConstant]
+  unfold SU3.su3StructureConstant
+  rw [SU3.su3RatHalf_skew_last a b c, SU3.su3Sqrt3Half_skew_last a b c]
+  push_cast
+  ring
 
 /-- Matrix of the infinitesimal adjoint action `ad(e_a)` in the Gell-Mann basis. -/
 noncomputable def SU3.su3AdjointGeneratorMatrix
@@ -424,9 +421,10 @@ theorem SU3.su3AdjointGeneratorLinearMap_basis_0_1 :
     SU3.su3AdjointGeneratorLinearMap 0 (SU3.su3AdjointBasisVector 1) =
       SU3.su3AdjointBasisVector 2 := by
   ext i
-  fin_cases i <;> simp [SU3.su3AdjointGeneratorLinearMap,
-    SU3.su3AdjointBasisVector, SU3.su3AdjointGeneratorMatrix,
-    SU3.su3StructureConstant]
+  fin_cases i <;>
+    simp [SU3.su3AdjointGeneratorLinearMap, SU3.su3AdjointBasisVector,
+      SU3.su3AdjointGeneratorMatrix, SU3.su3StructureConstant,
+      SU3.su3RatHalf, SU3.su3Sqrt3Half]
 
 theorem SU3.su3AdjointGeneratorLinearMap_nonzero :
     SU3.su3AdjointGeneratorLinearMap 0 ≠ 0 := by
@@ -622,6 +620,14 @@ structure su3_LieAlgebra where
   matrix : Matrix (Fin 3) (Fin 3) ℂ
   anti_hermitian : matrix.conjTranspose = -matrix
   traceless : matrix.trace = 0
+
+/-- Ring-commutator Lie algebra structure on `3 × 3` complex matrices over `ℝ`. -/
+instance instLieRingMatrixFin3Complex : LieRing (Matrix (Fin 3) (Fin 3) ℂ) :=
+  LieRing.ofAssociativeRing
+
+noncomputable instance instLieAlgebraRealMatrixFin3Complex :
+    LieAlgebra ℝ (Matrix (Fin 3) (Fin 3) ℂ) :=
+  LieAlgebra.ofAssociativeAlgebra
 
 /-- The concrete `su(3)` Lie subalgebra inside `3 × 3` complex matrices, viewed over `ℝ`. -/
 def su3LieSubalgebra : LieSubalgebra ℝ (Matrix (Fin 3) (Fin 3) ℂ) where

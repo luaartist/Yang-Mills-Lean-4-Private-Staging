@@ -1,0 +1,767 @@
+import DouglasTheoremTransport
+
+/-!
+# Explicit 729-Channel Wilson-Loop Gram Projector & Quadratic-Form Gap Bridge
+
+Machine-checked formalization of the two milestone surfaces recommended for the
+regulated Wilson-to-continuum spine:
+
+1. **§1. Oriented Closed Lattice Loops & `(ℤ/9ℤ)³` Heisenberg-Indexed 729 Features:**
+   - Arbitrary oriented lattice paths `ValidOrientedPath L p r` (`forward = true` for `U_e`,
+     `forward = false` for `U_e⁻¹`) and closed loops `ClosedLatticeLoop L` on
+     `FiniteLatticeLinks.LinkField L`.
+   - Exact `SU(3)` gauge covariance `pathHolonomy_gauge_covariant` and gauge invariance
+     `normalizedLoopTrace_gauge_invariant` of `W(U) = (1/3) Re Tr(∏ U_e^{±1})`.
+   - Non-abelian discrete Heisenberg group `HeisenbergZ9Label` on `(ℤ/9ℤ)³` of exact
+     cardinality `729`, with smeared loop feature maps `Shell729FeatureMap L`.
+
+2. **§2. Physical Vacuum Centering & Moore–Penrose Gram Projector `P = Φ G⁺ Φ†`:**
+   - Vacuum centering `vacuumCenter Ω w = w - ⟨Ω, w⟩ Ω` orthogonal to unit vacuum `Ω`.
+   - Physical Gram matrix `G_{hk} = ⟨φ_h, φ_k⟩` (`Gᵀ = G`, `⟨c, G c⟩ = ‖Φ c‖² ≥ 0`,
+     and `G c = 0 ↔ Φ c = 0` characterizing rank deficiency `< 729`).
+   - Explicit Gram projector `P ψ = Φ (G⁺ (Φ† ψ))` from any symmetric Moore–Penrose
+     generalized inverse `G⁺` (`G G⁺ G = G`, `G⁺ G G⁺ = G⁺`, `(G⁺)ᵀ = G⁺`), proved:
+     - Self-adjoint: `⟨P ψ₁, ψ₂⟩ = ⟨ψ₁, P ψ₂⟩`,
+     - Idempotent: `P (P ψ) = P ψ`,
+     - Contractive / Pythagorean (`0 ≤ P ≤ I`): `‖ψ‖² = ‖P ψ‖² + ‖ψ - P ψ‖²`,
+     - Exact channel fixation even when `G` is singular: `P φ_h = φ_h` for all `h`,
+     - Basis-change invariant: any invertible recombination `φ̃ = Φ ∘ S` yields the
+       identical Hilbert-space projector `P̃ ψ = P ψ` unless an intertwining group
+       action on `H` distinguishes the basis.
+
+3. **§3. Relative Quadratic-Form Block Gap Inequality & `HasMassGap` Bridge:**
+   - Proves that if an energy quadratic form splits across `p = P ψ` and `q = ψ - P ψ` as
+     `𝔥(ψ) = 𝔞(p) + 𝔡(q) + 2 𝔟(p, q)` with `𝔞(p) ≥ Δ_str ‖p‖²`, `𝔡(q) ≥ M_rem ‖q‖²`, and
+     form-bounded cross coupling `|𝔟(p, q)| ≤ η √(𝔞(p) 𝔡(q))` (`0 ≤ η < 1`), then
+     `(1 - η) min(Δ_str, M_rem) ‖ψ‖² ≤ 𝔥(ψ)` with strictly positive gap, without requiring
+     boundedness of the off-diagonal operator in Hilbert norm.
+   - Derives the scalar off-diagonal bound `|𝔟(p, q)| ≤ V ‖p‖ ‖q‖` (`V < √(Δ_str M_rem)`)
+     as a special case with `η = V / √(Δ_str M_rem) < 1`, and wires the result directly
+     into `MillenniumYangMillsDefs.HasMassGap`.
+-/
+
+noncomputable section
+
+open scoped BigOperators Matrix
+open MillenniumYangMills MillenniumYangMillsDefs
+
+namespace WilsonLoopGramFormGapBridge
+
+/-! ## §1. Oriented Closed Lattice Loops & `(ℤ/9ℤ)³` Heisenberg 729-Channel Features -/
+
+/-- A single oriented step along a lattice link (`forward = true` traverses `source → target`
+    with `U_e`; `forward = false` traverses `target → source` with `U_e⁻¹`). -/
+structure OrientedLinkStep (L : Nat) where
+  link : FiniteLatticeLinks.LatticeLink L
+  forward : Bool
+deriving DecidableEq
+
+/-- Initial lattice site of an oriented link step. -/
+def OrientedLinkStep.startSite {L : Nat} (s : OrientedLinkStep L) :
+    FiniteTorusReflection.FiniteTorus4 L :=
+  if s.forward then s.link.source else s.link.target
+
+/-- Terminal lattice site of an oriented link step. -/
+def OrientedLinkStep.endSite {L : Nat} (s : OrientedLinkStep L) :
+    FiniteTorusReflection.FiniteTorus4 L :=
+  if s.forward then s.link.target else s.link.source
+
+/-- `SU(3)` parallel transport factor `U_e^{±1}` for one oriented step. -/
+def OrientedLinkStep.evalLink {L : Nat} (U : FiniteLatticeLinks.LinkField L)
+    (s : OrientedLinkStep L) : SU3 :=
+  if s.forward then U s.link else (U s.link)⁻¹
+
+/-- Every oriented link step transforms covariantly as `g(start) * U_step * g(end)⁻¹`. -/
+theorem OrientedLinkStep.evalLink_gauge_covariant {L : Nat}
+    (g : FiniteTorusReflection.FiniteTorus4 L → SU3)
+    (U : FiniteLatticeLinks.LinkField L)
+    (s : OrientedLinkStep L) :
+    s.evalLink (DouglasTheoremTransport.gaugeTransformLinkField g U) =
+      g s.startSite * s.evalLink U * (g s.endSite)⁻¹ := by
+  unfold OrientedLinkStep.evalLink OrientedLinkStep.startSite OrientedLinkStep.endSite
+    DouglasTheoremTransport.gaugeTransformLinkField
+  cases s.forward
+  · simp only [Bool.false_eq_true, ↓reduceIte]
+    group
+  · simp only [↓reduceIte]
+
+/-- Composable sequence of head-to-tail oriented lattice link steps from `p` to `r`. -/
+inductive ValidOrientedPath (L : Nat) :
+    FiniteTorusReflection.FiniteTorus4 L →
+    FiniteTorusReflection.FiniteTorus4 L → Type where
+  | nil (p : FiniteTorusReflection.FiniteTorus4 L) : ValidOrientedPath L p p
+  | cons {p q r : FiniteTorusReflection.FiniteTorus4 L}
+      (step : OrientedLinkStep L)
+      (hstart : step.startSite = p)
+      (hend : step.endSite = q)
+      (rest : ValidOrientedPath L q r) : ValidOrientedPath L p r
+
+/-- Ordered `SU(3)` holonomy along any `ValidOrientedPath`. -/
+def pathHolonomy {L : Nat} (U : FiniteLatticeLinks.LinkField L)
+    {p r : FiniteTorusReflection.FiniteTorus4 L} :
+    ValidOrientedPath L p r → SU3
+  | .nil _ => 1
+  | .cons step _ _ rest => step.evalLink U * pathHolonomy U rest
+
+/-- **Exact Path Gauge Covariance:**
+    Holonomy along any oriented lattice path from `p` to `r` transforms as `g(p) * U_γ * g(r)⁻¹`. -/
+theorem pathHolonomy_gauge_covariant {L : Nat}
+    (g : FiniteTorusReflection.FiniteTorus4 L → SU3)
+    (U : FiniteLatticeLinks.LinkField L)
+    {p r : FiniteTorusReflection.FiniteTorus4 L}
+    (γ : ValidOrientedPath L p r) :
+    pathHolonomy (DouglasTheoremTransport.gaugeTransformLinkField g U) γ =
+      g p * pathHolonomy U γ * (g r)⁻¹ := by
+  induction γ with
+  | nil p =>
+    unfold pathHolonomy
+    group
+  | cons step hstart hend rest ih =>
+    unfold pathHolonomy
+    rw [OrientedLinkStep.evalLink_gauge_covariant, hstart, hend, ih]
+    group
+
+/-- A closed oriented lattice loop rooted at `base`. -/
+structure ClosedLatticeLoop (L : Nat) where
+  base : FiniteTorusReflection.FiniteTorus4 L
+  loop : ValidOrientedPath L base base
+
+/-- Normalized real Wilson loop observable `(1/3) Re Tr (∏_{e ∈ γ} U_e^{σ(e,γ)})`. -/
+def normalizedLoopTrace {L : Nat} (U : FiniteLatticeLinks.LinkField L)
+    (C : ClosedLatticeLoop L) : ℝ :=
+  (Matrix.trace ((pathHolonomy U C.loop : SU3) : Matrix (Fin 3) (Fin 3) ℂ)).re / 3
+
+/-- **Exact Gauge Invariance of Arbitrary Oriented Closed Wilson Loops:** -/
+theorem normalizedLoopTrace_gauge_invariant {L : Nat}
+    (g : FiniteTorusReflection.FiniteTorus4 L → SU3)
+    (U : FiniteLatticeLinks.LinkField L)
+    (C : ClosedLatticeLoop L) :
+    normalizedLoopTrace (DouglasTheoremTransport.gaugeTransformLinkField g U) C =
+      normalizedLoopTrace U C := by
+  unfold normalizedLoopTrace
+  rw [pathHolonomy_gauge_covariant, DouglasTheoremTransport.su3_trace_conj_invariant]
+
+/-- Discrete Heisenberg channel index `(x, y, z) ∈ (ℤ/9ℤ)³` (`9³ = 729` candidate labels). -/
+structure HeisenbergZ9Label where
+  x : ZMod 9
+  y : ZMod 9
+  z : ZMod 9
+deriving DecidableEq
+
+/-- Equivalence with `(ZMod 9) × (ZMod 9) × (ZMod 9)` providing `Fintype` of cardinality `729`. -/
+def heisenbergZ9ProdEquiv : HeisenbergZ9Label ≃ ZMod 9 × ZMod 9 × ZMod 9 where
+  toFun a := (a.x, a.y, a.z)
+  invFun t := ⟨t.1, t.2.1, t.2.2⟩
+  left_inv a := by cases a; rfl
+  right_inv t := by rcases t with ⟨_, _, _⟩; rfl
+
+instance : Fintype HeisenbergZ9Label :=
+  Fintype.ofEquiv (ZMod 9 × ZMod 9 × ZMod 9) heisenbergZ9ProdEquiv.symm
+
+theorem card_heisenbergZ9Label : Fintype.card HeisenbergZ9Label = 729 := by
+  rw [Fintype.card_congr heisenbergZ9ProdEquiv]
+  simp [Fintype.card_prod]
+
+/-- Non-abelian discrete Heisenberg group law `(x,y,z)(x',y',z') = (x+x', y+y', z+z'+xy') mod 9`. -/
+instance : Mul HeisenbergZ9Label :=
+  ⟨fun a b => ⟨a.x + b.x, a.y + b.y, a.z + b.z + a.x * b.y⟩⟩
+
+instance : One HeisenbergZ9Label := ⟨⟨0, 0, 0⟩⟩
+
+instance : Inv HeisenbergZ9Label :=
+  ⟨fun a => ⟨-a.x, -a.y, -a.z + a.x * a.y⟩⟩
+
+@[simp] lemma heisenbergZ9_mul_def (a b : HeisenbergZ9Label) :
+    a * b = ⟨a.x + b.x, a.y + b.y, a.z + b.z + a.x * b.y⟩ := rfl
+
+@[simp] lemma heisenbergZ9_one_def :
+    (1 : HeisenbergZ9Label) = ⟨0, 0, 0⟩ := rfl
+
+@[simp] lemma heisenbergZ9_inv_def (a : HeisenbergZ9Label) :
+    a⁻¹ = ⟨-a.x, -a.y, -a.z + a.x * a.y⟩ := rfl
+
+instance : Group HeisenbergZ9Label where
+  mul_assoc a b c := by
+    simp only [heisenbergZ9_mul_def]
+    congr 1 <;> ring
+  one_mul a := by
+    cases a
+    simp only [heisenbergZ9_mul_def, heisenbergZ9_one_def]
+    congr 1 <;> ring
+  mul_one a := by
+    cases a
+    simp only [heisenbergZ9_mul_def, heisenbergZ9_one_def]
+    congr 1 <;> ring
+  inv_mul_cancel a := by
+    cases a
+    simp only [heisenbergZ9_mul_def, heisenbergZ9_one_def, heisenbergZ9_inv_def]
+    congr 1 <;> ring
+
+theorem heisenbergZ9_non_abelian :
+    ∃ a b : HeisenbergZ9Label, a * b ≠ b * a := by
+  refine ⟨⟨1, 0, 0⟩, ⟨0, 1, 0⟩, ?_⟩
+  intro h
+  have hz : ((⟨1, 0, 0⟩ * ⟨0, 1, 0⟩ : HeisenbergZ9Label)).z =
+      ((⟨0, 1, 0⟩ * ⟨1, 0, 0⟩ : HeisenbergZ9Label)).z := congrArg HeisenbergZ9Label.z h
+  change ((0 : ZMod 9) + 0 + 1 * 1) = (0 + 0 + 0 * 0) at hz
+  revert hz
+  decide
+
+/-- Smeared single-shell Wilson-loop observable `W_h(U) = ∑_j w_{h,j} (1/3) Re Tr U(γ_{h,j})`. -/
+structure SmearedLoopObservable (L : Nat) where
+  terms : List (ℝ × ClosedLatticeLoop L)
+
+/-- Evaluate a smeared Wilson-loop observable on a link field `U`. -/
+def SmearedLoopObservable.eval {L : Nat}
+    (W : SmearedLoopObservable L) (U : FiniteLatticeLinks.LinkField L) : ℝ :=
+  (W.terms.map fun p => p.1 * normalizedLoopTrace U p.2).sum
+
+theorem SmearedLoopObservable.eval_gauge_invariant {L : Nat}
+    (W : SmearedLoopObservable L)
+    (g : FiniteTorusReflection.FiniteTorus4 L → SU3)
+    (U : FiniteLatticeLinks.LinkField L) :
+    W.eval (DouglasTheoremTransport.gaugeTransformLinkField g U) = W.eval U := by
+  unfold SmearedLoopObservable.eval
+  congr 1
+  apply List.map_congr_left
+  intro p _
+  rw [normalizedLoopTrace_gauge_invariant]
+
+/-- Full 729-channel smeared Wilson-loop feature map indexed by `HeisenbergZ9Label`. -/
+abbrev Shell729FeatureMap (L : Nat) := HeisenbergZ9Label → SmearedLoopObservable L
+
+theorem eval729Features_gauge_invariant {L : Nat}
+    (F : Shell729FeatureMap L)
+    (g : FiniteTorusReflection.FiniteTorus4 L → SU3)
+    (U : FiniteLatticeLinks.LinkField L) :
+    (fun h => (F h).eval (DouglasTheoremTransport.gaugeTransformLinkField g U)) =
+      (fun h => (F h).eval U) := by
+  funext h
+  exact (F h).eval_gauge_invariant g U
+
+/-! ## §2. Vacuum Centering & Physical Moore–Penrose Gram Projector `P = Φ G⁺ Φ†` -/
+
+section GramProjector
+
+set_option linter.unusedSectionVars false
+
+variable {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+variable {ι : Type} [Fintype ι] [DecidableEq ι]
+
+/-- Vacuum-centered physical state `φ_h = w_h - ⟨Ω, w_h⟩ Ω`. -/
+def vacuumCenter (Ω w : H) : H :=
+  w - inner ℝ Ω w • Ω
+
+/-- Vacuum centering produces a vector strictly orthogonal to any normalized vacuum `‖Ω‖ = 1`. -/
+theorem inner_vacuum_vacuumCenter_eq_zero {Ω : H} (hΩ : ‖Ω‖ = 1) (w : H) :
+    inner ℝ Ω (vacuumCenter Ω w) = 0 := by
+  unfold vacuumCenter
+  rw [inner_sub_right, inner_smul_right, real_inner_self_eq_norm_sq, hΩ]
+  ring
+
+/-- Synthesis operator `Φ : (ι → ℝ) → H` sending coefficient vector `c` to `∑_h c_h φ_h`. -/
+def channelSynthesis (φ : ι → H) (c : ι → ℝ) : H :=
+  ∑ h : ι, c h • φ h
+
+lemma channelSynthesis_add (φ : ι → H) (c d : ι → ℝ) :
+    channelSynthesis φ (c + d) = channelSynthesis φ c + channelSynthesis φ d := by
+  unfold channelSynthesis
+  simp only [Pi.add_apply, add_smul, Finset.sum_add_distrib]
+
+lemma channelSynthesis_sub (φ : ι → H) (c d : ι → ℝ) :
+    channelSynthesis φ (c - d) = channelSynthesis φ c - channelSynthesis φ d := by
+  unfold channelSynthesis
+  simp only [Pi.sub_apply, sub_smul, Finset.sum_sub_distrib]
+
+lemma channelSynthesis_zero (φ : ι → H) :
+    channelSynthesis φ 0 = 0 := by
+  unfold channelSynthesis
+  simp
+
+/-- Analysis operator `Φ† : H → (ι → ℝ)` sending `ψ` to `(⟨φ_k, ψ⟩)_k`. -/
+def channelAnalysis (φ : ι → H) (ψ : H) : ι → ℝ :=
+  fun k => inner ℝ (φ k) ψ
+
+/-- Physical Hilbert-space Gram matrix `G_{hk} = ⟨φ_h, φ_k⟩`. -/
+def physicalGramMatrix (φ : ι → H) : Matrix ι ι ℝ :=
+  fun h k => inner ℝ (φ h) (φ k)
+
+/-- Adjoint identity `⟨Φ c, ψ⟩_H = ⟨c, Φ† ψ⟩_{ℝ^ι}`. -/
+theorem inner_channelSynthesis_eq_dotProduct (φ : ι → H) (c : ι → ℝ) (ψ : H) :
+    inner ℝ (channelSynthesis φ c) ψ = dotProduct c (channelAnalysis φ ψ) := by
+  unfold channelSynthesis channelAnalysis dotProduct
+  rw [sum_inner]
+  apply Finset.sum_congr rfl
+  intro h _
+  rw [inner_smul_left]
+  simp
+
+/-- Composition identity `Φ† (Φ c) = G c`. -/
+theorem channelAnalysis_channelSynthesis (φ : ι → H) (c : ι → ℝ) :
+    channelAnalysis φ (channelSynthesis φ c) = (physicalGramMatrix φ).mulVec c := by
+  funext k
+  unfold channelAnalysis channelSynthesis physicalGramMatrix Matrix.mulVec dotProduct
+  rw [inner_sum]
+  apply Finset.sum_congr rfl
+  intro h _
+  rw [inner_smul_right, mul_comm]
+
+/-- The physical Gram matrix is symmetric: `Gᵀ = G`. -/
+theorem physicalGramMatrix_transpose (φ : ι → H) :
+    (physicalGramMatrix φ)ᵀ = physicalGramMatrix φ := by
+  ext h k
+  simp only [Matrix.transpose_apply, physicalGramMatrix, real_inner_comm]
+
+/-- Quadratic form identity `‖Φ c‖² = ⟨c, G c⟩ ≥ 0` (Gram positive semidefiniteness). -/
+theorem norm_sq_channelSynthesis_eq_gram_quadForm (φ : ι → H) (c : ι → ℝ) :
+    ‖channelSynthesis φ c‖ ^ 2 = dotProduct c ((physicalGramMatrix φ).mulVec c) := by
+  rw [← real_inner_self_eq_norm_sq, inner_channelSynthesis_eq_dotProduct,
+    channelAnalysis_channelSynthesis]
+
+theorem physicalGramMatrix_posSemidef (φ : ι → H) (c : ι → ℝ) :
+    0 ≤ dotProduct c ((physicalGramMatrix φ).mulVec c) := by
+  rw [← norm_sq_channelSynthesis_eq_gram_quadForm]
+  exact sq_nonneg _
+
+/-- **Rank-Deficiency Characterization:**
+    `G c = 0` holds if and only if `∑_h c_h φ_h = 0` in the physical Hilbert space `H`. -/
+theorem physicalGramMatrix_mulVec_eq_zero_iff (φ : ι → H) (c : ι → ℝ) :
+    (physicalGramMatrix φ).mulVec c = 0 ↔ channelSynthesis φ c = 0 := by
+  constructor
+  · intro hGc
+    have hsq : ‖channelSynthesis φ c‖ ^ 2 = 0 := by
+      rw [norm_sq_channelSynthesis_eq_gram_quadForm, hGc]
+      simp
+    have hnorm : ‖channelSynthesis φ c‖ = 0 := sq_eq_zero_iff.mp hsq
+    exact norm_eq_zero.mp hnorm
+  · intro hΦ
+    rw [← channelAnalysis_channelSynthesis, hΦ]
+    funext k
+    simp [channelAnalysis]
+
+/-- Symmetric Moore–Penrose / reflexive generalized inverse `G⁺` of a symmetric Gram matrix `G`.
+    Every real symmetric matrix admits a canonical spectral generalized inverse satisfying these
+    three identities even when `G` is singular (`rank(G) < |ι|`). -/
+structure SymmetricGeneralizedInverse (G : Matrix ι ι ℝ) where
+  pinv : Matrix ι ι ℝ
+  symm : pinvᵀ = pinv
+  mul_pinv_mul : G * pinv * G = G
+  pinv_mul_pinv : pinv * G * pinv = pinv
+
+/-- **Explicit Physical Gram Projector `P = Φ G⁺ Φ†`:**
+    `P ψ = ∑_h (∑_k (G⁺)_{hk} ⟨φ_k, ψ⟩) φ_h`. -/
+def gramProjector (φ : ι → H)
+    (ginv : SymmetricGeneralizedInverse (physicalGramMatrix φ)) (ψ : H) : H :=
+  channelSynthesis φ (ginv.pinv.mulVec (channelAnalysis φ ψ))
+
+private lemma dotProduct_mulVec_of_symm {M : Matrix ι ι ℝ} (hM : Mᵀ = M)
+    (u v : ι → ℝ) :
+    dotProduct (M.mulVec u) v = dotProduct u (M.mulVec v) := by
+  simp only [dotProduct, Matrix.mulVec, Finset.sum_mul, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro i _
+  apply Finset.sum_congr rfl
+  intro j _
+  have hij : M j i = M i j := by
+    have := congrFun (congrFun hM i) j
+    simpa [Matrix.transpose_apply] using this
+  rw [hij]
+  ring
+
+theorem gramProjector_add (φ : ι → H)
+    (ginv : SymmetricGeneralizedInverse (physicalGramMatrix φ)) (ψ₁ ψ₂ : H) :
+    gramProjector φ ginv (ψ₁ + ψ₂) =
+      gramProjector φ ginv ψ₁ + gramProjector φ ginv ψ₂ := by
+  unfold gramProjector
+  have hana : channelAnalysis φ (ψ₁ + ψ₂) = channelAnalysis φ ψ₁ + channelAnalysis φ ψ₂ := by
+    funext k
+    simp [channelAnalysis, inner_add_right]
+  rw [hana, Matrix.mulVec_add, channelSynthesis_add]
+
+theorem gramProjector_smul (φ : ι → H)
+    (ginv : SymmetricGeneralizedInverse (physicalGramMatrix φ)) (r : ℝ) (ψ : H) :
+    gramProjector φ ginv (r • ψ) = r • gramProjector φ ginv ψ := by
+  unfold gramProjector
+  have hana : channelAnalysis φ (r • ψ) = r • channelAnalysis φ ψ := by
+    funext k
+    simp [channelAnalysis, inner_smul_right]
+  rw [hana, Matrix.mulVec_smul]
+  unfold channelSynthesis
+  rw [Finset.smul_sum]
+  apply Finset.sum_congr rfl
+  intro h _
+  rw [Pi.smul_apply, smul_eq_mul, mul_smul]
+
+/-- **Self-Adjointness of `P = Φ G⁺ Φ†`:** -/
+theorem gramProjector_selfAdjoint (φ : ι → H)
+    (ginv : SymmetricGeneralizedInverse (physicalGramMatrix φ)) (ψ₁ ψ₂ : H) :
+    inner ℝ (gramProjector φ ginv ψ₁) ψ₂ = inner ℝ ψ₁ (gramProjector φ ginv ψ₂) := by
+  unfold gramProjector
+  rw [inner_channelSynthesis_eq_dotProduct, real_inner_comm _ ψ₁,
+    inner_channelSynthesis_eq_dotProduct,
+    dotProduct_mulVec_of_symm ginv.symm, dotProduct_comm]
+
+/-- **Idempotence of `P = Φ G⁺ Φ†` (`P² = P`):** -/
+theorem gramProjector_idem (φ : ι → H)
+    (ginv : SymmetricGeneralizedInverse (physicalGramMatrix φ)) (ψ : H) :
+    gramProjector φ ginv (gramProjector φ ginv ψ) = gramProjector φ ginv ψ := by
+  unfold gramProjector
+  rw [channelAnalysis_channelSynthesis, Matrix.mulVec_mulVec,
+    Matrix.mulVec_mulVec, ginv.pinv_mul_pinv]
+
+/-- Norm-square identity `‖P ψ‖² = ⟨ψ, P ψ⟩` (`P ≥ 0`). -/
+theorem gramProjector_norm_sq_eq_inner (φ : ι → H)
+    (ginv : SymmetricGeneralizedInverse (physicalGramMatrix φ)) (ψ : H) :
+    ‖gramProjector φ ginv ψ‖ ^ 2 = inner ℝ ψ (gramProjector φ ginv ψ) := by
+  rw [← real_inner_self_eq_norm_sq, gramProjector_selfAdjoint, gramProjector_idem]
+
+/-- Orthogonality of retained state `P ψ` and remainder `ψ - P ψ`. -/
+theorem inner_gramProjector_sub_self_eq_zero (φ : ι → H)
+    (ginv : SymmetricGeneralizedInverse (physicalGramMatrix φ)) (ψ : H) :
+    inner ℝ (gramProjector φ ginv ψ) (ψ - gramProjector φ ginv ψ) = 0 := by
+  rw [inner_sub_right, real_inner_self_eq_norm_sq, gramProjector_norm_sq_eq_inner,
+    real_inner_comm]
+  ring
+
+/-- **Pythagorean Decomposition & Contraction (`0 ≤ P ≤ I`):** -/
+theorem gramProjector_pythagorean (φ : ι → H)
+    (ginv : SymmetricGeneralizedInverse (physicalGramMatrix φ)) (ψ : H) :
+    ‖ψ‖ ^ 2 = ‖gramProjector φ ginv ψ‖ ^ 2 + ‖ψ - gramProjector φ ginv ψ‖ ^ 2 ∧
+    ‖gramProjector φ ginv ψ‖ ^ 2 ≤ ‖ψ‖ ^ 2 := by
+  set p := gramProjector φ ginv ψ
+  set q := ψ - p
+  have horth : inner ℝ p q = 0 := inner_gramProjector_sub_self_eq_zero φ ginv ψ
+  have hsum : p + q = ψ := by dsimp [q]; abel
+  have hpyth : ‖ψ‖ ^ 2 = ‖p‖ ^ 2 + ‖q‖ ^ 2 := by
+    rw [← hsum, ← real_inner_self_eq_norm_sq, ← real_inner_self_eq_norm_sq,
+      ← real_inner_self_eq_norm_sq]
+    rw [inner_add_left, inner_add_right, inner_add_right, real_inner_comm p q, horth]
+    ring
+  refine ⟨hpyth, ?_⟩
+  have hq : 0 ≤ ‖q‖ ^ 2 := sq_nonneg _
+  linarith
+
+/-- **Exact Span Projection (Valid Even When `G` Is Singular):**
+    `P (Φ c) = Φ c` for every coefficient vector `c : ι → ℝ`, and in particular `P φ_h = φ_h`. -/
+theorem gramProjector_fixes_channelSynthesis (φ : ι → H)
+    (ginv : SymmetricGeneralizedInverse (physicalGramMatrix φ)) (c : ι → ℝ) :
+    gramProjector φ ginv (channelSynthesis φ c) = channelSynthesis φ c := by
+  unfold gramProjector
+  rw [channelAnalysis_channelSynthesis, Matrix.mulVec_mulVec]
+  apply sub_eq_zero.mp
+  rw [← channelSynthesis_sub]
+  apply (physicalGramMatrix_mulVec_eq_zero_iff φ _).mp
+  rw [Matrix.mulVec_sub, Matrix.mulVec_mulVec, ← Matrix.mul_assoc,
+    ginv.mul_pinv_mul, sub_self]
+
+theorem gramProjector_fixes_channel (φ : ι → H)
+    (ginv : SymmetricGeneralizedInverse (physicalGramMatrix φ)) (h₀ : ι) :
+    gramProjector φ ginv (φ h₀) = φ h₀ := by
+  let e₀ : ι → ℝ := fun h => if h = h₀ then 1 else 0
+  have hsingle : channelSynthesis φ e₀ = φ h₀ := by
+    unfold channelSynthesis
+    have hrew : ∀ h : ι, e₀ h • φ h = if h = h₀ then φ h₀ else 0 := by
+      intro h
+      dsimp [e₀]
+      by_cases hh : h = h₀
+      · subst hh; simp
+      · simp [hh]
+    simp_rw [hrew]
+    simp
+  rw [← hsingle]
+  exact gramProjector_fixes_channelSynthesis φ ginv e₀
+
+/-- Vacuum annihilation: if every channel `φ_h` is vacuum-centered (`⟨Ω, φ_h⟩ = 0`), then `P Ω = 0`. -/
+theorem gramProjector_annihilates_vacuum (φ : ι → H)
+    (ginv : SymmetricGeneralizedInverse (physicalGramMatrix φ))
+    {Ω : H} (hCenter : ∀ h : ι, inner ℝ Ω (φ h) = 0) :
+    gramProjector φ ginv Ω = 0 := by
+  unfold gramProjector
+  have hana : channelAnalysis φ Ω = 0 := by
+    funext k
+    unfold channelAnalysis
+    rw [real_inner_comm, hCenter k]
+    rfl
+  rw [hana, Matrix.mulVec_zero, channelSynthesis_zero]
+
+/-- **Basis-Change & Heisenberg Re-Indexing Invariance of `P`:**
+    Transforming `φ` by any invertible matrix `S` (`S * S_inv = 1`) leaves the physical
+    projector `P ψ` unchanged at every state `ψ ∈ H`, independent of generalized-inverse choice. -/
+theorem gramProjector_invariant_under_invertible_basis_change
+    (φ : ι → H) (ginv : SymmetricGeneralizedInverse (physicalGramMatrix φ))
+    (S S_inv : Matrix ι ι ℝ) (hSS : S * S_inv = 1)
+    (φ' : ι → H) (hφ' : ∀ i : ι, φ' i = channelSynthesis φ (fun h => S h i))
+    (ginv' : SymmetricGeneralizedInverse (physicalGramMatrix φ'))
+    (ψ : H) :
+    gramProjector φ' ginv' ψ = gramProjector φ ginv ψ := by
+  set p := gramProjector φ ginv ψ
+  set p' := gramProjector φ' ginv' ψ
+  have hP_fixes_φ' : ∀ i : ι, gramProjector φ ginv (φ' i) = φ' i := by
+    intro i
+    rw [hφ']
+    exact gramProjector_fixes_channelSynthesis φ ginv _
+  have hP_fixes_p' : gramProjector φ ginv p' = p' := by
+    dsimp [p', gramProjector, channelSynthesis]
+    have hsum :
+        ∀ (s : Finset ι) (c : ι → ℝ),
+          gramProjector φ ginv (∑ i ∈ s, c i • φ' i) = ∑ i ∈ s, c i • φ' i := by
+      intro s c
+      refine Finset.induction_on s ?_ ?_
+      · have h0 : gramProjector φ ginv 0 = 0 := by
+          simpa using gramProjector_smul φ ginv 0 0
+        simpa using h0
+      · intro i s hi ih
+        rw [Finset.sum_insert hi,
+          gramProjector_add, gramProjector_smul, hP_fixes_φ' i, ih]
+    exact hsum Finset.univ _
+  have hφ_in_φ' : ∀ h₀ : ι, φ h₀ = channelSynthesis φ' (fun i => S_inv i h₀) := by
+    intro h₀
+    have hstep1 :
+        channelSynthesis φ' (fun i => S_inv i h₀) =
+          ∑ i : ι, ∑ h : ι, (S_inv i h₀ * S h i) • φ h := by
+      unfold channelSynthesis
+      apply Finset.sum_congr rfl
+      intro i _
+      rw [hφ']
+      unfold channelSynthesis
+      rw [Finset.smul_sum]
+      apply Finset.sum_congr rfl
+      intro h _
+      rw [mul_smul]
+    rw [hstep1, Finset.sum_comm]
+    have hstep2 :
+        (∑ h : ι, ∑ i : ι, (S_inv i h₀ * S h i) • φ h) =
+          ∑ h : ι, (if h = h₀ then φ h₀ else 0) := by
+      apply Finset.sum_congr rfl
+      intro h _
+      rw [← Finset.sum_smul]
+      have hentry : (∑ i : ι, S h i * S_inv i h₀) = (1 : Matrix ι ι ℝ) h h₀ := by
+        rw [← hSS]
+        rfl
+      have hcomm : (∑ i : ι, S_inv i h₀ * S h i) = ∑ i : ι, S h i * S_inv i h₀ := by
+        apply Finset.sum_congr rfl
+        intro i _; ring
+      rw [hcomm, hentry]
+      by_cases hh : h = h₀
+      · subst hh; simp
+      · simp [Matrix.one_apply_ne hh, hh]
+    rw [hstep2]
+    simp
+  have hP'_fixes_φ : ∀ h₀ : ι, gramProjector φ' ginv' (φ h₀) = φ h₀ := by
+    intro h₀
+    rw [hφ_in_φ' h₀]
+    exact gramProjector_fixes_channelSynthesis φ' ginv' _
+  have hP'_fixes_p : gramProjector φ' ginv' p = p := by
+    dsimp [p, gramProjector, channelSynthesis]
+    have hsum :
+        ∀ (s : Finset ι) (c : ι → ℝ),
+          gramProjector φ' ginv' (∑ h ∈ s, c h • φ h) = ∑ h ∈ s, c h • φ h := by
+      intro s c
+      refine Finset.induction_on s ?_ ?_
+      · have h0 : gramProjector φ' ginv' 0 = 0 := by
+          simpa using gramProjector_smul φ' ginv' 0 0
+        simpa using h0
+      · intro h s hh ih
+        rw [Finset.sum_insert hh,
+          gramProjector_add, gramProjector_smul, hP'_fixes_φ h, ih]
+    exact hsum Finset.univ _
+  have horth1 : inner ℝ (ψ - p) (p' - p) = 0 := by
+    rw [inner_sub_left, inner_sub_right, inner_sub_right]
+    have hp1 : inner ℝ ψ p' = inner ℝ p p' := by
+      calc inner ℝ ψ p' = inner ℝ ψ (gramProjector φ ginv p') := by rw [hP_fixes_p']
+        _ = inner ℝ p p' := (gramProjector_selfAdjoint φ ginv ψ p').symm
+    have hp2 : inner ℝ ψ p = inner ℝ p p := by
+      rw [real_inner_self_eq_norm_sq, gramProjector_norm_sq_eq_inner]
+    linarith
+  have horth2 : inner ℝ (ψ - p') (p' - p) = 0 := by
+    rw [inner_sub_left, inner_sub_right, inner_sub_right]
+    have hp1 : inner ℝ ψ p = inner ℝ p' p := by
+      calc inner ℝ ψ p = inner ℝ ψ (gramProjector φ' ginv' p) := by rw [hP'_fixes_p]
+        _ = inner ℝ p' p := (gramProjector_selfAdjoint φ' ginv' ψ p).symm
+    have hp2 : inner ℝ ψ p' = inner ℝ p' p' := by
+      rw [real_inner_self_eq_norm_sq, gramProjector_norm_sq_eq_inner]
+    linarith
+  have hnorm0 : ‖p' - p‖ ^ 2 = 0 := by
+    rw [← real_inner_self_eq_norm_sq]
+    have hdiff : p' - p = (ψ - p) - (ψ - p') := by abel
+    calc inner ℝ (p' - p) (p' - p)
+        = inner ℝ ((ψ - p) - (ψ - p')) (p' - p) := by rw [← hdiff]
+      _ = inner ℝ (ψ - p) (p' - p) - inner ℝ (ψ - p') (p' - p) := inner_sub_left _ _ _
+      _ = 0 := by rw [horth1, horth2, sub_self]
+  exact sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp hnorm0))
+
+end GramProjector
+
+/-! ## §3. Relative Quadratic-Form Block Gap Inequality & `HasMassGap` Bridge -/
+
+/-- **Quadratic-Form Kato–Schur Remainder Inequality:**
+    For any orthogonal split `ψ = p + q` (`⟨p, q⟩ = 0`) with retained sector bound
+    `𝔞 ≥ Δ_str ‖p‖²`, remainder bound `𝔡 ≥ M_rem ‖q‖²`, and form-relative cross-coupling
+    `|𝔟| ≤ η √(𝔞 𝔡)` (`0 ≤ η < 1`), the full quadratic energy `𝔥 = 𝔞 + 𝔡 + 2 𝔟` obeys
+    `(1 - η) min(Δ_str, M_rem) ‖p + q‖² ≤ 𝔥` with strictly positive gap. -/
+theorem quadratic_form_gap_of_relative_coupling
+    {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    (p q : H) (horth : inner ℝ p q = 0)
+    {𝔞 𝔡 𝔟 Δ_str M_rem η : ℝ}
+    (hΔ : 0 < Δ_str) (hM : 0 < M_rem)
+    (hη0 : 0 ≤ η) (hη1 : η < 1)
+    (ha : Δ_str * ‖p‖ ^ 2 ≤ 𝔞)
+    (hd : M_rem * ‖q‖ ^ 2 ≤ 𝔡)
+    (hb : |𝔟| ≤ η * Real.sqrt (𝔞 * 𝔡)) :
+    0 < (1 - η) * min Δ_str M_rem ∧
+      ((1 - η) * min Δ_str M_rem) * ‖p + q‖ ^ 2 ≤ 𝔞 + 𝔡 + 2 * 𝔟 := by
+  have ha_nonneg : 0 ≤ 𝔞 := le_trans (mul_nonneg (le_of_lt hΔ) (sq_nonneg _)) ha
+  have hd_nonneg : 0 ≤ 𝔡 := le_trans (mul_nonneg (le_of_lt hM) (sq_nonneg _)) hd
+  have hsqrt_am_gm : 2 * Real.sqrt (𝔞 * 𝔡) ≤ 𝔞 + 𝔡 := by
+    rw [Real.sqrt_mul ha_nonneg]
+    have hsq : 0 ≤ (Real.sqrt 𝔞 - Real.sqrt 𝔡) ^ 2 := sq_nonneg _
+    have hsq_a : Real.sqrt 𝔞 ^ 2 = 𝔞 := Real.sq_sqrt ha_nonneg
+    have hsq_d : Real.sqrt 𝔡 ^ 2 = 𝔡 := Real.sq_sqrt hd_nonneg
+    nlinarith
+  have hb_lower : -(η * Real.sqrt (𝔞 * 𝔡)) ≤ 𝔟 := neg_le_of_abs_le hb
+  have hcross : (1 - η) * (𝔞 + 𝔡) ≤ 𝔞 + 𝔡 + 2 * 𝔟 := by
+    have hmul : 2 * (η * Real.sqrt (𝔞 * 𝔡)) ≤ η * (𝔞 + 𝔡) := by
+      calc 2 * (η * Real.sqrt (𝔞 * 𝔡))
+          = η * (2 * Real.sqrt (𝔞 * 𝔡)) := by ring
+        _ ≤ η * (𝔞 + 𝔡) := mul_le_mul_of_nonneg_left hsqrt_am_gm hη0
+    linarith
+  have hpyth : ‖p + q‖ ^ 2 = ‖p‖ ^ 2 + ‖q‖ ^ 2 := by
+    rw [← real_inner_self_eq_norm_sq, ← real_inner_self_eq_norm_sq,
+      ← real_inner_self_eq_norm_sq]
+    rw [inner_add_left, inner_add_right, inner_add_right, real_inner_comm p q, horth]
+    ring
+  have hmin_p : min Δ_str M_rem * ‖p‖ ^ 2 ≤ Δ_str * ‖p‖ ^ 2 :=
+    mul_le_mul_of_nonneg_right (min_le_left _ _) (sq_nonneg _)
+  have hmin_q : min Δ_str M_rem * ‖q‖ ^ 2 ≤ M_rem * ‖q‖ ^ 2 :=
+    mul_le_mul_of_nonneg_right (min_le_right _ _) (sq_nonneg _)
+  have hsum_floor : min Δ_str M_rem * ‖p + q‖ ^ 2 ≤ 𝔞 + 𝔡 := by
+    rw [hpyth, mul_add]
+    linarith
+  have h1η : 0 < 1 - η := sub_pos.mpr hη1
+  have hgap_pos : 0 < (1 - η) * min Δ_str M_rem :=
+    mul_pos h1η (lt_min hΔ hM)
+  refine ⟨hgap_pos, ?_⟩
+  calc ((1 - η) * min Δ_str M_rem) * ‖p + q‖ ^ 2
+      = (1 - η) * (min Δ_str M_rem * ‖p + q‖ ^ 2) := by ring
+    _ ≤ (1 - η) * (𝔞 + 𝔡) := mul_le_mul_of_nonneg_left hsum_floor (le_of_lt h1η)
+    _ ≤ 𝔞 + 𝔡 + 2 * 𝔟 := hcross
+
+/-- **Scalar Off-Diagonal Corollary (`V² < Δ_str M_rem`):**
+    A Hilbert-norm off-diagonal bound `|𝔟| ≤ V ‖p‖ ‖q‖` with `0 ≤ V < √(Δ_str M_rem)`
+    implies the form-relative bound with `η = V / √(Δ_str M_rem) < 1`. -/
+theorem relative_coupling_of_scalar_offdiag
+    {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    (p q : H)
+    {𝔞 𝔡 𝔟 Δ_str M_rem V : ℝ}
+    (hΔ : 0 < Δ_str) (hM : 0 < M_rem)
+    (hV0 : 0 ≤ V) (hV_lt : V < Real.sqrt (Δ_str * M_rem))
+    (ha : Δ_str * ‖p‖ ^ 2 ≤ 𝔞)
+    (hd : M_rem * ‖q‖ ^ 2 ≤ 𝔡)
+    (hb : |𝔟| ≤ V * ‖p‖ * ‖q‖) :
+    0 ≤ V / Real.sqrt (Δ_str * M_rem) ∧
+      V / Real.sqrt (Δ_str * M_rem) < 1 ∧
+      |𝔟| ≤ (V / Real.sqrt (Δ_str * M_rem)) * Real.sqrt (𝔞 * 𝔡) := by
+  have hprod_pos : 0 < Δ_str * M_rem := mul_pos hΔ hM
+  have hsqrt_pos : 0 < Real.sqrt (Δ_str * M_rem) := Real.sqrt_pos.mpr hprod_pos
+  have hη0 : 0 ≤ V / Real.sqrt (Δ_str * M_rem) := div_nonneg hV0 (le_of_lt hsqrt_pos)
+  have hη1 : V / Real.sqrt (Δ_str * M_rem) < 1 := (div_lt_one hsqrt_pos).mpr hV_lt
+  have hprod_le : (Δ_str * M_rem) * (‖p‖ * ‖q‖) ^ 2 ≤ 𝔞 * 𝔡 := by
+    have h1 : 0 ≤ Δ_str * ‖p‖ ^ 2 := mul_nonneg (le_of_lt hΔ) (sq_nonneg _)
+    have h2 : 0 ≤ 𝔡 := le_trans (mul_nonneg (le_of_lt hM) (sq_nonneg _)) hd
+    calc (Δ_str * M_rem) * (‖p‖ * ‖q‖) ^ 2
+        = (Δ_str * ‖p‖ ^ 2) * (M_rem * ‖q‖ ^ 2) := by ring
+      _ ≤ 𝔞 * 𝔡 := mul_le_mul ha hd (mul_nonneg (le_of_lt hM) (sq_nonneg _))
+          (le_trans h1 ha)
+  have hsqrt_le : Real.sqrt (Δ_str * M_rem) * (‖p‖ * ‖q‖) ≤ Real.sqrt (𝔞 * 𝔡) := by
+    have hrew : Real.sqrt ((Δ_str * M_rem) * (‖p‖ * ‖q‖) ^ 2) =
+        Real.sqrt (Δ_str * M_rem) * (‖p‖ * ‖q‖) := by
+      rw [Real.sqrt_mul (le_of_lt hprod_pos),
+        Real.sqrt_sq (mul_nonneg (norm_nonneg p) (norm_nonneg q))]
+    rw [← hrew]
+    exact Real.sqrt_le_sqrt hprod_le
+  refine ⟨hη0, hη1, ?_⟩
+  calc |𝔟|
+      ≤ V * ‖p‖ * ‖q‖ := hb
+    _ = (V / Real.sqrt (Δ_str * M_rem)) * (Real.sqrt (Δ_str * M_rem) * (‖p‖ * ‖q‖)) := by
+        field_simp [ne_of_gt hsqrt_pos]
+    _ ≤ (V / Real.sqrt (Δ_str * M_rem)) * Real.sqrt (𝔞 * 𝔡) :=
+        mul_le_mul_of_nonneg_left hsqrt_le hη0
+
+/-- Bundled Gram-projected quadratic-form split data on a physical QFT Hilbert space. -/
+structure GramProjectedFormSplitData
+    (G : Type) [CompactGaugeGroup G]
+    (qft : QuantumYangMillsTheory G)
+    (ι : Type) [Fintype ι] [DecidableEq ι] where
+  φ : ι → qft.hilbertSpace
+  ginv : SymmetricGeneralizedInverse (physicalGramMatrix φ)
+  𝔞 : qft.hilbertSpace → ℝ
+  𝔡 : qft.hilbertSpace → ℝ
+  𝔟 : qft.hilbertSpace → qft.hilbertSpace → ℝ
+  Δ_str : ℝ
+  M_rem : ℝ
+  η : ℝ
+  Δ_str_pos : 0 < Δ_str
+  M_rem_pos : 0 < M_rem
+  η_nonneg : 0 ≤ η
+  η_lt_one : η < 1
+  energy_decomp : ∀ ψ : qft.hilbertSpace,
+    inner ℝ ψ qft.wightman.vacuum = 0 →
+      let p := gramProjector φ ginv ψ
+      let q := ψ - p
+      inner ℝ (qft.wightman.hamiltonian ψ) ψ = 𝔞 p + 𝔡 q + 2 * 𝔟 p q
+  retained_floor : ∀ ψ : qft.hilbertSpace,
+    inner ℝ ψ qft.wightman.vacuum = 0 →
+      let p := gramProjector φ ginv ψ
+      Δ_str * ‖p‖ ^ 2 ≤ 𝔞 p
+  remainder_floor : ∀ ψ : qft.hilbertSpace,
+    inner ℝ ψ qft.wightman.vacuum = 0 →
+      let p := gramProjector φ ginv ψ
+      let q := ψ - p
+      M_rem * ‖q‖ ^ 2 ≤ 𝔡 q
+  relative_coupling : ∀ ψ : qft.hilbertSpace,
+    inner ℝ ψ qft.wightman.vacuum = 0 →
+      let p := gramProjector φ ginv ψ
+      let q := ψ - p
+      |𝔟 p q| ≤ η * Real.sqrt (𝔞 p * 𝔡 q)
+
+/-- **Conditional Form-Gap Theorem (`GramProjectedFormSplitData → HasMassGap`):**
+    Any 729-channel (or `ι`-channel) Gram-projected quadratic-form split with
+    `Δ_str > 0`, `M_rem > 0`, and `0 ≤ η < 1` establishes `HasMassGap G qft` at
+    `Δ = (1 - η) min(Δ_str, M_rem) > 0`. -/
+theorem GramProjectedFormSplitData.to_hasMassGap
+    {G : Type} [CompactGaugeGroup G]
+    {qft : QuantumYangMillsTheory G}
+    {ι : Type} [Fintype ι] [DecidableEq ι]
+    (D : GramProjectedFormSplitData G qft ι) :
+    HasMassGap G qft ((1 - D.η) * min D.Δ_str D.M_rem) := by
+  refine ⟨mul_pos (sub_pos.mpr D.η_lt_one) (lt_min D.Δ_str_pos D.M_rem_pos), ?_⟩
+  intro ψ hψ
+  let p := gramProjector D.φ D.ginv ψ
+  let q := ψ - p
+  have horth : inner ℝ p q = 0 := inner_gramProjector_sub_self_eq_zero D.φ D.ginv ψ
+  have hsum : p + q = ψ := by dsimp [q]; abel
+  have hmain := (quadratic_form_gap_of_relative_coupling p q horth
+    D.Δ_str_pos D.M_rem_pos D.η_nonneg D.η_lt_one
+    (D.retained_floor ψ hψ) (D.remainder_floor ψ hψ) (D.relative_coupling ψ hψ)).2
+  rw [hsum] at hmain
+  rw [D.energy_decomp ψ hψ, real_inner_self_eq_norm_sq]
+  exact hmain
+
+/-- Transport the certified Gram-projected quadratic-form gap to any target gap
+    `Δ₀ > 0` dominated by `(1 - η) min(Δ_str, M_rem)` (such as `inherited_gap`). -/
+theorem GramProjectedFormSplitData.to_hasMassGap_of_le
+    {G : Type} [CompactGaugeGroup G]
+    {qft : QuantumYangMillsTheory G}
+    {ι : Type} [Fintype ι] [DecidableEq ι]
+    (D : GramProjectedFormSplitData G qft ι)
+    {Δ₀ : ℝ} (hΔ₀_pos : 0 < Δ₀)
+    (hΔ₀_le : Δ₀ ≤ (1 - D.η) * min D.Δ_str D.M_rem) :
+    HasMassGap G qft Δ₀ := by
+  refine ⟨hΔ₀_pos, ?_⟩
+  intro ψ hψ
+  have hbase := (D.to_hasMassGap).2 ψ hψ
+  have hnorm : 0 ≤ inner ℝ ψ ψ := real_inner_self_nonneg
+  exact le_trans (mul_le_mul_of_nonneg_right hΔ₀_le hnorm) hbase
+
+end WilsonLoopGramFormGapBridge

@@ -414,17 +414,9 @@ theorem BackwardReconstructionSeam.yields_program
       P.lift_obligations = R.lift ∧
         P.lift_obligations.osterwalder_schrader.allObligations ∧
         P.lift_obligations.wightman_limit.allObligations := by
-  refine ⟨R.lift.toContinuumMassGapProgram, ?_, ?_, ?_⟩
+  refine ⟨R.lift.toContinuumMassGapProgram, ?_, R.os_discharged, R.w_discharged⟩
   · simp [ContinuumLiftObligations.toContinuumMassGapProgram,
       OsterwalderSchraderProgramHandoff.toContinuumMassGapProgram]
-  · simpa [ContinuumLiftObligations.toContinuumMassGapProgram,
-      OsterwalderSchraderProgramHandoff.toContinuumMassGapProgram,
-      OsterwalderSchraderProgramHandoff.toContinuumLiftObligations]
-      using R.os_discharged
-  · simpa [ContinuumLiftObligations.toContinuumMassGapProgram,
-      OsterwalderSchraderProgramHandoff.toContinuumMassGapProgram,
-      OsterwalderSchraderProgramHandoff.toContinuumLiftObligations]
-      using R.w_discharged
 
 /--
 Canonical backward reconstruction seam coming from the infinite continuum
@@ -482,22 +474,10 @@ def BackwardProofVessel.toBackwardEndpointObligations
     (V : BackwardProofVessel G) : BackwardEndpointObligations G where
   program := V.reconstruction.lift.toContinuumMassGapProgram
   qft := V.spectral.qft
-  os_obligations := by
-    simpa [ContinuumLiftObligations.toContinuumMassGapProgram,
-      OsterwalderSchraderProgramHandoff.toContinuumMassGapProgram,
-      OsterwalderSchraderProgramHandoff.toContinuumLiftObligations]
-      using V.reconstruction.os_discharged
-  wightman_obligations := by
-    simpa [ContinuumLiftObligations.toContinuumMassGapProgram,
-      OsterwalderSchraderProgramHandoff.toContinuumMassGapProgram,
-      OsterwalderSchraderProgramHandoff.toContinuumLiftObligations]
-      using V.reconstruction.w_discharged
+  os_obligations := V.reconstruction.os_discharged
+  wightman_obligations := V.reconstruction.w_discharged
   existence := V.existence.existence
-  spectralGap := by
-    simpa [ContinuumLiftObligations.toContinuumMassGapProgram,
-      OsterwalderSchraderProgramHandoff.toContinuumMassGapProgram,
-      OsterwalderSchraderProgramHandoff.toContinuumLiftObligations]
-      using V.spectral.gives_spectrum
+  spectralGap := V.spectral.gives_spectrum
   finiteMass := V.existence.finiteMass
 
 /-- The vessel proves the compact-gauge-group core endpoint. -/

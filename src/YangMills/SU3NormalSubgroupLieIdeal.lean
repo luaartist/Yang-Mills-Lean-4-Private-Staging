@@ -201,9 +201,9 @@ lemma lieAlgebraOfClosedSubgroup_subset_lieAlgebraOfSubgroup (H : Subgroup SU3) 
   rcases hX with ⟨hX_su3, hX_oneParam⟩
   refine ⟨hX_su3, ?_⟩
   intro t
-  simpa [Subgroup.topologicalClosure_coe] using
-    (subset_closure (hX_oneParam t) :
-      oneParamSubgroup X hX_su3 t ∈ closure (H : Set SU3))
+  change oneParamSubgroup X hX_su3 t ∈ (H.topologicalClosure : Set SU3)
+  rw [Subgroup.topologicalClosure_coe]
+  exact subset_closure (hX_oneParam t)
 
 /-- If `H` is closed, the closure-based carrier maps back into the
 closed-subgroup carrier. -/
@@ -381,7 +381,7 @@ lemma mem_lieAlgebraOfSubgroup_of_tendsto {H : Subgroup SU3}
       (fun n : ℕ => oneParamSubgroup (Zseq n) (hZseq n).1 t)
       Filter.atTop (𝓝 (oneParamSubgroup Z hZ_su3 t)) := by
     apply tendsto_subtype_rng.mpr
-    simpa [oneParamSubgroup_coe] using
+    simpa [oneParamSubgroup_coe, Function.comp_def] using
       (NormedSpace.exp_analytic (𝕂 := ℂ) ((t : ℝ) • Z)).continuousAt.tendsto.comp hlim_smul
   exact (Subgroup.isClosed_topologicalClosure H).mem_of_tendsto hlim_exp
     (Filter.Eventually.of_forall fun n => (hZseq n).2 t)
@@ -401,7 +401,7 @@ lemma hasDerivAt_exp_conj_zero_complex (X Y : Matrix (Fin 3) (Fin 3) ℂ) :
     simpa using (hasDerivAt_exp_smul_const (𝕂 := ℂ) X (0 : ℂ))
   have hright : HasDerivAt (fun z : ℂ => NormedSpace.exp ((z : ℂ) • (-X))) (-X) 0 := by
     simpa using (hasDerivAt_exp_smul_const (𝕂 := ℂ) (-X) (0 : ℂ))
-  simpa [sub_eq_add_neg] using (hleft.mul_const Y).mul hright
+  simpa [Pi.mul_def, sub_eq_add_neg] using (hleft.mul_const Y).mul hright
 
 /-- Complex-scalar quotient convergence for the conjugation derivative. -/
 lemma exp_conj_complex_quotient_tendsto (X Y : Matrix (Fin 3) (Fin 3) ℂ) :
@@ -793,7 +793,7 @@ lemma ambient_exp_hasStrictFDerivAt_zero :
     HasStrictFDerivAt (fun X : SU3Matrix => NormedSpace.exp X)
       ((ContinuousLinearEquiv.refl ℝ SU3Matrix : SU3Matrix ≃L[ℝ] SU3Matrix) :
         SU3Matrix →L[ℝ] SU3Matrix) 0 := by
-  simpa using (hasStrictFDerivAt_exp_zero (𝕂 := ℝ) (𝔸 := SU3Matrix))
+  exact hasStrictFDerivAt_exp_zero (𝕂 := ℝ) (𝔸 := SU3Matrix)
 
 /-- The local chart supplied by the inverse function theorem for ambient matrix exp at `0`. -/
 noncomputable def ambientExpLocalChart : OpenPartialHomeomorph SU3Matrix SU3Matrix :=
@@ -850,7 +850,8 @@ lemma ambient_inverse_mem_source_of_target
     ambientExpLocalInverse Y ∈ ambientExpLocalChart.source := by
   have hsource : ambientExpLocalChart.symm Y ∈ ambientExpLocalChart.symm.target :=
     ambientExpLocalChart.symm.map_source hY
-  simpa [ambientExpLocalInverse, ambientExpLocalChart] using hsource
+  change ambientExpLocalChart.symm Y ∈ ambientExpLocalChart.source
+  simpa using hsource
 
 lemma eventually_ambient_inverse_mem_source
     (seq : ℕ → SU3)
@@ -881,7 +882,7 @@ lemma eventually_star_ambient_inverse_mem_source
   have hstar_tendsto : Filter.Tendsto
       (fun n => star (ambientExpLocalInverse (((seq n : SU3) : SU3Matrix))))
       Filter.atTop (nhds (0 : SU3Matrix)) := by
-    simpa using
+    simpa [Function.comp_def] using
       (continuous_star.tendsto (0 : SU3Matrix)).comp
         (ambient_inverse_seq_tendsto_zero seq hseq_lim)
   exact hstar_tendsto.eventually
@@ -896,7 +897,7 @@ lemma eventually_neg_ambient_inverse_mem_source
   have hneg_tendsto : Filter.Tendsto
       (fun n => -ambientExpLocalInverse (((seq n : SU3) : SU3Matrix)))
       Filter.atTop (nhds (0 : SU3Matrix)) := by
-    simpa using
+    simpa [Function.comp_def] using
       (continuous_neg.tendsto (0 : SU3Matrix)).comp
         (ambient_inverse_seq_tendsto_zero seq hseq_lim)
   exact hneg_tendsto.eventually
@@ -1027,7 +1028,7 @@ lemma trace_ambient_inverse_seq_tendsto_zero
       Filter.atTop (nhds (0 : ℂ)) := by
   have hcont : Continuous fun X : SU3Matrix => Matrix.trace X := by
     simpa using (continuous_id.matrix_trace : Continuous fun X : SU3Matrix => Matrix.trace X)
-  simpa using hcont.tendsto (0 : SU3Matrix) |>.comp
+  simpa [Function.comp_def] using hcont.tendsto (0 : SU3Matrix) |>.comp
     (ambient_inverse_seq_tendsto_zero seq hseq_lim)
 
 lemma eventually_trace_im_in_exp_strip_of_seq
@@ -1042,7 +1043,7 @@ lemma eventually_trace_im_in_exp_strip_of_seq
       (fun n => (Matrix.trace
         (ambientExpLocalInverse (((seq n : SU3) : SU3Matrix)))).im)
       Filter.atTop (nhds (0 : ℝ)) := by
-    simpa using (continuous_im.tendsto (0 : ℂ)).comp
+    simpa [Function.comp_def] using (continuous_im.tendsto (0 : ℂ)).comp
       (trace_ambient_inverse_seq_tendsto_zero seq hseq_lim)
   exact (him_tendsto.eventually
     (isOpen_Ioo.mem_nhds ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩)).mono
@@ -1269,7 +1270,7 @@ theorem lieAlgebra_element_of_accumulating_seq
       rw [← hZ_exp k, hzero, NormedSpace.exp_zero]
     exact hseq_ne (k + N) (Subtype.ext hmat)
   have hZ_tendsto_zero : Filter.Tendsto Z Filter.atTop (nhds (0 : SU3Matrix)) := by
-    simpa [Z, rawZ] using
+    simpa [Z, rawZ, Function.comp_def] using
       (ambient_inverse_seq_tendsto_zero seq hseq_lim).comp (Filter.tendsto_add_atTop_nat N)
   let Zmodel : ℕ → SU3LieAlgebraModel := fun k => ⟨Z k, hZ_su3 k⟩
   have hZmodel_ne : ∀ k, Zmodel k ≠ 0 := by
@@ -1291,7 +1292,7 @@ theorem lieAlgebra_element_of_accumulating_seq
   intro t
   let b : ℕ → ℝ := fun k => ‖Zmodel k‖
   have hb_tendsto : Filter.Tendsto b Filter.atTop (nhds (0 : ℝ)) := by
-    simpa [b] using (continuous_norm.tendsto (0 : SU3LieAlgebraModel)).comp
+    simpa [b, Function.comp_def] using (continuous_norm.tendsto (0 : SU3LieAlgebraModel)).comp
       hZmodel_tendsto_zero
   have hbφ_tendsto :
       Filter.Tendsto (fun k => b (φ k)) Filter.atTop (nhds (0 : ℝ)) :=
@@ -1354,7 +1355,7 @@ theorem lieAlgebra_element_of_accumulating_seq
     by
       have haC_lim : Filter.Tendsto (fun k => (a k : ℂ)) Filter.atTop (nhds (t : ℂ)) :=
         (Complex.continuous_ofReal.tendsto t).comp ha_lim
-      simpa [real_smul_eq_complex_smul] using haC_lim.smul hYmat_lim
+      exact haC_lim.smul hYmat_lim
   have hexp_lim : Filter.Tendsto
       (fun k => NormedSpace.exp ((a k : ℝ) • (Y (φ k) : SU3Matrix)))
       Filter.atTop (nhds (NormedSpace.exp ((t : ℝ) • (X : SU3Matrix)))) :=

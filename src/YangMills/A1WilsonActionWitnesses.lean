@@ -194,7 +194,7 @@ def reducedGaugeActionGapWitness : ReducedGaugeActionGapWitness q where
     rfl
   gap_value_minimal_on_unit_steps := by
     intro Φv Φe hstep
-    simpa [q] using cFold_le_wilsonActionGap_of_unit_step hstep
+    exact cFold_le_wilsonActionGap_of_unit_step hstep
 
 end TwoPointWilsonWitness
 

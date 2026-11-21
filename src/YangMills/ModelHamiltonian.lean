@@ -209,7 +209,7 @@ structure YangMillsVacuum (n : ℕ) where
   localOperators_locality : localOperators
 
 
-noncomputable instance Model4Theory : YangMillsVacuum 729 where
+noncomputable def Model4Theory : YangMillsVacuum 729 where
   hilbertSpace := EuclideanSpace ℝ (Fin 729)
   normedAddCommGroup := inferInstance
   innerProd    := PiLp.innerProductSpace (fun _ => ℝ)

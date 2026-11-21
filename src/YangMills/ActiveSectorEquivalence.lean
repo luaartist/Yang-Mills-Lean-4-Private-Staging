@@ -337,8 +337,8 @@ theorem contiguousSubspaceRestrictedLinearEquiv_norm
       PiLp.norm_sq_eq_of_L2 (fun _ : ContiguousActiveIndex => ℝ)
         (contiguousSubspaceToRestrictedCoordinates ψ)
     have hambient : ‖(ψ : EuclideanSpace ℝ (Fin 729))‖ ^ 2 =
-        ∑ i : FlavorIndex, f i := by
-      simpa [f] using PiLp.norm_sq_eq_of_L2 (fun _ : FlavorIndex => ℝ)
+        ∑ i : FlavorIndex, f i :=
+      PiLp.norm_sq_eq_of_L2 (fun _ : Fin 729 => ℝ)
         (ψ : EuclideanSpace ℝ (Fin 729))
     have hfull : (∑ i : FlavorIndex, f i) =
         ∑ i ∈ SubspaceReindexing.contiguousActiveIndices, f i := by

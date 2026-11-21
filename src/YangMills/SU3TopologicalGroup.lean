@@ -34,8 +34,8 @@ conjugate-transpose on the subtype. -/
 theorem SU3.continuous_inv : Continuous fun A : SU3 => A⁻¹ := by
   refine continuous_induced_rng.mpr ?_
   change Continuous fun A : SU3 =>
-    ((A⁻¹ : SU3) : Matrix (Fin 3) (Fin 3) ℂ)
-  simpa using continuous_subtype_val.matrix_conjTranspose
+    star (A : Matrix (Fin 3) (Fin 3) ℂ)
+  exact continuous_star.comp continuous_subtype_val
 
 /-- The concrete SU(3) carrier is a topological group. -/
 instance : IsTopologicalGroup SU3 where

@@ -29,8 +29,8 @@ def natVolumeScale (n : ℕ) : ℝ := (n : ℝ) + 1
 
 lemma natLatticeSpacing_tendsto_zero :
     Filter.Tendsto natLatticeSpacing Filter.atTop (nhds 0) := by
-  simpa [natLatticeSpacing] using
-    (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
+  unfold natLatticeSpacing
+  simpa using (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
 
 lemma natVolumeScale_tendsto_atTop :
     Filter.Tendsto natVolumeScale Filter.atTop Filter.atTop := by

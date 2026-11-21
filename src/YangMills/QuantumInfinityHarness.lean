@@ -660,11 +660,10 @@ theorem ContinuumLiftObligations.ofClayStepEBridge_os_obligations
       h_gap_eq_finite h_quadratic_bound OS euclidean_green_functions
       covariance_witness symmetry_witness clustering_witness reconstructed_hilbert_witness
       poincare_covariance_in_limit positive_energy_in_limit microcausality_in_limit
-      h_vacuum_cyclic h_vacuum_unique h_regularity).osterwalder_schrader.allObligations := by
-  simpa [ContinuumLiftObligations.ofClayStepEBridge] using
-    (OsterwalderSchraderReconstruction.ofClayStepECertificate_allObligations
-      (A := A) (OS := OS) (green_functions := euclidean_green_functions)
-      covariance_witness symmetry_witness clustering_witness reconstructed_hilbert_witness)
+      h_vacuum_cyclic h_vacuum_unique h_regularity).osterwalder_schrader.allObligations :=
+  OsterwalderSchraderReconstruction.ofClayStepECertificate_allObligations
+    (A := A) (OS := OS) (green_functions := euclidean_green_functions)
+    covariance_witness symmetry_witness clustering_witness reconstructed_hilbert_witness
 
 theorem ContinuumLiftObligations.ofClayStepEBridge_wightman_obligations
     {A : DirectedApproximationSystem}
@@ -702,11 +701,10 @@ theorem ContinuumLiftObligations.ofClayStepEBridge_wightman_obligations
     UniformSpectralBoundSurvival.ofClayStepESpectralCertificate
       (A := A) G σ continuumHamiltonian continuumNormSq continuumEnergy
       h_gap_eq_finite h_quadratic_bound
-  simpa [ContinuumLiftObligations.ofClayStepEBridge, U] using
-    (WightmanLimitCertificate.ofStepDAndSpectralData_allObligations
-      (A := A) (H := G.continuumPhysicalSpace) (Alg := Alg) (U := U)
-      poincare_covariance_in_limit positive_energy_in_limit microcausality_in_limit
-      h_vacuum_cyclic h_vacuum_unique h_regularity)
+  exact WightmanLimitCertificate.ofStepDAndSpectralData_allObligations
+    (A := A) (H := G.continuumPhysicalSpace) (Alg := Alg) (U := U)
+    poincare_covariance_in_limit positive_energy_in_limit microcausality_in_limit
+    h_vacuum_cyclic h_vacuum_unique h_regularity
 
 theorem ContinuumLiftObligations.ofClayStepEBridge_wightman_extendedObligations
     {A : DirectedApproximationSystem}
@@ -745,11 +743,10 @@ theorem ContinuumLiftObligations.ofClayStepEBridge_wightman_extendedObligations
     UniformSpectralBoundSurvival.ofClayStepESpectralCertificate
       (A := A) G σ continuumHamiltonian continuumNormSq continuumEnergy
       h_gap_eq_finite h_quadratic_bound
-  simpa [ContinuumLiftObligations.ofClayStepEBridge, U] using
-    (WightmanLimitCertificate.ofStepDAndSpectralData_extendedObligations
-      (A := A) (H := G.continuumPhysicalSpace) (Alg := Alg) (U := U)
-      poincare_covariance_in_limit positive_energy_in_limit microcausality_in_limit
-      h_vacuum_cyclic h_vacuum_unique h_regularity)
+  exact WightmanLimitCertificate.ofStepDAndSpectralData_extendedObligations
+    (A := A) (H := G.continuumPhysicalSpace) (Alg := Alg) (U := U)
+    poincare_covariance_in_limit positive_energy_in_limit microcausality_in_limit
+    h_vacuum_cyclic h_vacuum_unique h_regularity
 
 theorem ContinuumLiftObligations.ofClayStepEBridge_allObligations
     {A : DirectedApproximationSystem}
@@ -934,18 +931,17 @@ theorem ContinuumLiftObligations.ofIdentityReflectionBridge_allObligations
       euclidean_green_functions covariance_witness symmetry_witness
       clustering_witness reconstructed_hilbert_witness
       poincare_covariance_in_limit positive_energy_in_limit microcausality_in_limit
-      h_vacuum_cyclic h_vacuum_unique h_regularity).wightman_limit.allObligations := by
-  simpa [ContinuumLiftObligations.ofIdentityReflectionBridge] using
-    (ContinuumLiftObligations.ofClayStepEBridge_allObligations
-      (A := A) (Alg := Alg) G σ continuumHamiltonian continuumNormSq continuumEnergy
-      h_gap_eq_finite h_quadratic_bound
-      (G.identityReflectionOSCertificate
-        covariance_witness.holds symmetry_witness.holds clustering_witness.holds
-        reconstructed_hilbert_witness.holds)
-      euclidean_green_functions
-      poincare_covariance_in_limit positive_energy_in_limit microcausality_in_limit
-      h_vacuum_cyclic h_vacuum_unique h_regularity
-      covariance_witness symmetry_witness clustering_witness reconstructed_hilbert_witness)
+      h_vacuum_cyclic h_vacuum_unique h_regularity).wightman_limit.allObligations :=
+  ContinuumLiftObligations.ofClayStepEBridge_allObligations
+    (A := A) (Alg := Alg) G σ continuumHamiltonian continuumNormSq continuumEnergy
+    h_gap_eq_finite h_quadratic_bound
+    (G.identityReflectionOSCertificate
+      covariance_witness.holds symmetry_witness.holds clustering_witness.holds
+      reconstructed_hilbert_witness.holds)
+    euclidean_green_functions
+    poincare_covariance_in_limit positive_energy_in_limit microcausality_in_limit
+    h_vacuum_cyclic h_vacuum_unique h_regularity
+    covariance_witness symmetry_witness clustering_witness reconstructed_hilbert_witness
 
 theorem ContinuumLiftObligations.ofIdentityReflectionBridge_allObligations_of_stepD_instance
     {A : DirectedApproximationSystem}
