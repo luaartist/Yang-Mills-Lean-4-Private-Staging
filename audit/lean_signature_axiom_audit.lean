@@ -52,9 +52,15 @@ open MillenniumYangMillsDefs
 #check @DouglasTheoremTransport.FullDouglasTransport.completes_a1_from_regimeC_scale_transfer
 #print axioms DouglasTheoremTransport.FullDouglasTransport.completes_a1_from_regimeC_scale_transfer
 
--- 5. Calibrated FakeFez (ibm_fez 156q Heron r2) 3-Sigma Hardware-Twin Certificates
+-- 5. Conditional Simulator Bounds & Simultaneous Gram-Whitened Enclosure
 #check @WilsonLoopGramFormGapBridge.fakefez_3sigma_rational_form_floor
 #print axioms WilsonLoopGramFormGapBridge.fakefez_3sigma_rational_form_floor
 
 #check @WilsonLoopGramFormGapBridge.fakefez_3sigma_quadratic_form_gap
 #print axioms WilsonLoopGramFormGapBridge.fakefez_3sigma_quadratic_form_gap
+
+#check @WilsonLoopGramFormGapBridge.simultaneous_whitened_rayleigh_enclosure
+#print axioms WilsonLoopGramFormGapBridge.simultaneous_whitened_rayleigh_enclosure
+
+#check @WilsonLoopGramFormGapBridge.ibm_kingston_phase1_live_electric_calibration_error_bound
+#print axioms WilsonLoopGramFormGapBridge.ibm_kingston_phase1_live_electric_calibration_error_bound

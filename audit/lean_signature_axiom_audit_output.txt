@@ -138,3 +138,24 @@ WilsonLoopGramFormGapBridge.fakefez_3sigma_rational_form_floor : 174399 / 100000
 'WilsonLoopGramFormGapBridge.fakefez_3sigma_quadratic_form_gap' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
+@WilsonLoopGramFormGapBridge.simultaneous_whitened_rayleigh_enclosure : ∀ {V : Type} [inst : SeminormedAddCommGroup V]
+  (v : V) {g_hat k_hat g k γ₀ Λ₀ δ_G δ_K : ℝ},
+  0 < γ₀ →
+    0 ≤ δ_G →
+      δ_G < γ₀ →
+        0 ≤ δ_K →
+          δ_K ≤ Λ₀ * γ₀ →
+            γ₀ * ‖v‖ ^ 2 ≤ g_hat →
+              Λ₀ * g_hat ≤ k_hat →
+                |g - g_hat| ≤ δ_G * ‖v‖ ^ 2 →
+                  |k - k_hat| ≤ δ_K * ‖v‖ ^ 2 →
+                    0 < γ₀ - δ_G ∧ (γ₀ - δ_G) * ‖v‖ ^ 2 ≤ g ∧ (Λ₀ * γ₀ - δ_K) / (γ₀ + δ_G) * g ≤ k
+'WilsonLoopGramFormGapBridge.simultaneous_whitened_rayleigh_enclosure' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+WilsonLoopGramFormGapBridge.ibm_kingston_phase1_live_electric_calibration_error_bound : |3995224 / 1000000 - 4| / 4 <
+    12 / 10000 ∧
+  3948318 / 1000000 < 4 ∧ 4 < 4042130 / 1000000
+'WilsonLoopGramFormGapBridge.ibm_kingston_phase1_live_electric_calibration_error_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

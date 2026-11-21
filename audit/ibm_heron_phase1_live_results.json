@@ -1,0 +1,370 @@
+{
+  "timestamp_utc": "2026-11-21T05:20:27.216029+00:00",
+  "mode": "LIVE_QPU_SUBMISSION",
+  "scope_note": "STRICTLY Phase 1 2-circuit preparation/readout + TREX electric-energy calibration (16,384 total shots). Interacting 208-group Gram/Hamiltonian batch is held strictly separate and is NEVER auto-submitted by this script regardless of advisory route recommendations.",
+  "target_backend": "ibm_kingston",
+  "processor": {
+    "family": "Heron",
+    "revision": "2"
+  },
+  "pending_jobs": 2,
+  "runtime_execution_settings": {
+    "rep_delay_sec": 0.00025,
+    "hard_max_execution_time_sec": 30,
+    "gate_twirling": true,
+    "measure_twirling_trex": true,
+    "circuits": 2,
+    "shots_per_circuit": 8192,
+    "total_requested_shots": 16384,
+    "transpiled_cz_depths": [
+      0,
+      2
+    ],
+    "rep_delay_shot_floor_seconds": 4.096,
+    "heuristic_wall_estimate_seconds": 9.01
+  },
+  "backend_qubit_calibration": {
+    "physical_qubits": [
+      117,
+      105,
+      106,
+      107,
+      108,
+      109,
+      118,
+      129
+    ],
+    "per_qubit": {
+      "q117": {
+        "T1_us": 302.77,
+        "T2_us": 209.18,
+        "readout_error": 0.004883
+      },
+      "q105": {
+        "T1_us": 256.67,
+        "T2_us": 256.92,
+        "readout_error": 0.001953
+      },
+      "q106": {
+        "T1_us": 123.23,
+        "T2_us": 222.14,
+        "readout_error": 0.007812
+      },
+      "q107": {
+        "T1_us": 293.61,
+        "T2_us": 284.89,
+        "readout_error": 0.010254
+      },
+      "q108": {
+        "T1_us": 196.02,
+        "T2_us": 129.18,
+        "readout_error": 0.004883
+      },
+      "q109": {
+        "T1_us": 154.82,
+        "T2_us": 163.2,
+        "readout_error": 0.004395
+      },
+      "q118": {
+        "T1_us": 224.29,
+        "T2_us": 150.41,
+        "readout_error": 0.006348
+      },
+      "q129": {
+        "T1_us": 280.32,
+        "T2_us": 144.97,
+        "readout_error": 0.007812
+      }
+    },
+    "last_update_date": "2026-11-18 19:06:23-05:00",
+    "layout_selection": {
+      "strategy": "calibration_aware_heavy_hex_8q_chain",
+      "max_readout_error_on_chain": 0.010254,
+      "mean_readout_error_on_chain": 0.006042,
+      "active_dimer_cz_error": 0.001031
+    }
+  },
+  "pre_registered_pass_criteria": {
+    "description": "Pre-registered Phase 1 smoke/electric-calibration criteria declared prior to live QPU submission. Note: Phase 1 tests 8-qubit qutrit state preparation, forbidden |11> leakage, and TREX-calibrated diagonal electric energy ONLY; interacting magnetic/Gram blocks (208 QWC groups) remain strictly separate.",
+    "ideal_circuit_0_probs": {
+      "00000000": 1.0
+    },
+    "ideal_circuit_1_probs": {
+      "00000001": 0.5,
+      "00000010": 0.5
+    },
+    "allowed_dimer_code_states": [
+      "00",
+      "01",
+      "10"
+    ],
+    "forbidden_dimer_state": "11",
+    "exact_encoded_electric_energy_ref": 4.0,
+    "thresholds": {
+      "max_forbidden_11_rejection_rate": 0.1,
+      "min_single_qubit_trex_z_scale": 0.85,
+      "max_active_dimer_postselected_tvd": 0.06,
+      "max_trex_electric_energy_rel_error": 0.03,
+      "strict_target_trex_electric_energy_rel_error": 0.025
+    }
+  },
+  "verified_prerequisites": {
+    "coupled_cluster_8q_vs_18q_ratios": [
+      {
+        "g2": 2.0,
+        "gap_8q": 5.12631,
+        "gap_18q": 5.12034,
+        "ratio": 0.99884
+      },
+      {
+        "g2": 1.2,
+        "gap_8q": 2.99441,
+        "gap_18q": 2.96567,
+        "ratio": 0.9904
+      },
+      {
+        "g2": 0.8,
+        "gap_8q": 2.25954,
+        "gap_18q": 2.19099,
+        "ratio": 0.96966
+      }
+    ],
+    "calibrated_fakefez_3sigma_hardware_twin": {
+      "backend": "FakeFez (calibrated 156-qubit ibm_fez Heron r2 snapshot)",
+      "g_squared": 1.2,
+      "qubits_used": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "qwc_groups": 208,
+      "max_cz_depth_on_fez_heavy_hex": 29,
+      "shots_per_group": 16384,
+      "mean_trex_z_scale_per_qubit": 0.96071,
+      "measured_mean": {
+        "Delta_str_A": 2.34236,
+        "M_rem_D": 4.69776,
+        "eta": 0.12525,
+        "sampled_form_bound": 2.04898,
+        "joint_ritz_gap": 2.33727
+      },
+      "bootstrap_1sigma": {
+        "sigma_A": 0.03159,
+        "sigma_D": 0.23929,
+        "sigma_eta": 0.03294,
+        "sigma_bound": 0.08174
+      },
+      "conservative_3sigma_lean_inputs": {
+        "Delta_str_3sigma_lower": 2.24759,
+        "M_rem_3sigma_lower": 3.9799,
+        "eta_3sigma_upper": 0.22406,
+        "certified_3sigma_form_lower_bound": 1.74399,
+        "positive_at_3sigma": true
+      }
+    },
+    "lean_4_zero_sorry_verified": true
+  },
+  "decisions_gate": {
+    "gate_unlocked": true,
+    "approve_probability": 0.9725,
+    "approval_threshold": 0.72,
+    "recommended_route": "submit_heron_phase1",
+    "route_confidence": 0.986,
+    "readiness_score_0_to_4": 3.932,
+    "readiness_threshold": 2.75,
+    "input_tokens": 2074,
+    "request_id": "370ad8ae-8c95-48cb-b17f-a72d95c29470",
+    "advisory_note": "Advisory probabilistic check only; cannot override human --confirm-live-qpu or expand payload beyond the 2 Phase 1 circuits."
+  },
+  "job_id": "dc0ik7ts2omc7389c0a0",
+  "status": "COMPLETED_ON_IBM_HERON",
+  "actual_qpu_usage_seconds": 7,
+  "job_metrics": {
+    "caller": "qiskit_ibm_runtime~sampler.py",
+    "qiskit_version": "qiskit_ibm_runtime-0.51.0,qiskit-2.6.1*,qiskit_aer-0.18.2",
+    "timestamps": {
+      "created": "2026-11-21T05:20:31.09569Z",
+      "finished": "2026-11-21T05:20:41.813092Z",
+      "running": "2026-11-21T05:20:33.27554Z"
+    },
+    "usage": {
+      "qpu_charge_time_seconds": 7,
+      "value": 0.101832,
+      "unit": "resource_units",
+      "status": "complete",
+      "details": [
+        {
+          "value": 0.101832,
+          "unit": "resource_units",
+          "metric": {
+            "id": "caffe3ca-729c-5750-8777-df63bbf8bfd9",
+            "value": 7
+          }
+        }
+      ]
+    },
+    "circuits_execution_time_ns": 4281795328
+  },
+  "phase1_observable_and_pass_fail_analysis": {
+    "shots_circuit_0": 8192,
+    "shots_circuit_1": 8192,
+    "forbidden_11_rejection_rate_circ0": 0.000244,
+    "forbidden_11_rejection_rate_circ1": 0.013672,
+    "per_dimer_11_leakage_circ1": {
+      "plaq_0_q0_q1": 0.013184,
+      "plaq_1_q2_q3": 0.000366,
+      "plaq_2_q4_q5": 0.0,
+      "plaq_3_q6_q7": 0.000122
+    },
+    "active_dimer_postselected_probs": {
+      "00": 0.012129,
+      "01": 0.500495,
+      "10": 0.487376
+    },
+    "active_dimer_postselected_tvd": 0.012624,
+    "trex_single_qubit_z_scales": {
+      "q0": 0.979248,
+      "q1": 0.984375,
+      "q2": 0.975586,
+      "q3": 0.974609,
+      "q4": 0.981689,
+      "q5": 0.989746,
+      "q6": 0.986084,
+      "q7": 0.980957
+    },
+    "trex_dimer_zz_scales": {
+      "plaq_0": 0.964111,
+      "plaq_1": 0.950684,
+      "plaq_2": 0.971436,
+      "plaq_3": 0.967041
+    },
+    "mean_single_qubit_trex_z_scale": 0.981537,
+    "min_single_qubit_trex_z_scale": 0.974609,
+    "electric_energy_g2_1_5_exact_ref": 4.0,
+    "estimators": {
+      "raw_unmitigated": {
+        "H_E_linear": 4.146484,
+        "H_E_full_fused": 4.136827,
+        "rel_error_pct": 3.4207,
+        "plaquette_excitations": {
+          "P_exc_0": 0.974854,
+          "P_exc_1": 0.026367,
+          "P_exc_2": 0.0177,
+          "P_exc_3": 0.0177
+        }
+      },
+      "code_space_11_postselected_only": {
+        "H_E_linear": 4.19802,
+        "H_E_full_fused": 4.188229,
+        "rel_error_pct": 4.7057,
+        "plaquette_excitations": {
+          "P_exc_0": 0.987871,
+          "P_exc_1": 0.026733,
+          "P_exc_2": 0.017698,
+          "P_exc_3": 0.017203
+        }
+      },
+      "trex_independent_qubit_mitigated": {
+        "H_E_linear": 3.997974,
+        "H_E_full_fused": 3.99683,
+        "rel_error_pct": 0.0792,
+        "plaquette_excitations": {
+          "P_exc_0": 0.992614,
+          "P_exc_1": 0.001867,
+          "P_exc_2": 0.003614,
+          "P_exc_3": 0.001399
+        }
+      },
+      "trex_exact_subset_mitigated": {
+        "H_E_linear": 3.996433,
+        "H_E_full_fused": 3.995224,
+        "bootstrap_1sigma": 0.015635,
+        "bootstrap_3sigma_interval": [
+          3.948318,
+          4.04213
+        ],
+        "rel_error_pct": 0.1194,
+        "plaquette_excitations": {
+          "P_exc_0": 0.99253,
+          "P_exc_1": 0.001798,
+          "P_exc_2": 0.003518,
+          "P_exc_3": 0.001262
+        }
+      }
+    },
+    "pre_registered_checks": {
+      "gate_1_forbidden_11_rejection_le_10pct": true,
+      "gate_2_min_qubit_trex_z_ge_0_85": true,
+      "gate_3_active_dimer_tvd_le_0_06": true,
+      "gate_4_trex_electric_rel_err_le_3pct": true,
+      "strict_bonus_trex_electric_rel_err_le_2_5pct": true
+    },
+    "overall_phase1_pass": true
+  },
+  "raw_counts": {
+    "circuit_0_phase1_trex_zero_cal": {
+      "00000000": 7607,
+      "00001000": 96,
+      "10000000": 73,
+      "00000010": 59,
+      "00000001": 77,
+      "00010000": 71,
+      "00001001": 2,
+      "00000100": 93,
+      "01000000": 55,
+      "00100000": 41,
+      "01000010": 1,
+      "00101000": 1,
+      "10000100": 3,
+      "00000101": 1,
+      "00011000": 2,
+      "00001010": 1,
+      "00000110": 2,
+      "00010001": 2,
+      "00000011": 1,
+      "00001100": 1,
+      "10001000": 1,
+      "10000001": 1,
+      "01000001": 1
+    },
+    "circuit_1_phase1_su3_1plaq_8g2_3a": {
+      "00000001": 3801,
+      "00000011": 100,
+      "00100010": 27,
+      "00000010": 3700,
+      "01000001": 34,
+      "00000000": 90,
+      "00010010": 40,
+      "00000110": 43,
+      "10000010": 37,
+      "10000001": 37,
+      "00001010": 60,
+      "01000010": 26,
+      "00001001": 54,
+      "00000100": 3,
+      "00010011": 2,
+      "00000101": 47,
+      "00100001": 35,
+      "00010001": 32,
+      "10010001": 1,
+      "10000011": 3,
+      "10000110": 2,
+      "01000011": 3,
+      "10000101": 1,
+      "00010000": 3,
+      "00001000": 2,
+      "00001110": 1,
+      "00010110": 1,
+      "00001101": 2,
+      "10100010": 1,
+      "00011010": 1,
+      "11000010": 1,
+      "00101001": 2
+    }
+  }
+}
