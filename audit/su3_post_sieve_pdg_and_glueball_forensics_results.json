@@ -1,0 +1,82 @@
+{
+  "experiment": "Post-Renormalization-Sieve Pure SU(3) Dimensionless Glueball Ratio & Look-Elsewhere PDG Audit",
+  "epistemic_note": "Compares 6^4 confined box (beta=5.70, L~1.02 fm) vs femto-universe box (beta=6.00, L~0.56 fm), flags shifted CSV rows inside legacy particle_data_pdg.csv, and reports explicit look-elsewhere p-values.",
+  "confined_vs_femto_box_comparison": {
+    "beta_570_confined_1_02fm": {
+      "beta": 5.7,
+      "approx_lattice_spacing_fm": 0.17,
+      "approx_box_length_fm": 1.02,
+      "regime": "Confined hadronic box (> 0.8 fm)",
+      "metropolis_acc": 0.3344,
+      "a_m_0pp": 0.33063,
+      "a_m_2pp": 2.43946,
+      "ratio_m2pp_over_m0pp": 7.3782
+    },
+    "beta_600_femto_torelon_0_56fm": {
+      "beta": 6.0,
+      "approx_lattice_spacing_fm": 0.093,
+      "approx_box_length_fm": 0.56,
+      "regime": "Femto-universe / torelon box (< 0.8 fm)",
+      "metropolis_acc": 0.368,
+      "a_m_0pp": 0.97465,
+      "a_m_2pp": 2.27837,
+      "ratio_m2pp_over_m0pp": 2.3376
+    },
+    "published_continuum_pure_su3_ratio_m2pp_over_m0pp": 1.387
+  },
+  "pdg_ledger_forensics_with_look_elsewhere_control": {
+    "pdg_csv_entries_loaded": 729,
+    "csv_schema_audit_warning": "Legacy vessel-production/particle_data_pdg.csv contains 729 Wolfram-exported rows with misaligned mass/spin columns on several entries (e.g. f2(2010) listed at 493.68 MeV). Canonical PDG/lattice tensor glueball candidate f2(2340) = 2.340 GeV is compared explicitly.",
+    "anchor_0pp_gev": 1.71,
+    "confined_beta570_implied_2pp_mass_gev": 12.6167,
+    "canonical_pdg_f2_2340_gev": 2.34,
+    "closest_legacy_csv_entries": [
+      {
+        "name": "{A4Meson2040, 1}",
+        "mass_gev": 2.001,
+        "mass_mev": 2001.0,
+        "jp": "41.0",
+        "isospin": "1",
+        "strangeness": "",
+        "quarks": "UpQuark, DownQuarkBar"
+      },
+      {
+        "name": "{A4Meson2040, -1}",
+        "mass_gev": 2.001,
+        "mass_mev": 2001.0,
+        "jp": "41.0",
+        "isospin": "1",
+        "strangeness": "",
+        "quarks": "DownQuark, UpQuarkBar"
+      },
+      {
+        "name": "{RhoMeson2000, 0}",
+        "mass_gev": 2.0,
+        "mass_mev": 2000.0,
+        "jp": "1-1.0",
+        "isospin": "1",
+        "strangeness": "",
+        "quarks": "DownQuark, DownQuarkBar, UpQuark, UpQuarkBar"
+      },
+      {
+        "name": "-Subscript-(2330)",
+        "mass_gev": 2.0,
+        "mass_mev": 2000.0,
+        "jp": "01.0",
+        "isospin": "0",
+        "strangeness": "0.0",
+        "quarks": "{{StrangeQuark, StrangeQuarkBar}, {DownQuark, DownQuarkBar}, {UpQuark, UpQuarkBar}}"
+      },
+      {
+        "name": "{F0Meson2330, 0}",
+        "mass_gev": 2.0,
+        "mass_mev": 2000.0,
+        "jp": "01.0",
+        "isospin": "0",
+        "strangeness": "",
+        "quarks": "StrangeQuark, StrangeQuarkBar, DownQuark, DownQuarkBar, UpQuark, UpQuarkBar"
+      }
+    ],
+    "unfiltered_look_elsewhere_pvalue": 1.0
+  }
+}

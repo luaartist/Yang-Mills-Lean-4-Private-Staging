@@ -1,0 +1,263 @@
+{
+  "qpu_minutes_spent": 0.0,
+  "epistemic_scope_note": "Evaluates 729 basis-selection recipes inside an 8-operator subspace of the 3^9 = 19,683 encoded qutrit product space relative to Coupled-Cluster expectation e0_cc. Separate from Track A's untruncated Wilson-lattice Hilbert space.",
+  "held_out_transfer_train_1_2_to_0_8_and_2_0": {
+    "train_g2": 1.2,
+    "selected_at_train": {
+      "Catalog_729_winner_flavor_id": 104,
+      "Catalog_729_train_bound": 2.95172,
+      "ControlA_Haar729_train_bound": 2.950955,
+      "ControlB_Shuffled729_train_bound": 2.949394,
+      "Fixed_Conv_NN_train_bound": 2.94237
+    },
+    "held_out_evaluations": {
+      "held_out_g2_0.8": {
+        "Frozen_Catalog_Winner": {
+          "selected_flavor_id": 104,
+          "valid_rank3": true,
+          "eta": 0.098436,
+          "sampled_form_bound_rel_e0_cc": 1.975581,
+          "remainder_D": 4.634455
+        },
+        "Frozen_ControlA_IsotropicHaar729_Winner": {
+          "candidate_idx": 704,
+          "valid_rank3": true,
+          "eta": 0.106818,
+          "sampled_form_bound_rel_e0_cc": 1.957189,
+          "remainder_D": 4.668908
+        },
+        "Frozen_ControlB_MarginalShuffled729_Winner": {
+          "candidate_idx": 628,
+          "valid_rank3": true,
+          "eta": 0.078144,
+          "sampled_form_bound_rel_e0_cc": 2.020095,
+          "remainder_D": 4.55501
+        },
+        "Fixed_Conv_MultiPlaq_NN_Baseline": {
+          "eta": 0.020658,
+          "sampled_form_bound_rel_e0_cc": 2.145912,
+          "remainder_D": 4.460727
+        },
+        "catalog_minus_haar_control_bound": 0.018392,
+        "catalog_minus_shuffled_control_bound": -0.044514,
+        "catalog_minus_fixed_NN_bound": -0.170331
+      },
+      "held_out_g2_2.0": {
+        "Frozen_Catalog_Winner": {
+          "selected_flavor_id": 104,
+          "valid_rank3": true,
+          "eta": 0.073926,
+          "sampled_form_bound_rel_e0_cc": 4.741822,
+          "remainder_D": 10.440345
+        },
+        "Frozen_ControlA_IsotropicHaar729_Winner": {
+          "candidate_idx": 704,
+          "valid_rank3": true,
+          "eta": 0.074744,
+          "sampled_form_bound_rel_e0_cc": 4.737632,
+          "remainder_D": 10.444863
+        },
+        "Frozen_ControlB_MarginalShuffled729_Winner": {
+          "candidate_idx": 628,
+          "valid_rank3": true,
+          "eta": 0.063948,
+          "sampled_form_bound_rel_e0_cc": 4.792911,
+          "remainder_D": 10.389997
+        },
+        "Fixed_Conv_MultiPlaq_NN_Baseline": {
+          "eta": 0.002888,
+          "sampled_form_bound_rel_e0_cc": 5.105563,
+          "remainder_D": 10.247767
+        },
+        "catalog_minus_haar_control_bound": 0.00419,
+        "catalog_minus_shuffled_control_bound": -0.051089,
+        "catalog_minus_fixed_NN_bound": -0.363741
+      }
+    }
+  },
+  "held_out_transfer_train_2_0_to_1_2_and_0_8": {
+    "train_g2": 2.0,
+    "selected_at_train": {
+      "Catalog_729_winner_flavor_id": 598,
+      "Catalog_729_train_bound": 5.108922,
+      "ControlA_Haar729_train_bound": 5.112639,
+      "ControlB_Shuffled729_train_bound": 5.107111,
+      "Fixed_Conv_NN_train_bound": 5.105563
+    },
+    "held_out_evaluations": {
+      "held_out_g2_1.2": {
+        "Frozen_Catalog_Winner": {
+          "selected_flavor_id": 598,
+          "valid_rank3": true,
+          "eta": 0.07031,
+          "sampled_form_bound_rel_e0_cc": 2.757154,
+          "remainder_D": 6.068619
+        },
+        "Frozen_ControlA_IsotropicHaar729_Winner": {
+          "candidate_idx": 557,
+          "valid_rank3": true,
+          "eta": 0.058961,
+          "sampled_form_bound_rel_e0_cc": 2.790811,
+          "remainder_D": 6.036463
+        },
+        "Frozen_ControlB_MarginalShuffled729_Winner": {
+          "candidate_idx": 595,
+          "valid_rank3": true,
+          "eta": 0.06703,
+          "sampled_form_bound_rel_e0_cc": 2.766882,
+          "remainder_D": 6.05864
+        },
+        "Fixed_Conv_MultiPlaq_NN_Baseline": {
+          "eta": 0.007857,
+          "sampled_form_bound_rel_e0_cc": 2.94237,
+          "remainder_D": 5.964389
+        },
+        "catalog_minus_haar_control_bound": -0.033657,
+        "catalog_minus_shuffled_control_bound": -0.009728,
+        "catalog_minus_fixed_NN_bound": -0.185216
+      },
+      "held_out_g2_0.8": {
+        "Frozen_Catalog_Winner": {
+          "selected_flavor_id": 598,
+          "valid_rank3": true,
+          "eta": 0.130248,
+          "sampled_form_bound_rel_e0_cc": 1.905904,
+          "remainder_D": 4.838077
+        },
+        "Frozen_ControlA_IsotropicHaar729_Winner": {
+          "candidate_idx": 557,
+          "valid_rank3": true,
+          "eta": 0.104427,
+          "sampled_form_bound_rel_e0_cc": 1.962562,
+          "remainder_D": 4.66401
+        },
+        "Frozen_ControlB_MarginalShuffled729_Winner": {
+          "candidate_idx": 595,
+          "valid_rank3": true,
+          "eta": 0.121793,
+          "sampled_form_bound_rel_e0_cc": 1.924466,
+          "remainder_D": 4.792028
+        },
+        "Fixed_Conv_MultiPlaq_NN_Baseline": {
+          "eta": 0.020658,
+          "sampled_form_bound_rel_e0_cc": 2.145912,
+          "remainder_D": 4.460727
+        },
+        "catalog_minus_haar_control_bound": -0.056658,
+        "catalog_minus_shuffled_control_bound": -0.018561,
+        "catalog_minus_fixed_NN_bound": -0.240007
+      }
+    }
+  },
+  "weighted_vs_unweighted_collective_svd_on_exact_G_support": {
+    "g2_1.2": {
+      "G_numerical_support_rank": 4,
+      "principal_angles_deg_weighted_vs_unweighted_rank3": [
+        0.0,
+        0.0,
+        14.1597
+      ],
+      "Weighted_SVD_Rank3": {
+        "retained_rank": 3,
+        "dictionary_gram_variance_share_pct": 99.937,
+        "eta": 0.179385,
+        "sampled_form_bound_rel_e0_cc": 2.549455,
+        "remainder_D": 5.908213
+      },
+      "Unweighted_SVD_Rank3": {
+        "retained_rank": 3,
+        "dictionary_gram_variance_share_pct": 99.923,
+        "eta": 0.227576,
+        "sampled_form_bound_rel_e0_cc": 2.509918,
+        "remainder_D": 5.748376
+      }
+    },
+    "g2_0.8": {
+      "G_numerical_support_rank": 6,
+      "principal_angles_deg_weighted_vs_unweighted_rank3": [
+        0.0048,
+        0.0233,
+        2.6558
+      ],
+      "Weighted_SVD_Rank3": {
+        "retained_rank": 3,
+        "dictionary_gram_variance_share_pct": 99.995,
+        "eta": 0.17747,
+        "sampled_form_bound_rel_e0_cc": 1.832754,
+        "remainder_D": 4.940418
+      },
+      "Unweighted_SVD_Rank3": {
+        "retained_rank": 3,
+        "dictionary_gram_variance_share_pct": 99.994,
+        "eta": 0.179644,
+        "sampled_form_bound_rel_e0_cc": 1.830493,
+        "remainder_D": 4.925524
+      }
+    }
+  },
+  "per_coupling_rank_verified_summary": {
+    "g2_2.0": {
+      "e0_cc_ref_expectation": 13.279653,
+      "G_numerical_support_rank": 4,
+      "Catalog_729_valid_rank3_count": 720,
+      "Catalog_729_rank_deficient_excluded": 9,
+      "Catalog_729_valid_beating_fixed_NN": 2,
+      "ControlA_Haar729_valid_beating_fixed_NN": 6,
+      "ControlB_Shuffled729_valid_beating_fixed_NN": 1,
+      "Screenshot_Sample_Flavor_015": {
+        "valid_rank3": true,
+        "rank_among_valid_catalog_banks": 397,
+        "eta": 0.159897,
+        "sampled_form_bound_rel_e0_cc": 4.301612,
+        "remainder_D": 13.551987
+      },
+      "Fixed_Conv_MultiPlaq_NN": {
+        "eta": 0.002888,
+        "sampled_form_bound_rel_e0_cc": 5.105563,
+        "remainder_D": 10.247767
+      }
+    },
+    "g2_1.2": {
+      "e0_cc_ref_expectation": 21.418257,
+      "G_numerical_support_rank": 4,
+      "Catalog_729_valid_rank3_count": 722,
+      "Catalog_729_rank_deficient_excluded": 7,
+      "Catalog_729_valid_beating_fixed_NN": 10,
+      "ControlA_Haar729_valid_beating_fixed_NN": 14,
+      "ControlB_Shuffled729_valid_beating_fixed_NN": 11,
+      "Screenshot_Sample_Flavor_015": {
+        "valid_rank3": true,
+        "rank_among_valid_catalog_banks": 372,
+        "eta": 0.146943,
+        "sampled_form_bound_rel_e0_cc": 2.529886,
+        "remainder_D": 7.892903
+      },
+      "Fixed_Conv_MultiPlaq_NN": {
+        "eta": 0.007857,
+        "sampled_form_bound_rel_e0_cc": 2.94237,
+        "remainder_D": 5.964389
+      }
+    },
+    "g2_0.8": {
+      "e0_cc_ref_expectation": 30.009587,
+      "G_numerical_support_rank": 6,
+      "Catalog_729_valid_rank3_count": 715,
+      "Catalog_729_rank_deficient_excluded": 14,
+      "Catalog_729_valid_beating_fixed_NN": 0,
+      "ControlA_Haar729_valid_beating_fixed_NN": 0,
+      "ControlB_Shuffled729_valid_beating_fixed_NN": 0,
+      "Screenshot_Sample_Flavor_015": {
+        "valid_rank3": true,
+        "rank_among_valid_catalog_banks": 244,
+        "eta": 0.106481,
+        "sampled_form_bound_rel_e0_cc": 1.957948,
+        "remainder_D": 5.719464
+      },
+      "Fixed_Conv_MultiPlaq_NN": {
+        "eta": 0.020658,
+        "sampled_form_bound_rel_e0_cc": 2.145912,
+        "remainder_D": 4.460727
+      }
+    }
+  }
+}

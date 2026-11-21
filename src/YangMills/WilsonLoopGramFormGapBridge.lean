@@ -1194,6 +1194,35 @@ theorem simultaneous_whitened_rayleigh_enclosure
     mul_le_mul_of_nonneg_right (by linarith [hk_hat, hk_low]) (le_of_lt hden)
   exact le_trans hstep1 (le_trans hstep2 hstep3)
 
+/-- **Projective Scale-Aligned Simultaneous Whitened Rayleigh Enclosure:**
+    Because the generalized Rayleigh quotient `k / g` is invariant under common positive
+    contraction `(g, k) ↦ (α * g, α * k)` (`α > 0`, modeling global depolarizing survival),
+    bounding the scale-aligned residuals `|α * g - g_hat| ≤ δ_G * ‖v‖²` (`δ_G < γ₀`) and
+    `|α * k - k_hat| ≤ δ_K * ‖v‖²` (`δ_K ≤ Λ₀ * γ₀`) certifies both exact Gram positivity
+    `((γ₀ - δ_G) / α) * ‖v‖² ≤ g` and the exact unscaled Rayleigh floor
+    `((Λ₀ * γ₀ - δ_K) / (γ₀ + δ_G)) * g ≤ k`. -/
+theorem projective_scale_aligned_whitened_rayleigh_enclosure
+    {V : Type} [SeminormedAddCommGroup V] (v : V)
+    {g_hat k_hat g k α γ₀ Λ₀ δ_G δ_K : ℝ}
+    (hα : 0 < α)
+    (hγ : 0 < γ₀)
+    (hδG0 : 0 ≤ δ_G) (hδG1 : δ_G < γ₀)
+    (hδK0 : 0 ≤ δ_K) (hδK1 : δ_K ≤ Λ₀ * γ₀)
+    (hg_hat : γ₀ * ‖v‖ ^ 2 ≤ g_hat)
+    (hk_hat : Λ₀ * g_hat ≤ k_hat)
+    (hg_align : |α * g - g_hat| ≤ δ_G * ‖v‖ ^ 2)
+    (hk_align : |α * k - k_hat| ≤ δ_K * ‖v‖ ^ 2) :
+    0 < (γ₀ - δ_G) / α ∧
+      ((γ₀ - δ_G) / α) * ‖v‖ ^ 2 ≤ g ∧
+      ((Λ₀ * γ₀ - δ_K) / (γ₀ + δ_G)) * g ≤ k := by
+  obtain ⟨hpos, hg_sc, hk_sc⟩ :=
+    simultaneous_whitened_rayleigh_enclosure v hγ hδG0 hδG1 hδK0 hδK1 hg_hat hk_hat hg_align hk_align
+  refine ⟨div_pos hpos hα, ?_, ?_⟩
+  · rw [div_mul_eq_mul_div, div_le_iff₀ hα]
+    linarith
+  · have hmul : α * (((Λ₀ * γ₀ - δ_K) / (γ₀ + δ_G)) * g) ≤ α * k := by linarith [hk_sc]
+    exact le_of_mul_le_mul_left hmul hα
+
 /-- **Live `ibm_kingston` Heron r2 Phase 1 Electric-Energy Calibration Certificate
     (`job_id: dc0ik7ts2omc7389c0a0`, `qpu_charge_time_seconds = 7`):**
     Certifies rational arithmetic on the measured TREX-mitigated encoded single-plaquette
@@ -1204,5 +1233,85 @@ theorem ibm_kingston_phase1_live_electric_calibration_error_bound :
       (3948318 / 1000000 : ℝ) < 4 ∧
       (4 : ℝ) < 4042130 / 1000000 := by
   norm_num
+
+/-! ## §7. Cross-Slice Blocking Pullback & Euclidean Correlator Leakage Bounds ("Spaghetti Sieve") -/
+
+/-- **Live `ibm_kingston` Phase 2 Interacting 1-Direction Rayleigh Enclosure Arithmetic
+    (`job_id: dc0ke5lhdvas73bjks9g`, `qpu_charge_time_seconds = 136`, `221` circuits × `2,048` shots):**
+    Records the rational arithmetic of the measured hardware Rayleigh quotient `2.75133` for the
+    trial excitation `M_re |Ω_CC⟩` on the encoded 2×2 qutrit model (`g² = 1.2`): the exact
+    reference `2.99583` lies inside the empirical `99.73%` bootstrap interval `[2.34116, 3.10256]`,
+    and the raw-discrepancy guarded floor `1.65137` is strictly positive.
+    Scope: a variational Rayleigh quotient of one trial state is an upper bound on the lowest
+    excitation in its sector, NOT a lower bound on the spectral gap. -/
+theorem ibm_kingston_phase2_interacting_rayleigh_arithmetic :
+    (234116 / 100000 : ℝ) < 299583 / 100000 ∧
+      (299583 / 100000 : ℝ) < 310256 / 100000 ∧
+      (0 : ℝ) < 165137 / 100000 ∧
+      |(275133 / 100000 : ℝ) - 299583 / 100000| / (299583 / 100000) < 82 / 1000 := by
+  norm_num
+
+section CrossSliceBlockingSieve
+
+variable {H_coarse H_fine : Type}
+variable [NormedAddCommGroup H_coarse] [InnerProductSpace ℝ H_coarse]
+variable [NormedAddCommGroup H_fine] [InnerProductSpace ℝ H_fine]
+variable {ι : Type} [Fintype ι] [DecidableEq ι]
+
+/-- **Exact Cross-Slice Pullback Capture vs. Leakage Split:**
+    Given any linear or nonlinear pullback `pullback : H_coarse → H_fine` induced by a
+    coarse-graining / blocking map `U_c = B(U_f)` and any physical fine-slice dictionary
+    `φ_fine : ι → H_fine` with Moore–Penrose Gram projector `P_fine = Φ_f G_f⁺ Φ_f†`, every
+    pulled-back coarse observable splits orthogonally on the fine Hilbert space:
+    `‖pullback ψ_c‖² = ‖P_fine (pullback ψ_c)‖² + ‖pullback ψ_c - P_fine (pullback ψ_c)‖²`. -/
+theorem blocking_pullback_capture_pythagorean
+    (pullback : H_coarse → H_fine)
+    (φ_fine : ι → H_fine)
+    (ginv : SymmetricGeneralizedInverse (physicalGramMatrix φ_fine))
+    (ψ_c : H_coarse) :
+    ‖pullback ψ_c‖ ^ 2 =
+      ‖gramProjector φ_fine ginv (pullback ψ_c)‖ ^ 2 +
+        ‖pullback ψ_c - gramProjector φ_fine ginv (pullback ψ_c)‖ ^ 2 :=
+  (gramProjector_pythagorean φ_fine ginv (pullback ψ_c)).1
+
+/-- **Energy-Sensitive Euclidean Correlator Distortion Bound Under Omitted Fine Directions:**
+    Let `T : H_fine →ₗ[ℝ] H_fine` be a symmetric fine-slice Euclidean transfer operator
+    (`∀ x y, ⟨T x, y⟩ = ⟨x, T y⟩`), and let `ψ = p + q` (`p = P_fine (pullback ψ_c)`,
+    `q = pullback ψ_c - p`) be the retained vs. omitted ("spaghetti leakage") split on the fine
+    Hilbert space. If `T` suppresses the omitted component as `‖T q‖ ≤ τ_rem * ‖q‖` (`0 ≤ τ_rem`),
+    then the error between the full fine-slice correlator `⟨ψ, T ψ⟩` and the dictionary-projected
+    correlator `⟨p, T p⟩` is bounded by:
+    `|⟨ψ, T ψ⟩ - ⟨p, T p⟩| ≤ τ_rem * (2 * ‖p‖ + ‖q‖) * ‖q‖`. -/
+theorem correlator_transfer_error_of_pullback_leakage
+    (T : H_fine →ₗ[ℝ] H_fine)
+    (hT_symm : ∀ x y : H_fine, inner ℝ (T x) y = inner ℝ x (T y))
+    {p q : H_fine} {τ_rem : ℝ}
+    (_hτ : 0 ≤ τ_rem)
+    (hTq : ‖T q‖ ≤ τ_rem * ‖q‖) :
+    |inner ℝ (p + q) (T (p + q)) - inner ℝ p (T p)| ≤
+      τ_rem * (2 * ‖p‖ + ‖q‖) * ‖q‖ := by
+  have hexpand :
+      inner ℝ (p + q) (T (p + q)) - inner ℝ p (T p) =
+        2 * inner ℝ p (T q) + inner ℝ q (T q) := by
+    rw [map_add, inner_add_left, inner_add_right, inner_add_right]
+    have hsym : inner ℝ q (T p) = inner ℝ p (T q) :=
+      (real_inner_comm (T p) q).trans (hT_symm p q)
+    linarith
+  have hpq : |inner ℝ p (T q)| ≤ ‖p‖ * (τ_rem * ‖q‖) := by
+    calc |inner ℝ p (T q)|
+        ≤ ‖p‖ * ‖T q‖ := abs_real_inner_le_norm p (T q)
+      _ ≤ ‖p‖ * (τ_rem * ‖q‖) := mul_le_mul_of_nonneg_left hTq (norm_nonneg p)
+  have hqq : |inner ℝ q (T q)| ≤ ‖q‖ * (τ_rem * ‖q‖) := by
+    calc |inner ℝ q (T q)|
+        ≤ ‖q‖ * ‖T q‖ := abs_real_inner_le_norm q (T q)
+      _ ≤ ‖q‖ * (τ_rem * ‖q‖) := mul_le_mul_of_nonneg_left hTq (norm_nonneg q)
+  rw [hexpand]
+  calc |2 * inner ℝ p (T q) + inner ℝ q (T q)|
+      ≤ |2 * inner ℝ p (T q)| + |inner ℝ q (T q)| := abs_add_le _ _
+    _ = 2 * |inner ℝ p (T q)| + |inner ℝ q (T q)| := by rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
+    _ ≤ 2 * (‖p‖ * (τ_rem * ‖q‖)) + ‖q‖ * (τ_rem * ‖q‖) := by linarith
+    _ = τ_rem * (2 * ‖p‖ + ‖q‖) * ‖q‖ := by ring
+
+end CrossSliceBlockingSieve
 
 end WilsonLoopGramFormGapBridge

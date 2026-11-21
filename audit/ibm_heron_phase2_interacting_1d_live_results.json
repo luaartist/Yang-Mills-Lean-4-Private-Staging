@@ -1,0 +1,109 @@
+{
+  "timestamp_utc": "2026-11-21T07:24:02.652341+00:00",
+  "mode": "LIVE_QPU_SUBMISSION",
+  "scope": "221-circuit 1D interacting magnetic+electric glueball state M_re|Omega_CC> on 8 qubits",
+  "target_backend": "ibm_kingston",
+  "pending_jobs": 0,
+  "selected_8q_chain": [
+    117,
+    105,
+    106,
+    107,
+    108,
+    109,
+    118,
+    129
+  ],
+  "total_circuits": 221,
+  "shots_per_circuit": 2048,
+  "total_requested_shots": 452608,
+  "rep_delay_sec": 0.00025,
+  "rep_delay_floor_seconds": 113.15,
+  "hard_max_execution_time_sec": 240,
+  "max_cz_depth": 29,
+  "mean_cz_depth": 28.86,
+  "exact_reference": {
+    "G_1d_exact": 1.0,
+    "rayleigh_gap_exact": 2.99583
+  },
+  "verified_phase1_kingston_prerequisite": {
+    "job_id": "dc0ik7ts2omc7389c0a0",
+    "trex_rel_err_pct": 0.1194,
+    "qpu_sec": 7
+  },
+  "decisions_gate": {
+    "gate_unlocked": true,
+    "approve_probability": 0.9714,
+    "approval_threshold": 0.72,
+    "recommended_route": "submit_heron_phase2_18q",
+    "route_confidence": 0.4869,
+    "readiness_score_0_to_4": 3.4495,
+    "readiness_threshold": 2.75,
+    "input_tokens": 788,
+    "request_id": "0127bd30-588c-4d87-baee-aa1981c4393c"
+  },
+  "job_id": "dc0ke5lhdvas73bjks9g",
+  "status": "COMPLETED_ON_IBM_HERON",
+  "actual_qpu_usage_seconds": 136,
+  "job_metrics": {
+    "caller": "qiskit_ibm_runtime~sampler.py",
+    "qiskit_version": "qiskit_ibm_runtime-0.51.0,qiskit-2.6.1*,qiskit_aer-0.18.2*",
+    "timestamps": {
+      "created": "2026-11-21T07:24:06.959296Z",
+      "finished": "2026-11-21T07:27:04.384621Z",
+      "running": "2026-11-21T07:24:08.560172Z"
+    },
+    "usage": {
+      "qpu_charge_time_seconds": 136,
+      "value": 2.264069,
+      "unit": "resource_units",
+      "status": "complete",
+      "details": [
+        {
+          "value": 2.264069,
+          "unit": "resource_units",
+          "metric": {
+            "id": "caffe3ca-729c-5750-8777-df63bbf8bfd9",
+            "value": 136
+          }
+        }
+      ]
+    },
+    "circuits_execution_time_ns": 119997414656
+  },
+  "hardware_analysis": {
+    "shots_per_circuit": 2048,
+    "valid_bootstrap_draws_out_of_10000": 10000,
+    "alpha_mirror_survival": 0.900339,
+    "e0_measured": 10.370451,
+    "e0_exact_ref": 9.521161,
+    "G_1d_measured": 0.981663,
+    "G_1d_exact_ref": 1.0,
+    "K_1d_measured": 2.700875,
+    "K_1d_exact_ref": 2.995831,
+    "rayleigh_gap_measured": 2.75133,
+    "rayleigh_gap_exact_ref": 2.99583,
+    "relative_error_vs_exact_pct": 8.162,
+    "empirical_9973pct_interval": [
+      2.34116,
+      3.10256
+    ],
+    "guarded_enclosures_10000_draws": {
+      "shot_only_around_hardware_state": {
+        "gram_denominator_margin": 0.88594,
+        "energy_numerator_margin": 2.1044,
+        "certified_positive_floor": 1.95325
+      },
+      "mirror_scale_aligned_vs_ideal": {
+        "gram_denominator_margin": 0.804616,
+        "energy_numerator_margin": 2.10079,
+        "certified_positive_floor": 1.81304
+      },
+      "raw_unaligned_vs_ideal": {
+        "gram_denominator_margin": 0.867603,
+        "energy_numerator_margin": 1.809444,
+        "certified_positive_floor": 1.65137
+      }
+    }
+  }
+}

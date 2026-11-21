@@ -1,0 +1,391 @@
+{
+  "experiment": "Two-Slice 4D SU(3) Gauge-Covariant Blocking & Pullback Sieve (Lambda_f = 6^4 -> Lambda_c = 3^4)",
+  "symmetry_and_covariance_verification": {
+    "blocking_gauge_covariance_max_err": 4.854925440353203e-15,
+    "spatial_axis_symmetry_max_err": 0.0
+  },
+  "ensemble_metadata": {
+    "fine_lattice": "6^4 (a_f = 0.5, L_phys = 3.0, beta_f = 6.00)",
+    "coarse_lattice": "3^4 (a_c = 1.0 = 2 a_f, L_phys = 3.0, beta_c = 5.70)",
+    "blocking_staple_weight_kappa": 0.14,
+    "metropolis_acceptance_fine": 0.3438,
+    "metropolis_acceptance_coarse": 0.2775,
+    "matched_time_slice_samples": 144,
+    "mean_blocked_coarse_plaquette": 0.40426,
+    "mean_direct_coarse_plaquette_beta570": 0.58034
+  },
+  "equal_rank_pullback_sieve_and_correlator_results": {
+    "Rank_2": {
+      "surviving_gram_ranks": {
+        "Conv_BareWilson": 2,
+        "Flavor729_Weighted_SVD": 2,
+        "Flavor729_Unweighted_SVD": 2
+      },
+      "arm_comparison_4d_temporal_vs_3d_os_spatial_leakage": {
+        "4d_isotropic_arm_Flavor729_leakage": 0.33062,
+        "3d_os_spatial_arm_Flavor729_leakage": 0.35261,
+        "4d_isotropic_arm_ConvBare_leakage": 0.39956,
+        "3d_os_spatial_arm_ConvBare_leakage": 0.41514
+      },
+      "Conv_BareWilson": {
+        "mean_spaghetti_leakage_fraction": 0.41514,
+        "mean_captured_fraction": 0.58486,
+        "mean_correlator_ratio_abs_error": 0.1705,
+        "heldout_targets": {
+          "pullback_coarse_plaq_1x1": {
+            "captured_variance_fraction": 0.67886,
+            "spaghetti_leakage_fraction": 0.32114,
+            "correlator_ratio_full_dt_ac": 0.46269,
+            "correlator_ratio_projected_dt_ac": 0.5787,
+            "correlator_ratio_abs_error": 0.11601
+          },
+          "pullback_coarse_rect_1x2": {
+            "captured_variance_fraction": 0.63204,
+            "spaghetti_leakage_fraction": 0.36796,
+            "correlator_ratio_full_dt_ac": 0.44064,
+            "correlator_ratio_projected_dt_ac": 0.57378,
+            "correlator_ratio_abs_error": 0.13314
+          },
+          "pullback_coarse_chair_6": {
+            "captured_variance_fraction": 0.54814,
+            "spaghetti_leakage_fraction": 0.45186,
+            "correlator_ratio_full_dt_ac": 0.39805,
+            "correlator_ratio_projected_dt_ac": 0.57578,
+            "correlator_ratio_abs_error": 0.17773
+          },
+          "pullback_coarse_sq_2x2": {
+            "captured_variance_fraction": 0.48039,
+            "spaghetti_leakage_fraction": 0.51961,
+            "correlator_ratio_full_dt_ac": 0.32114,
+            "correlator_ratio_projected_dt_ac": 0.57628,
+            "correlator_ratio_abs_error": 0.25513
+          }
+        }
+      },
+      "Flavor729_Weighted_Multiscale_SVD": {
+        "mean_spaghetti_leakage_fraction": 0.35261,
+        "mean_captured_fraction": 0.64739,
+        "mean_correlator_ratio_abs_error": 0.27689,
+        "heldout_targets": {
+          "pullback_coarse_plaq_1x1": {
+            "captured_variance_fraction": 0.73473,
+            "spaghetti_leakage_fraction": 0.26527,
+            "correlator_ratio_full_dt_ac": 0.46269,
+            "correlator_ratio_projected_dt_ac": 0.68042,
+            "correlator_ratio_abs_error": 0.21774
+          },
+          "pullback_coarse_rect_1x2": {
+            "captured_variance_fraction": 0.69501,
+            "spaghetti_leakage_fraction": 0.30499,
+            "correlator_ratio_full_dt_ac": 0.44064,
+            "correlator_ratio_projected_dt_ac": 0.68142,
+            "correlator_ratio_abs_error": 0.24078
+          },
+          "pullback_coarse_chair_6": {
+            "captured_variance_fraction": 0.63542,
+            "spaghetti_leakage_fraction": 0.36458,
+            "correlator_ratio_full_dt_ac": 0.39805,
+            "correlator_ratio_projected_dt_ac": 0.68543,
+            "correlator_ratio_abs_error": 0.28738
+          },
+          "pullback_coarse_sq_2x2": {
+            "captured_variance_fraction": 0.5244,
+            "spaghetti_leakage_fraction": 0.4756,
+            "correlator_ratio_full_dt_ac": 0.32114,
+            "correlator_ratio_projected_dt_ac": 0.6828,
+            "correlator_ratio_abs_error": 0.36166
+          }
+        }
+      },
+      "Flavor729_Unweighted_Multiscale_SVD": {
+        "mean_spaghetti_leakage_fraction": 0.3512,
+        "mean_captured_fraction": 0.6488,
+        "mean_correlator_ratio_abs_error": 0.27739,
+        "heldout_targets": {
+          "pullback_coarse_plaq_1x1": {
+            "captured_variance_fraction": 0.73506,
+            "spaghetti_leakage_fraction": 0.26494,
+            "correlator_ratio_full_dt_ac": 0.46269,
+            "correlator_ratio_projected_dt_ac": 0.6806,
+            "correlator_ratio_abs_error": 0.21791
+          },
+          "pullback_coarse_rect_1x2": {
+            "captured_variance_fraction": 0.69447,
+            "spaghetti_leakage_fraction": 0.30553,
+            "correlator_ratio_full_dt_ac": 0.44064,
+            "correlator_ratio_projected_dt_ac": 0.68102,
+            "correlator_ratio_abs_error": 0.24038
+          },
+          "pullback_coarse_chair_6": {
+            "captured_variance_fraction": 0.64043,
+            "spaghetti_leakage_fraction": 0.35957,
+            "correlator_ratio_full_dt_ac": 0.39805,
+            "correlator_ratio_projected_dt_ac": 0.68745,
+            "correlator_ratio_abs_error": 0.28941
+          },
+          "pullback_coarse_sq_2x2": {
+            "captured_variance_fraction": 0.52524,
+            "spaghetti_leakage_fraction": 0.47476,
+            "correlator_ratio_full_dt_ac": 0.32114,
+            "correlator_ratio_projected_dt_ac": 0.683,
+            "correlator_ratio_abs_error": 0.36185
+          }
+        }
+      },
+      "Control_IsotropicRandom_Multiscale_Mean25": {
+        "mean_spaghetti_leakage_fraction": 0.3972,
+        "std_spaghetti_leakage_fraction": 0.1043,
+        "mean_correlator_ratio_abs_error": 0.2293
+      },
+      "leakage_reduction_Flavor729_vs_ConvBare_pct": 15.06
+    },
+    "Rank_3": {
+      "surviving_gram_ranks": {
+        "Conv_BareWilson": 3,
+        "Flavor729_Weighted_SVD": 3,
+        "Flavor729_Unweighted_SVD": 3
+      },
+      "arm_comparison_4d_temporal_vs_3d_os_spatial_leakage": {
+        "4d_isotropic_arm_Flavor729_leakage": 0.3145,
+        "3d_os_spatial_arm_Flavor729_leakage": 0.33881,
+        "4d_isotropic_arm_ConvBare_leakage": 0.36198,
+        "3d_os_spatial_arm_ConvBare_leakage": 0.38195
+      },
+      "Conv_BareWilson": {
+        "mean_spaghetti_leakage_fraction": 0.38195,
+        "mean_captured_fraction": 0.61805,
+        "mean_correlator_ratio_abs_error": 0.21318,
+        "heldout_targets": {
+          "pullback_coarse_plaq_1x1": {
+            "captured_variance_fraction": 0.71693,
+            "spaghetti_leakage_fraction": 0.28307,
+            "correlator_ratio_full_dt_ac": 0.46269,
+            "correlator_ratio_projected_dt_ac": 0.62168,
+            "correlator_ratio_abs_error": 0.15899
+          },
+          "pullback_coarse_rect_1x2": {
+            "captured_variance_fraction": 0.66494,
+            "spaghetti_leakage_fraction": 0.33506,
+            "correlator_ratio_full_dt_ac": 0.44064,
+            "correlator_ratio_projected_dt_ac": 0.61612,
+            "correlator_ratio_abs_error": 0.17548
+          },
+          "pullback_coarse_chair_6": {
+            "captured_variance_fraction": 0.58357,
+            "spaghetti_leakage_fraction": 0.41643,
+            "correlator_ratio_full_dt_ac": 0.39805,
+            "correlator_ratio_projected_dt_ac": 0.61846,
+            "correlator_ratio_abs_error": 0.22041
+          },
+          "pullback_coarse_sq_2x2": {
+            "captured_variance_fraction": 0.50675,
+            "spaghetti_leakage_fraction": 0.49325,
+            "correlator_ratio_full_dt_ac": 0.32114,
+            "correlator_ratio_projected_dt_ac": 0.61898,
+            "correlator_ratio_abs_error": 0.29783
+          }
+        }
+      },
+      "Flavor729_Weighted_Multiscale_SVD": {
+        "mean_spaghetti_leakage_fraction": 0.33881,
+        "mean_captured_fraction": 0.66119,
+        "mean_correlator_ratio_abs_error": 0.27123,
+        "heldout_targets": {
+          "pullback_coarse_plaq_1x1": {
+            "captured_variance_fraction": 0.7357,
+            "spaghetti_leakage_fraction": 0.2643,
+            "correlator_ratio_full_dt_ac": 0.46269,
+            "correlator_ratio_projected_dt_ac": 0.68209,
+            "correlator_ratio_abs_error": 0.2194
+          },
+          "pullback_coarse_rect_1x2": {
+            "captured_variance_fraction": 0.69535,
+            "spaghetti_leakage_fraction": 0.30465,
+            "correlator_ratio_full_dt_ac": 0.44064,
+            "correlator_ratio_projected_dt_ac": 0.68263,
+            "correlator_ratio_abs_error": 0.24199
+          },
+          "pullback_coarse_chair_6": {
+            "captured_variance_fraction": 0.68384,
+            "spaghetti_leakage_fraction": 0.31616,
+            "correlator_ratio_full_dt_ac": 0.39805,
+            "correlator_ratio_projected_dt_ac": 0.65934,
+            "correlator_ratio_abs_error": 0.26129
+          },
+          "pullback_coarse_sq_2x2": {
+            "captured_variance_fraction": 0.52986,
+            "spaghetti_leakage_fraction": 0.47014,
+            "correlator_ratio_full_dt_ac": 0.32114,
+            "correlator_ratio_projected_dt_ac": 0.68337,
+            "correlator_ratio_abs_error": 0.36223
+          }
+        }
+      },
+      "Flavor729_Unweighted_Multiscale_SVD": {
+        "mean_spaghetti_leakage_fraction": 0.33951,
+        "mean_captured_fraction": 0.66049,
+        "mean_correlator_ratio_abs_error": 0.27025,
+        "heldout_targets": {
+          "pullback_coarse_plaq_1x1": {
+            "captured_variance_fraction": 0.73537,
+            "spaghetti_leakage_fraction": 0.26463,
+            "correlator_ratio_full_dt_ac": 0.46269,
+            "correlator_ratio_projected_dt_ac": 0.68117,
+            "correlator_ratio_abs_error": 0.21848
+          },
+          "pullback_coarse_rect_1x2": {
+            "captured_variance_fraction": 0.69447,
+            "spaghetti_leakage_fraction": 0.30553,
+            "correlator_ratio_full_dt_ac": 0.44064,
+            "correlator_ratio_projected_dt_ac": 0.68107,
+            "correlator_ratio_abs_error": 0.24043
+          },
+          "pullback_coarse_chair_6": {
+            "captured_variance_fraction": 0.68337,
+            "spaghetti_leakage_fraction": 0.31663,
+            "correlator_ratio_full_dt_ac": 0.39805,
+            "correlator_ratio_projected_dt_ac": 0.65901,
+            "correlator_ratio_abs_error": 0.26096
+          },
+          "pullback_coarse_sq_2x2": {
+            "captured_variance_fraction": 0.52874,
+            "spaghetti_leakage_fraction": 0.47126,
+            "correlator_ratio_full_dt_ac": 0.32114,
+            "correlator_ratio_projected_dt_ac": 0.68226,
+            "correlator_ratio_abs_error": 0.36111
+          }
+        }
+      },
+      "Control_IsotropicRandom_Multiscale_Mean25": {
+        "mean_spaghetti_leakage_fraction": 0.34821,
+        "std_spaghetti_leakage_fraction": 0.01804,
+        "mean_correlator_ratio_abs_error": 0.26006
+      },
+      "leakage_reduction_Flavor729_vs_ConvBare_pct": 11.29
+    },
+    "Rank_4": {
+      "surviving_gram_ranks": {
+        "Conv_BareWilson": 4,
+        "Flavor729_Weighted_SVD": 4,
+        "Flavor729_Unweighted_SVD": 4
+      },
+      "arm_comparison_4d_temporal_vs_3d_os_spatial_leakage": {
+        "4d_isotropic_arm_Flavor729_leakage": 0.31303,
+        "3d_os_spatial_arm_Flavor729_leakage": 0.33663,
+        "4d_isotropic_arm_ConvBare_leakage": 0.34478,
+        "3d_os_spatial_arm_ConvBare_leakage": 0.36937
+      },
+      "Conv_BareWilson": {
+        "mean_spaghetti_leakage_fraction": 0.36937,
+        "mean_captured_fraction": 0.63063,
+        "mean_correlator_ratio_abs_error": 0.22347,
+        "heldout_targets": {
+          "pullback_coarse_plaq_1x1": {
+            "captured_variance_fraction": 0.72072,
+            "spaghetti_leakage_fraction": 0.27928,
+            "correlator_ratio_full_dt_ac": 0.46269,
+            "correlator_ratio_projected_dt_ac": 0.63129,
+            "correlator_ratio_abs_error": 0.1686
+          },
+          "pullback_coarse_rect_1x2": {
+            "captured_variance_fraction": 0.6684,
+            "spaghetti_leakage_fraction": 0.3316,
+            "correlator_ratio_full_dt_ac": 0.44064,
+            "correlator_ratio_projected_dt_ac": 0.62553,
+            "correlator_ratio_abs_error": 0.18488
+          },
+          "pullback_coarse_chair_6": {
+            "captured_variance_fraction": 0.61806,
+            "spaghetti_leakage_fraction": 0.38194,
+            "correlator_ratio_full_dt_ac": 0.39805,
+            "correlator_ratio_projected_dt_ac": 0.62767,
+            "correlator_ratio_abs_error": 0.22963
+          },
+          "pullback_coarse_sq_2x2": {
+            "captured_variance_fraction": 0.51536,
+            "spaghetti_leakage_fraction": 0.48464,
+            "correlator_ratio_full_dt_ac": 0.32114,
+            "correlator_ratio_projected_dt_ac": 0.63192,
+            "correlator_ratio_abs_error": 0.31078
+          }
+        }
+      },
+      "Flavor729_Weighted_Multiscale_SVD": {
+        "mean_spaghetti_leakage_fraction": 0.33663,
+        "mean_captured_fraction": 0.66337,
+        "mean_correlator_ratio_abs_error": 0.27181,
+        "heldout_targets": {
+          "pullback_coarse_plaq_1x1": {
+            "captured_variance_fraction": 0.7357,
+            "spaghetti_leakage_fraction": 0.2643,
+            "correlator_ratio_full_dt_ac": 0.46269,
+            "correlator_ratio_projected_dt_ac": 0.68194,
+            "correlator_ratio_abs_error": 0.21925
+          },
+          "pullback_coarse_rect_1x2": {
+            "captured_variance_fraction": 0.70077,
+            "spaghetti_leakage_fraction": 0.29923,
+            "correlator_ratio_full_dt_ac": 0.44064,
+            "correlator_ratio_projected_dt_ac": 0.68347,
+            "correlator_ratio_abs_error": 0.24283
+          },
+          "pullback_coarse_chair_6": {
+            "captured_variance_fraction": 0.68558,
+            "spaghetti_leakage_fraction": 0.31442,
+            "correlator_ratio_full_dt_ac": 0.39805,
+            "correlator_ratio_projected_dt_ac": 0.6597,
+            "correlator_ratio_abs_error": 0.26166
+          },
+          "pullback_coarse_sq_2x2": {
+            "captured_variance_fraction": 0.53145,
+            "spaghetti_leakage_fraction": 0.46855,
+            "correlator_ratio_full_dt_ac": 0.32114,
+            "correlator_ratio_projected_dt_ac": 0.68467,
+            "correlator_ratio_abs_error": 0.36352
+          }
+        }
+      },
+      "Flavor729_Unweighted_Multiscale_SVD": {
+        "mean_spaghetti_leakage_fraction": 0.33653,
+        "mean_captured_fraction": 0.66347,
+        "mean_correlator_ratio_abs_error": 0.27043,
+        "heldout_targets": {
+          "pullback_coarse_plaq_1x1": {
+            "captured_variance_fraction": 0.7354,
+            "spaghetti_leakage_fraction": 0.2646,
+            "correlator_ratio_full_dt_ac": 0.46269,
+            "correlator_ratio_projected_dt_ac": 0.6816,
+            "correlator_ratio_abs_error": 0.21891
+          },
+          "pullback_coarse_rect_1x2": {
+            "captured_variance_fraction": 0.70055,
+            "spaghetti_leakage_fraction": 0.29945,
+            "correlator_ratio_full_dt_ac": 0.44064,
+            "correlator_ratio_projected_dt_ac": 0.6814,
+            "correlator_ratio_abs_error": 0.24075
+          },
+          "pullback_coarse_chair_6": {
+            "captured_variance_fraction": 0.68663,
+            "spaghetti_leakage_fraction": 0.31337,
+            "correlator_ratio_full_dt_ac": 0.39805,
+            "correlator_ratio_projected_dt_ac": 0.65828,
+            "correlator_ratio_abs_error": 0.26023
+          },
+          "pullback_coarse_sq_2x2": {
+            "captured_variance_fraction": 0.53131,
+            "spaghetti_leakage_fraction": 0.46869,
+            "correlator_ratio_full_dt_ac": 0.32114,
+            "correlator_ratio_projected_dt_ac": 0.68295,
+            "correlator_ratio_abs_error": 0.36181
+          }
+        }
+      },
+      "Control_IsotropicRandom_Multiscale_Mean25": {
+        "mean_spaghetti_leakage_fraction": 0.33825,
+        "std_spaghetti_leakage_fraction": 0.00599,
+        "mean_correlator_ratio_abs_error": 0.26594
+      },
+      "leakage_reduction_Flavor729_vs_ConvBare_pct": 8.86
+    }
+  }
+}

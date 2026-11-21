@@ -153,9 +153,52 @@ WilsonLoopGramFormGapBridge.fakefez_3sigma_rational_form_floor : 174399 / 100000
 'WilsonLoopGramFormGapBridge.simultaneous_whitened_rayleigh_enclosure' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
+@WilsonLoopGramFormGapBridge.projective_scale_aligned_whitened_rayleigh_enclosure : ∀ {V : Type}
+  [inst : SeminormedAddCommGroup V] (v : V) {g_hat k_hat g k α γ₀ Λ₀ δ_G δ_K : ℝ},
+  0 < α →
+    0 < γ₀ →
+      0 ≤ δ_G →
+        δ_G < γ₀ →
+          0 ≤ δ_K →
+            δ_K ≤ Λ₀ * γ₀ →
+              γ₀ * ‖v‖ ^ 2 ≤ g_hat →
+                Λ₀ * g_hat ≤ k_hat →
+                  |α * g - g_hat| ≤ δ_G * ‖v‖ ^ 2 →
+                    |α * k - k_hat| ≤ δ_K * ‖v‖ ^ 2 →
+                      0 < (γ₀ - δ_G) / α ∧ (γ₀ - δ_G) / α * ‖v‖ ^ 2 ≤ g ∧ (Λ₀ * γ₀ - δ_K) / (γ₀ + δ_G) * g ≤ k
+'WilsonLoopGramFormGapBridge.projective_scale_aligned_whitened_rayleigh_enclosure' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
 WilsonLoopGramFormGapBridge.ibm_kingston_phase1_live_electric_calibration_error_bound : |3995224 / 1000000 - 4| / 4 <
     12 / 10000 ∧
   3948318 / 1000000 < 4 ∧ 4 < 4042130 / 1000000
 'WilsonLoopGramFormGapBridge.ibm_kingston_phase1_live_electric_calibration_error_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+WilsonLoopGramFormGapBridge.ibm_kingston_phase2_interacting_rayleigh_arithmetic : 234116 / 100000 < 299583 / 100000 ∧
+  299583 / 100000 < 310256 / 100000 ∧
+    0 < 165137 / 100000 ∧ |275133 / 100000 - 299583 / 100000| / (299583 / 100000) < 82 / 1000
+'WilsonLoopGramFormGapBridge.ibm_kingston_phase2_interacting_rayleigh_arithmetic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@WilsonLoopGramFormGapBridge.blocking_pullback_capture_pythagorean : ∀ {H_coarse H_fine : Type}
+  [inst : NormedAddCommGroup H_coarse] [InnerProductSpace ℝ H_coarse] [inst : NormedAddCommGroup H_fine]
+  [inst_1 : InnerProductSpace ℝ H_fine] {ι : Type} [inst_2 : Fintype ι] [DecidableEq ι] (pullback : H_coarse → H_fine)
+  (φ_fine : ι → H_fine)
+  (ginv :
+    WilsonLoopGramFormGapBridge.SymmetricGeneralizedInverse (WilsonLoopGramFormGapBridge.physicalGramMatrix φ_fine))
+  (ψ_c : H_coarse),
+  ‖pullback ψ_c‖ ^ 2 =
+    ‖WilsonLoopGramFormGapBridge.gramProjector φ_fine ginv (pullback ψ_c)‖ ^ 2 +
+      ‖pullback ψ_c - WilsonLoopGramFormGapBridge.gramProjector φ_fine ginv (pullback ψ_c)‖ ^ 2
+'WilsonLoopGramFormGapBridge.blocking_pullback_capture_pythagorean' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@WilsonLoopGramFormGapBridge.correlator_transfer_error_of_pullback_leakage : ∀ {H_fine : Type}
+  [inst : NormedAddCommGroup H_fine] [inst_1 : InnerProductSpace ℝ H_fine] (T : H_fine →ₗ[ℝ] H_fine),
+  (∀ (x y : H_fine), inner ℝ (T x) y = inner ℝ x (T y)) →
+    ∀ {p q : H_fine} {τ_rem : ℝ},
+      0 ≤ τ_rem → ‖T q‖ ≤ τ_rem * ‖q‖ → |inner ℝ (p + q) (T (p + q)) - inner ℝ p (T p)| ≤ τ_rem * (2 * ‖p‖ + ‖q‖) * ‖q‖
+'WilsonLoopGramFormGapBridge.correlator_transfer_error_of_pullback_leakage' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
