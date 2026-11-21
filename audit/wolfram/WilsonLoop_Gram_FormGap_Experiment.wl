@@ -82,17 +82,19 @@ matLogPSD[M_?MatrixQ] := Module[{symM, vals, vecs},
 ];
 
 evaluateStage[stageName_String, phiRet_?MatrixQ, phiComp_?MatrixQ, hPhys_?DiagonalMatrixQ, tEuclid_: 0.5] := Module[
-  {phiAll, nRet, gramG, energyMat, transferMat, sInfo, tMat, rPhi, rTot, hWhite, tWhite,
+  {phiAll, nRet, gramG, energyMat, parentTransferMat, sInfo, tMat, rPhi, rTot, hWhite, tParentWhite, tJointWhite,
    matA, matB, matD, deltaStr, mRem, normB,
    etaScalar, normMatrix, etaForm, certBound, trueMinEig,
-   tFullNorm, tTargetBound, tRetCompressed, logCompressedGap, compressedHEigs, nonCommError},
+   tParentNorm, tJointNorm, tTargetBound, tParentRetComp, tJointRetComp,
+   logParentComp, logJointComp, parentNonCommErr, jointNonCommErr, parentCompEigs, jointCompEigs},
 
-  phiAll = Join[phiRet, phiComp]; (* rows = observable vectors in H_perp *)
+  phiAll = Join[phiRet, phiComp]; (* rows = observable vectors in 36-mode synthetic parent space *)
   nRet = Length[phiRet];
 
   gramG = phiAll . Transpose[phiAll];
   energyMat = phiAll . hPhys . Transpose[phiAll];
-  transferMat = phiAll . DiagonalMatrix[Exp[-tEuclid * Diagonal[hPhys]]] . Transpose[phiAll];
+  (* Parent 36-mode exponential compressed to trial space vs sampled joint-matrix exponential *)
+  parentTransferMat = phiAll . DiagonalMatrix[Exp[-tEuclid * Diagonal[hPhys]]] . Transpose[phiAll];
 
   sInfo = schurBlockWhiten[gramG, nRet];
   tMat = sInfo["TMatrix"];
@@ -100,7 +102,8 @@ evaluateStage[stageName_String, phiRet_?MatrixQ, phiComp_?MatrixQ, hPhys_?Diagon
   rTot = sInfo["PhysicalRank"];
 
   hWhite = 0.5 (Transpose[tMat] . energyMat . tMat + Transpose[Transpose[tMat] . energyMat . tMat]);
-  tWhite = 0.5 (Transpose[tMat] . transferMat . tMat + Transpose[Transpose[tMat] . transferMat . tMat]);
+  tParentWhite = 0.5 (Transpose[tMat] . parentTransferMat . tMat + Transpose[Transpose[tMat] . parentTransferMat . tMat]);
+  tJointWhite = MatrixExp[-tEuclid * hWhite];
 
   matA = hWhite[[1 ;; rPhi, 1 ;; rPhi]];
   matB = hWhite[[1 ;; rPhi, rPhi + 1 ;; rTot]];
@@ -117,19 +120,29 @@ evaluateStage[stageName_String, phiRet_?MatrixQ, phiComp_?MatrixQ, hPhys_?Diagon
   certBound = If[etaForm < 1.0, (1.0 - etaForm) * Min[deltaStr, mRem], -Infinity];
   trueMinEig = Min[Eigenvalues[hWhite]];
 
-  (* Transfer test on whitened sampled space *)
-  tFullNorm = Max[Eigenvalues[tWhite]];
+  (* Explicitly separate 36-mode Parent Operator e^(-t H_parent) vs rTot-mode Joint Matrix e^(-t H_joint) *)
+  tParentNorm = Max[Eigenvalues[tParentWhite]];
+  tJointNorm = Max[Eigenvalues[0.5 (tJointWhite + Transpose[tJointWhite])]];
   tTargetBound = Exp[-tEuclid * trueMinEig];
-  tRetCompressed = tWhite[[1 ;; rPhi, 1 ;; rPhi]];
-  logCompressedGap = (-1.0 / tEuclid) * matLogPSD[tRetCompressed];
-  nonCommError = Norm[logCompressedGap - matA, 2];
-  compressedHEigs = Sort[Eigenvalues[0.5 (logCompressedGap + Transpose[logCompressedGap])]];
+
+  tParentRetComp = tParentWhite[[1 ;; rPhi, 1 ;; rPhi]];
+  tJointRetComp = tJointWhite[[1 ;; rPhi, 1 ;; rPhi]];
+
+  logParentComp = (-1.0 / tEuclid) * matLogPSD[tParentRetComp];
+  logJointComp = (-1.0 / tEuclid) * matLogPSD[tJointRetComp];
+
+  parentNonCommErr = Norm[logParentComp - matA, 2];
+  jointNonCommErr = Norm[logJointComp - matA, 2];
+
+  parentCompEigs = Sort[Eigenvalues[0.5 (logParentComp + Transpose[logParentComp])]];
+  jointCompEigs = Sort[Eigenvalues[0.5 (logJointComp + Transpose[logJointComp])]];
 
   <|
     "Stage" -> stageName,
+    "BenchmarkCategory" -> "Synthetic_36Mode_Spectral_Benchmark",
     "TotalLabels" -> sInfo["LabelCount"],
     "GramPhysicalRank" -> rTot,
-    "GramNullity" -> sInfo["NullityCount"],
+    "SyntheticLinearRedundancyNullity" -> sInfo["NullityCount"],
     "RetainedRank" -> rPhi,
     "ComplementRank" -> sInfo["ComplementRank"],
     "WhiteningOrthErr" -> sInfo["WhiteningOrthErr"],
@@ -140,28 +153,30 @@ evaluateStage[stageName_String, phiRet_?MatrixQ, phiComp_?MatrixQ, hPhys_?Diagon
     "ScalarTestPasses" -> (etaScalar < 1.0),
     "ExactFormCoupling_Eta" -> etaForm,
     "FormTestPasses" -> (etaForm < 1.0),
-    "CertifiedFormGap" -> certBound,
-    "TrueSampledMinEig" -> trueMinEig,
+    "CertifiedFormGap_OnJointSpace" -> certBound,
+    "SampledJointMinEig" -> trueMinEig,
     "BoundIsValidLowerBound" -> (certBound <= trueMinEig + 10^-12),
-    "TransferNorm_t" -> tFullNorm,
-    "ExpMinusTTrueGap" -> tTargetBound,
-    "LogCompressionVsPHP_NormDiff" -> nonCommError,
-    "MinApparentCompressedTransferRate" -> First[compressedHEigs]
+    "ParentSpaceTransferNorm_t" -> tParentNorm,
+    "JointMatrixTransferNorm_t" -> tJointNorm,
+    "ExpMinusTSampledJointGap" -> tTargetBound,
+    "ParentCompressedTransferEffectiveEnergy" -> First[parentCompEigs],
+    "JointMatrixCompressedTransferEffectiveEnergy" -> First[jointCompEigs],
+    "JointEffectiveEnergyGeJointGap" -> (First[jointCompEigs] >= trueMinEig - 10^-12),
+    "ParentLogCompressionVsPHP_NormDiff" -> parentNonCommErr,
+    "JointLogCompressionVsPHP_NormDiff" -> jointNonCommErr
   |>
 ];
 
 RunWilsonGramFormGapExperiment[] := Module[
-  {dimH = 36, energies, hPhys, rng,
-   phiRetSingleShell, phiCompAngularOnly, phiCompExtendedLoops, phiCompTwoLoopGlueball,
+  {dimH = 36, energies, hPhys,
+   phiRetSingleShell, phiCompHighModesOnly, phiCompIntermediateModes, phiCompPlantedLowMode,
    stage1, stage2, stage3},
 
   SeedRandom[20261120];
-  (* Physical vacuum-orthogonal SU(3) lattice spectrum:
-     - Mode 1..4: low-lying scalar/tensor glueball tower (0.68, 0.92, 1.15, 1.38)
-       NOTE: Mode 1 (0.68) has strong overlap with extended 2x2 + separated 2-loop states
-       and only partial overlap with 1x1 single-plaquette shell, testing falsification!
-     - Modes 5..18: intermediate multi-plaquette / flux-tube excitations (1.65 .. 3.40)
-     - Modes 19..36: high-energy UV / angular excitations (3.80 .. 8.50) *)
+  (* Synthetic 36-mode positive spectrum (planted ground excitation at 0.68):
+     Tests linear-algebraic diagnostics (Gram nullity deduplication, fixed-projector
+     block-upper-triangular Schur whitening, Kato-Schur form bounds, and parent vs.
+     joint compressed-transfer effective energy) cleanly separated from SU(3) physics. *)
   energies = Join[
     {0.68, 0.92, 1.15, 1.38},
     Subdivide[1.65, 3.40, 13],
@@ -169,13 +184,10 @@ RunWilsonGramFormGapExperiment[] := Module[
   ];
   hPhys = DiagonalMatrix[N[energies]];
 
-  (* Retained single-shell 1x1 smeared plaquette channels:
-     18 candidate loop observables spanning 10 independent physical directions
-     (8 redundant gauge-equivalent / Mandelstam-dependent combinations -> Gram nullity = 8!),
-     concentrated mainly on modes 2..14 + slight UV tail, missing part of extended Mode 1 *)
+  (* Retained synthetic channel bank: 18 labels spanning 10 independent vectors + 8 planted linear combinations *)
   Block[{base10, mix8},
     base10 = Table[
-       Normal[SparseArray[
+      Normal[SparseArray[
         Join[
           {1 -> 0.32 * Sin[0.7 k], 2 -> 0.85 * Cos[0.5 k], 3 -> 0.70 * Sin[1.1 k], 4 -> 0.60 * Cos[1.3 k]},
           Table[m -> 0.45 * Cos[0.37 * k * m] / Sqrt[m - 3.], {m, 5, 16}],
@@ -183,7 +195,6 @@ RunWilsonGramFormGapExperiment[] := Module[
         ], dimH]],
       {k, 1, 10}
     ];
-    (* 8 linear combinations modeling Z_9 / Mandelstam trace redundancies *)
     mix8 = Table[
       0.6 * base10[[Mod[j, 10] + 1]] - 0.4 * base10[[Mod[j + 3, 10] + 1]] + 0.2 * base10[[Mod[j + 6, 10] + 1]],
       {j, 1, 8}
@@ -191,17 +202,17 @@ RunWilsonGramFormGapExperiment[] := Module[
     phiRetSingleShell = Join[base10, mix8];
   ];
 
-  (* Stage 1 Complement: ONLY fine angular UV oscillations (modes 19..36) *)
-  phiCompAngularOnly = Table[
+  (* Stage 1 Complement: high synthetic modes 19..36 *)
+  phiCompHighModesOnly = Table[
     Normal[SparseArray[
       Table[m -> Cos[0.61 * j * (m - 18)] + 0.25 * Sin[0.43 * j * m], {m, 19, 36}],
       dimH]],
     {j, 1, 8}
   ];
 
-  (* Stage 2 Complement: + Extended 1x2, 2x2, 2x3 Wilson loops probing intermediate + low modes *)
-  phiCompExtendedLoops = Join[
-    phiCompAngularOnly,
+  (* Stage 2 Complement: nested enlargement probing intermediate modes *)
+  phiCompIntermediateModes = Join[
+    phiCompHighModesOnly,
     Table[
       Normal[SparseArray[
         Join[
@@ -212,10 +223,9 @@ RunWilsonGramFormGapExperiment[] := Module[
     ]
   ];
 
-  (* Stage 3 Complement: + Separated two-loop products W(gamma_1)W(gamma_2) - <W1><W2>
-     strongly exposing the extended 0++ low-lying mode at E_1 = 0.68! *)
-  phiCompTwoLoopGlueball = Join[
-    phiCompExtendedLoops,
+  (* Stage 3 Complement: nested enlargement strongly overlapping planted Mode 1 (0.68) *)
+  phiCompPlantedLowMode = Join[
+    phiCompIntermediateModes,
     Table[
       Normal[SparseArray[
         Join[
@@ -226,20 +236,25 @@ RunWilsonGramFormGapExperiment[] := Module[
     ]
   ];
 
-  stage1 = evaluateStage["Stage1_AngularOnlyComplement", phiRetSingleShell, phiCompAngularOnly, hPhys];
-  stage2 = evaluateStage["Stage2_PlusExtendedRectLoops", phiRetSingleShell, phiCompExtendedLoops, hPhys];
-  stage3 = evaluateStage["Stage3_PlusSeparatedLoopProducts", phiRetSingleShell, phiCompTwoLoopGlueball, hPhys];
+  stage1 = evaluateStage["Stage1_HighSyntheticModes", phiRetSingleShell, phiCompHighModesOnly, hPhys];
+  stage2 = evaluateStage["Stage2_NestedIntermediateModes", phiRetSingleShell, phiCompIntermediateModes, hPhys];
+  stage3 = evaluateStage["Stage3_NestedPlantedLowMode", phiRetSingleShell, phiCompPlantedLowMode, hPhys];
 
-  (* Also test an upgraded two-shell + 2x2 + separated-loop RETAINED basis against the full complement *)
+  (* Stage 4: Reallocate part of the exact same 28-dimensional Stage-3 joint span into the retained bank *)
   Block[{phiRetUpgraded, stageUpgraded},
-    phiRetUpgraded = Join[phiRetSingleShell, phiCompTwoLoopGlueball[[9 ;; 18]]];
-    stageUpgraded = evaluateStage["UpgradedRetained_MultiLoopSpan", phiRetUpgraded, Join[phiCompAngularOnly, phiCompExtendedLoops[[9 ;; 12]]], hPhys];
+    phiRetUpgraded = Join[phiRetSingleShell, phiCompPlantedLowMode[[9 ;; 18]]];
+    stageUpgraded = evaluateStage["Stage4_ReallocatedRetainedSpan", phiRetUpgraded, Join[phiCompHighModesOnly, phiCompIntermediateModes[[9 ;; 12]]], hPhys];
     <|
-      "TruePhysicalLowestGap" -> First[energies],
-      "Stage1_AngularOnly" -> stage1,
-      "Stage2_ExtendedRectLoops" -> stage2,
-      "Stage3_SeparatedLoopProducts" -> stage3,
-      "Stage4_UpgradedMultiLoopRetained" -> stageUpgraded
+      "BenchmarkType" -> "Synthetic_36Mode_Spectral_Benchmark",
+      "PlantedParentLowestMode" -> First[energies],
+      "FixedProjectorDrift_Stages1To3" -> Max[Abs[{
+        stage2["DeltaStr_MinEigA"] - stage1["DeltaStr_MinEigA"],
+        stage3["DeltaStr_MinEigA"] - stage1["DeltaStr_MinEigA"]
+      }]],
+      "Stage1_HighModes" -> stage1,
+      "Stage2_NestedIntermediate" -> stage2,
+      "Stage3_NestedPlantedLowMode" -> stage3,
+      "Stage4_ReallocatedRetainedSpan" -> stageUpgraded
     |>
   ]
 ];

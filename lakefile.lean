@@ -19,15 +19,12 @@ lean_lib «YangMills» {
     `SU3Weights, `SU3Bias,
     `SU3WeightBiasCompass,
     `DynamicFluxSeed,
-    `PointCloudBlowup,
     `FiniteTorusReflection,
     `PositiveTimeRegion,
     `FiniteLatticeLinks,
     `WilsonBridgeSet,
     `WilsonThetaLift,
     `FiniteTorusCanonical,
-    `PureYangMillsConstructionObligations,
-    `DynamicFluxClayBridge,
     `SU3QuantumMeshBiasProbe,
     `SU3FlavorLatticeMap,
     `SU3CompassAxiomHarness,
@@ -55,12 +52,9 @@ lean_lib «YangMills» {
     `ThreeComponentGaugeExtension,
     `GaugeCovariance,
     `WarningExchangeConnector,
-    `PointCloudBlowupWarningConnector,
     `SU3TorusConnector,
     `SU3SimplicityWarningConnector,
     `WarningWorkbench,
-    `WarningPuzzleBench,
-    `SU3WarningLieIdealBridge,
     `ConnectorInteroperabilityContract,
     `Phase3ScaffoldCertificate,
     `Phase3UniformSpectralBoundScaffold,
@@ -92,4 +86,16 @@ lean_lib «YangMills» {
     `DouglasTier3Bridge,
     `DouglasTheoremTransport,
     `WilsonLoopGramFormGapBridge]
+}
+
+/-- Off-path exploratory point-cloud blowup modules excluded from `@[default_target]`
+    until a theorem on the main Yang–Mills spine requires blowup definitions. -/
+lean_lib «YangMillsBlowupExploratory» {
+  srcDir := "src/YangMills"
+  roots := #[`PointCloudBlowup,
+    `PureYangMillsConstructionObligations,
+    `DynamicFluxClayBridge,
+    `PointCloudBlowupWarningConnector,
+    `WarningPuzzleBench,
+    `SU3WarningLieIdealBridge]
 }

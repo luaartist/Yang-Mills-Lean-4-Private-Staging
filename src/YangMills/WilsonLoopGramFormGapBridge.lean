@@ -764,4 +764,220 @@ theorem GramProjectedFormSplitData.to_hasMassGap_of_le
   have hnorm : 0 ≤ inner ℝ ψ ψ := real_inner_self_nonneg
   exact le_trans (mul_le_mul_of_nonneg_right hΔ₀_le hnorm) hbase
 
+/-! ## §4. Electric-Energy Comparison Remainder Floor & Vacuum-Depletion Certificate
+
+Formalizes the infinite-dimensional operator-comparison route for certifying a concrete
+remainder threshold `M_*` on `Ω^⊥ ∩ ker P` without assuming finite-volume gap inheritance:
+1. Write `H = H_E + H_B` in a convention with `H_B ≥ 0`, let `S_Λ` be an orthogonal
+   spectral projector of `H_E` onto electric energies below `Λ` (`‖x‖² = ‖S_Λ x‖² + ‖x - S_Λ x‖²`
+   and `Λ ‖x - S_Λ x‖² ≤ 𝔥_E(x)`), and let `E₀ ≤ E₀_upper` be a certified variational
+   upper bound on the interacting ground-state energy `E₀`.
+2. If `‖S_Λ q‖ ≤ ε ‖q‖` for remainder states `q = ψ - P ψ`, then
+   `(Λ (1 - ε²) - E₀_upper) ‖q‖² ≤ 𝔥(q)`.
+3. Non-circular Eckhart / Courant–Fischer vacuum-depletion bound: when `H ≥ Λ_min` on
+   `vac₀^⊥` and `E_bar := ⟨vac₀, H vac₀⟩ < Λ_min`, the vacuum depletion satisfies
+   `1 - ⟨Ω, vac₀⟩² ≤ ‖(H - E_bar) vac₀‖² / (Λ_min - E_bar)²`, bounding `‖S_Λ q‖` on
+   `Ω^⊥ ∩ ker P` whenever all non-vacuum states in `ran S_Λ` lie in the retained bank. -/
+
+/-- **Electric-Energy Comparison Remainder Floor:**
+    For `H = H_E + H_B` with `H_B ≥ 0`, electric projector `S_Λ` (`Λ ‖q - S_Λ q‖² ≤ 𝔥_E q`),
+    certified ground-state upper bound `E₀ ≤ E₀_upper`, and low-electric overlap bound
+    `‖S_Λ q‖ ≤ ε ‖q‖` (`0 ≤ ε`), every remainder state `q` satisfies
+    `(Λ * (1 - ε ^ 2) - E₀_upper) * ‖q‖ ^ 2 ≤ 𝔥 q`. -/
+theorem electric_comparison_remainder_floor
+    {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    (S_Λ : H → H)
+    (𝔥 𝔥_E 𝔥_B : H → ℝ)
+    (q : H)
+    {Λ ε E₀ E₀_upper : ℝ}
+    (hΛ : 0 ≤ Λ)
+    (hε : 0 ≤ ε)
+    (h_pyth : ‖q‖ ^ 2 = ‖S_Λ q‖ ^ 2 + ‖q - S_Λ q‖ ^ 2)
+    (hE_high : Λ * ‖q - S_Λ q‖ ^ 2 ≤ 𝔥_E q)
+    (hB_nonneg : 0 ≤ 𝔥_B q)
+    (hE0_le : E₀ ≤ E₀_upper)
+    (h_decomp : 𝔥_E q + 𝔥_B q - E₀ * ‖q‖ ^ 2 ≤ 𝔥 q)
+    (h_overlap : ‖S_Λ q‖ ≤ ε * ‖q‖) :
+    (Λ * (1 - ε ^ 2) - E₀_upper) * ‖q‖ ^ 2 ≤ 𝔥 q := by
+  have hS_sq : ‖S_Λ q‖ ^ 2 ≤ ε ^ 2 * ‖q‖ ^ 2 := by
+    have hmul : ‖S_Λ q‖ * ‖S_Λ q‖ ≤ (ε * ‖q‖) * (ε * ‖q‖) :=
+      mul_le_mul h_overlap h_overlap (norm_nonneg _) (mul_nonneg hε (norm_nonneg _))
+    nlinarith
+  have h_rem_sq : (1 - ε ^ 2) * ‖q‖ ^ 2 ≤ ‖q - S_Λ q‖ ^ 2 := by
+    nlinarith [h_pyth, hS_sq]
+  have hE_lb : Λ * ((1 - ε ^ 2) * ‖q‖ ^ 2) ≤ 𝔥_E q :=
+    le_trans (mul_le_mul_of_nonneg_left h_rem_sq hΛ) hE_high
+  have hE0_term : -E₀_upper * ‖q‖ ^ 2 ≤ -E₀ * ‖q‖ ^ 2 := by
+    nlinarith [hE0_le, sq_nonneg ‖q‖]
+  nlinarith [hE_lb, hB_nonneg, hE0_term, h_decomp]
+
+/-- Certifies a preregistered numerical remainder threshold `M_*` whenever
+    `M_* ≤ Λ * (1 - ε ^ 2) - E₀_upper`. -/
+theorem electric_comparison_certifies_threshold
+    {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    (S_Λ : H → H)
+    (𝔥 𝔥_E 𝔥_B : H → ℝ)
+    (q : H)
+    {Λ ε E₀ E₀_upper M_star : ℝ}
+    (hΛ : 0 ≤ Λ)
+    (hε : 0 ≤ ε)
+    (h_pyth : ‖q‖ ^ 2 = ‖S_Λ q‖ ^ 2 + ‖q - S_Λ q‖ ^ 2)
+    (hE_high : Λ * ‖q - S_Λ q‖ ^ 2 ≤ 𝔥_E q)
+    (hB_nonneg : 0 ≤ 𝔥_B q)
+    (hE0_le : E₀ ≤ E₀_upper)
+    (h_decomp : 𝔥_E q + 𝔥_B q - E₀ * ‖q‖ ^ 2 ≤ 𝔥 q)
+    (h_overlap : ‖S_Λ q‖ ≤ ε * ‖q‖)
+    (hM_star : M_star ≤ Λ * (1 - ε ^ 2) - E₀_upper) :
+    M_star * ‖q‖ ^ 2 ≤ 𝔥 q := by
+  have hfloor := electric_comparison_remainder_floor S_Λ 𝔥 𝔥_E 𝔥_B q
+    hΛ hε h_pyth hE_high hB_nonneg hE0_le h_decomp h_overlap
+  exact le_trans (mul_le_mul_of_nonneg_right hM_star (sq_nonneg ‖q‖)) hfloor
+
+/-- **Cauchy–Schwarz Bare-Vacuum Leakage on `Ω^⊥`:**
+    If `vac₀ = c₀ • Ω + u_perp` with `inner ℝ Ω u_perp = 0`, then for every state `q`
+    orthogonal to the interacting vacuum (`inner ℝ Ω q = 0`),
+    `‖inner ℝ vac₀ q • vac₀‖ ≤ ‖u_perp‖ * ‖q‖` when `‖vac₀‖ = 1`. -/
+theorem bare_vacuum_projection_norm_le_of_orth
+    {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    {Ω vac₀ u_perp q : H} {c₀ : ℝ}
+    (hvac_norm : ‖vac₀‖ = 1)
+    (hdecomp : vac₀ = c₀ • Ω + u_perp)
+    (hq_orth : inner ℝ Ω q = 0) :
+    ‖inner ℝ vac₀ q • vac₀‖ ≤ ‖u_perp‖ * ‖q‖ := by
+  have h_inner : inner ℝ vac₀ q = inner ℝ u_perp q := by
+    rw [hdecomp, inner_add_left, real_inner_smul_left, hq_orth]
+    ring
+  rw [norm_smul, hvac_norm, mul_one, Real.norm_eq_abs, h_inner]
+  exact abs_real_inner_le_norm u_perp q
+
+/-- **Non-Circular Eckhart / Courant–Fischer Vacuum-Depletion Bound:**
+    Suppose `vac₀ = c₀ • Ω + u_perp` with `‖vac₀‖ = 1`, `‖Ω‖ = 1`, `inner ℝ Ω u_perp = 0`,
+    and the residual `r := (H - E_bar) vac₀` splits orthogonally as
+    `r = (E₀ - E_bar) • (c₀ • Ω) + y_perp` with `inner ℝ Ω y_perp = 0` and spectral floor
+    `(Λ_min - E_bar) * ‖u_perp‖ ≤ ‖y_perp‖` (`E_bar < Λ_min`).
+    Then `‖u_perp‖ ^ 2 = 1 - c₀ ^ 2` and `‖u_perp‖ ≤ ‖r‖ / (Λ_min - E_bar)`. -/
+theorem vacuum_depletion_norm_le_of_spectral_floor
+    {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    {Ω vac₀ u_perp r y_perp : H} {c₀ E₀ E_bar Λ_min : ℝ}
+    (hvac_norm : ‖vac₀‖ = 1)
+    (hΩ_norm : ‖Ω‖ = 1)
+    (hdecomp : vac₀ = c₀ • Ω + u_perp)
+    (hu_orth : inner ℝ Ω u_perp = 0)
+    (hr_decomp : r = ((E₀ - E_bar) * c₀) • Ω + y_perp)
+    (hy_orth : inner ℝ Ω y_perp = 0)
+    (hgap : E_bar < Λ_min)
+    (hy_floor : (Λ_min - E_bar) * ‖u_perp‖ ≤ ‖y_perp‖) :
+    ‖u_perp‖ ^ 2 = 1 - c₀ ^ 2 ∧ ‖u_perp‖ ≤ ‖r‖ / (Λ_min - E_bar) := by
+  have h_unit : c₀ ^ 2 + ‖u_perp‖ ^ 2 = 1 := by
+    have h1 : ‖c₀ • Ω + u_perp‖ ^ 2 = 1 := by rw [← hdecomp, hvac_norm]; norm_num
+    have horth_c : inner ℝ (c₀ • Ω) u_perp = 0 := by
+      rw [real_inner_smul_left, hu_orth, mul_zero]
+    rw [norm_add_sq_real, horth_c, norm_smul, Real.norm_eq_abs, hΩ_norm] at h1
+    nlinarith [sq_abs c₀]
+  have hy_le_r : ‖y_perp‖ ≤ ‖r‖ := by
+    have horth_r : inner ℝ (((E₀ - E_bar) * c₀) • Ω) y_perp = 0 := by
+      rw [real_inner_smul_left, hy_orth, mul_zero]
+    have hr_sq : ‖y_perp‖ ^ 2 ≤ ‖r‖ ^ 2 := by
+      rw [hr_decomp, norm_add_sq_real, horth_r]
+      nlinarith [sq_nonneg ‖((E₀ - E_bar) * c₀) • Ω‖]
+    nlinarith [norm_nonneg y_perp, norm_nonneg r, hr_sq]
+  have hpos : 0 < Λ_min - E_bar := sub_pos.mpr hgap
+  refine ⟨by linarith, (le_div_iff₀ hpos).mpr ?_⟩
+  linarith [hy_floor, hy_le_r]
+
+/-- Explicit data package constructing `GramProjectedFormSplitData` via the
+    electric-energy operator comparison `H = H_E + H_B` (`H_B ≥ 0`), keeping the
+    analytic bridge vs. physical operator hypotheses completely transparent for `#print axioms`. -/
+structure ElectricComparisonFormSplitData
+    (G : Type) [CompactGaugeGroup G]
+    (qft : QuantumYangMillsTheory G)
+    (ι : Type) [Fintype ι] [DecidableEq ι] where
+  φ : ι → qft.hilbertSpace
+  ginv : SymmetricGeneralizedInverse (physicalGramMatrix φ)
+  S_Λ : qft.hilbertSpace → qft.hilbertSpace
+  𝔞 : qft.hilbertSpace → ℝ
+  𝔡 : qft.hilbertSpace → ℝ
+  𝔥_E : qft.hilbertSpace → ℝ
+  𝔥_B : qft.hilbertSpace → ℝ
+  𝔟 : qft.hilbertSpace → qft.hilbertSpace → ℝ
+  Δ_str : ℝ
+  Λ : ℝ
+  ε : ℝ
+  E₀ : ℝ
+  E₀_upper : ℝ
+  η : ℝ
+  Δ_str_pos : 0 < Δ_str
+  Λ_nonneg : 0 ≤ Λ
+  ε_nonneg : 0 ≤ ε
+  threshold_pos : 0 < Λ * (1 - ε ^ 2) - E₀_upper
+  η_nonneg : 0 ≤ η
+  η_lt_one : η < 1
+  E₀_le_upper : E₀ ≤ E₀_upper
+  energy_decomp : ∀ ψ : qft.hilbertSpace,
+    inner ℝ ψ qft.wightman.vacuum = 0 →
+      let p := gramProjector φ ginv ψ
+      let q := ψ - p
+      inner ℝ (qft.wightman.hamiltonian ψ) ψ = 𝔞 p + 𝔡 q + 2 * 𝔟 p q
+  retained_floor : ∀ ψ : qft.hilbertSpace,
+    inner ℝ ψ qft.wightman.vacuum = 0 →
+      let p := gramProjector φ ginv ψ
+      Δ_str * ‖p‖ ^ 2 ≤ 𝔞 p
+  rem_pythagorean : ∀ q : qft.hilbertSpace, ‖q‖ ^ 2 = ‖S_Λ q‖ ^ 2 + ‖q - S_Λ q‖ ^ 2
+  electric_high : ∀ q : qft.hilbertSpace, Λ * ‖q - S_Λ q‖ ^ 2 ≤ 𝔥_E q
+  magnetic_nonneg : ∀ q : qft.hilbertSpace, 0 ≤ 𝔥_B q
+  rem_hamiltonian_lb : ∀ ψ : qft.hilbertSpace,
+    inner ℝ ψ qft.wightman.vacuum = 0 →
+      let q := ψ - gramProjector φ ginv ψ
+      𝔥_E q + 𝔥_B q - E₀ * ‖q‖ ^ 2 ≤ 𝔡 q
+  low_electric_defect : ∀ ψ : qft.hilbertSpace,
+    inner ℝ ψ qft.wightman.vacuum = 0 →
+      let q := ψ - gramProjector φ ginv ψ
+      ‖S_Λ q‖ ≤ ε * ‖q‖
+  relative_coupling : ∀ ψ : qft.hilbertSpace,
+    inner ℝ ψ qft.wightman.vacuum = 0 →
+      let p := gramProjector φ ginv ψ
+      let q := ψ - p
+      |𝔟 p q| ≤ η * Real.sqrt (𝔞 p * 𝔡 q)
+
+/-- Construct `GramProjectedFormSplitData` with certified remainder floor
+    `M_rem = Λ * (1 - ε ^ 2) - E₀_upper > 0` from electric-energy comparison data. -/
+def ElectricComparisonFormSplitData.toGramProjectedFormSplitData
+    {G : Type} [CompactGaugeGroup G]
+    {qft : QuantumYangMillsTheory G}
+    {ι : Type} [Fintype ι] [DecidableEq ι]
+    (E : ElectricComparisonFormSplitData G qft ι) :
+    GramProjectedFormSplitData G qft ι where
+  φ := E.φ
+  ginv := E.ginv
+  𝔞 := E.𝔞
+  𝔡 := E.𝔡
+  𝔟 := E.𝔟
+  Δ_str := E.Δ_str
+  M_rem := E.Λ * (1 - E.ε ^ 2) - E.E₀_upper
+  η := E.η
+  Δ_str_pos := E.Δ_str_pos
+  M_rem_pos := E.threshold_pos
+  η_nonneg := E.η_nonneg
+  η_lt_one := E.η_lt_one
+  energy_decomp := E.energy_decomp
+  retained_floor := E.retained_floor
+  remainder_floor := by
+    intro ψ hψ
+    let q := ψ - gramProjector E.φ E.ginv ψ
+    exact electric_comparison_remainder_floor E.S_Λ E.𝔡 E.𝔥_E E.𝔥_B q
+      E.Λ_nonneg E.ε_nonneg (E.rem_pythagorean q) (E.electric_high q)
+      (E.magnetic_nonneg q) E.E₀_le_upper (E.rem_hamiltonian_lb ψ hψ)
+      (E.low_electric_defect ψ hψ)
+  relative_coupling := E.relative_coupling
+
+/-- **Combined Electric-Comparison Form-Gap Theorem (`ElectricComparisonFormSplitData → HasMassGap`):**
+    Yields `HasMassGap G qft ((1 - η) * min Δ_str (Λ * (1 - ε ^ 2) - E₀_upper))`. -/
+theorem ElectricComparisonFormSplitData.to_hasMassGap
+    {G : Type} [CompactGaugeGroup G]
+    {qft : QuantumYangMillsTheory G}
+    {ι : Type} [Fintype ι] [DecidableEq ι]
+    (E : ElectricComparisonFormSplitData G qft ι) :
+    HasMassGap G qft ((1 - E.η) * min E.Δ_str (E.Λ * (1 - E.ε ^ 2) - E.E₀_upper)) :=
+  E.toGramProjectedFormSplitData.to_hasMassGap
+
 end WilsonLoopGramFormGapBridge
