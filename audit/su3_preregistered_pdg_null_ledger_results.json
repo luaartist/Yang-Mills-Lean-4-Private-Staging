@@ -1,0 +1,56 @@
+{
+  "experiment": "Separate CPU-only pre-registered 2187 (3x729) + TPH-1667 PDG null-ledger audit",
+  "epistemic_separation": "Strictly separate side experiment; has zero bearing on Lean 4 theorems or SU(3) blocking RG.",
+  "qpu_minutes_spent": 0.0,
+  "legacy_csv_corruption_audit": {
+    "exists": true,
+    "parsed_rows": 729,
+    "rows_at_or_below_50mev_trivial_flat_window": 18,
+    "rows_cloned_to_493p677_mev_schema_shift": 4,
+    "diagnostic": "Confirms flat +-50 MeV tolerance and shifted CSV rows artificially inflate legacy hit rates."
+  },
+  "coupled_2187_catalog_stats": {
+    "total_placements": 2187,
+    "distinct_ratios": 2187
+  },
+  "anchor_evaluations": {
+    "proton_938p272_MeV": {
+      "hadron_window_100_to_10000_MeV_count": 38,
+      "pred_support_MeV": [
+        0.0,
+        9572.15
+      ],
+      "unique_distinct_pred_levels": 2187,
+      "observed": {
+        "hits_0p5pct": 37,
+        "hits_1p0pct": 38,
+        "median_rel_err_pct": 0.053420899572272695
+      },
+      "null_A_random_scale_mean_hits_1pct": 35.437,
+      "null_B_density_matched_loguniform_mean_hits_1pct": 35.981,
+      "p_value_hits_1pct_vs_random_scale": 0.4997,
+      "p_value_hits_1pct_vs_density_matched_loguniform": 0.1642,
+      "p_value_median_err_vs_density_matched_loguniform": 0.0001,
+      "preregistered_enrichment_pass_p_lt_0p01": false
+    },
+    "scalar_glueball_1710_MeV": {
+      "hadron_window_100_to_10000_MeV_count": 38,
+      "pred_support_MeV": [
+        0.01,
+        17445.24
+      ],
+      "unique_distinct_pred_levels": 2186,
+      "observed": {
+        "hits_0p5pct": 37,
+        "hits_1p0pct": 38,
+        "median_rel_err_pct": 0.048543344587597584
+      },
+      "null_A_random_scale_mean_hits_1pct": 36.882,
+      "null_B_density_matched_loguniform_mean_hits_1pct": 35.987,
+      "p_value_hits_1pct_vs_random_scale": 0.6216,
+      "p_value_hits_1pct_vs_density_matched_loguniform": 0.17,
+      "p_value_median_err_vs_density_matched_loguniform": 0.0001,
+      "preregistered_enrichment_pass_p_lt_0p01": false
+    }
+  }
+}

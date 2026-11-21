@@ -1,0 +1,65 @@
+﻿@WilsonLoopGramFormGapBridge.two_step_sieve_pythagorean_bottleneck : ∀ {H : Type} [inst : NormedAddCommGroup H]
+  [inst_1 : InnerProductSpace ℝ H] {ι₀ : Type} [inst_2 : Fintype ι₀] [DecidableEq ι₀] (φ₀ : ι₀ → H)
+  (ginv₀ : WilsonLoopGramFormGapBridge.SymmetricGeneralizedInverse (WilsonLoopGramFormGapBridge.physicalGramMatrix φ₀))
+  (P₁ : H → H) (y : H),
+  ‖y - WilsonLoopGramFormGapBridge.gramProjector φ₀ ginv₀ (P₁ y)‖ ^ 2 =
+    ‖y - WilsonLoopGramFormGapBridge.gramProjector φ₀ ginv₀ y‖ ^ 2 +
+      ‖WilsonLoopGramFormGapBridge.gramProjector φ₀ ginv₀ (y - P₁ y)‖ ^ 2
+'WilsonLoopGramFormGapBridge.two_step_sieve_pythagorean_bottleneck' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@WilsonLoopGramFormGapBridge.two_step_sieve_explicit_step_error_sq_le : ∀ {H : Type} [inst : NormedAddCommGroup H]
+  [inst_1 : InnerProductSpace ℝ H] {ι₀ : Type} [inst_2 : Fintype ι₀] [DecidableEq ι₀] (φ₀ : ι₀ → H)
+  (ginv₀ : WilsonLoopGramFormGapBridge.SymmetricGeneralizedInverse (WilsonLoopGramFormGapBridge.physicalGramMatrix φ₀))
+  (P₁ : H → H) (y : H) {ε₀ ε₁ : ℝ},
+  0 ≤ ε₀ →
+    0 ≤ ε₁ →
+      ‖y - WilsonLoopGramFormGapBridge.gramProjector φ₀ ginv₀ y‖ ≤ ε₀ →
+        ‖y - P₁ y‖ ≤ ε₁ → ‖y - WilsonLoopGramFormGapBridge.gramProjector φ₀ ginv₀ (P₁ y)‖ ^ 2 ≤ ε₀ ^ 2 + ε₁ ^ 2
+'WilsonLoopGramFormGapBridge.two_step_sieve_explicit_step_error_sq_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+WilsonLoopGramFormGapBridge.noncommuting_projector_r2_witness_37_quarter : (0 + 2) / 2 ≠ (0 + 0) / 2 ∧
+  (2 - (2 + 3) / 2) ^ 2 + (3 - 0) ^ 2 = 37 / 4 ∧
+    (2 - 2) ^ 2 + (3 - 0) ^ 2 = 9 ∧ (2 - (2 + 3) / 2) ^ 2 + (0 - 0) ^ 2 = 1 / 4 ∧ 37 / 4 = 9 + 1 / 4
+'WilsonLoopGramFormGapBridge.noncommuting_projector_r2_witness_37_quarter' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+WilsonLoopGramFormGapBridge.periodicCoshKernel_recurrence : ∀ (μ t Nt : ℝ),
+  WilsonLoopGramFormGapBridge.periodicCoshKernel μ (t - 1) Nt +
+      WilsonLoopGramFormGapBridge.periodicCoshKernel μ (t + 1) Nt =
+    2 * Real.cosh μ * WilsonLoopGramFormGapBridge.periodicCoshKernel μ t Nt
+'WilsonLoopGramFormGapBridge.periodicCoshKernel_recurrence' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilsonLoopGramFormGapBridge.periodic_three_point_cosh_convex_lower_bound : ∀ {κ : Type} (s : Finset κ) (v μ : κ → ℝ)
+  {C_prev C_mid C_next c_min : ℝ},
+  (∀ i ∈ s, 0 ≤ v i) →
+    (∀ i ∈ s, c_min ≤ Real.cosh (μ i)) →
+      C_mid = ∑ i ∈ s, v i →
+        0 < C_mid → C_prev + C_next = 2 * ∑ i ∈ s, v i * Real.cosh (μ i) → c_min ≤ (C_prev + C_next) / (2 * C_mid)
+'WilsonLoopGramFormGapBridge.periodic_three_point_cosh_convex_lower_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@WilsonLoopGramFormGapBridge.thermal_guarded_vacuum_variance_bracket : ∀ {f a₁ a₂ R_vac R_per δ_th : ℝ},
+  0 ≤ f →
+    f ≤ 1 →
+      0 < a₁ →
+        0 ≤ a₂ →
+          a₂ < a₁ →
+            a₁ * f ≤ R_vac →
+              R_vac ≤ a₁ * f + a₂ * (1 - f) →
+                0 ≤ δ_th →
+                  |R_per - R_vac| ≤ δ_th → max 0 ((R_per - δ_th - a₂) / (a₁ - a₂)) ≤ f ∧ f ≤ min 1 ((R_per + δ_th) / a₁)
+'WilsonLoopGramFormGapBridge.thermal_guarded_vacuum_variance_bracket' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+WilsonLoopGramFormGapBridge.vacuum_bracket_benchmark_and_necco_sommer_poly : (2 / 5 - 1 / 8) / (1 / 2 - 1 / 8) =
+    11 / 15 ∧
+  2 / 5 / (1 / 2) = 4 / 5 ∧
+    16804 / 10000 + 17331 / 10000 * (-3 / 10) - 7849 / 10000 * (-3 / 10) ^ 2 + 4428 / 10000 * (-3 / 10) ^ 3 =
+        10778734 / 10000000 ∧
+      16804 / 10000 + 17331 / 10000 * (-15 / 100) - 7849 / 10000 * (-15 / 100) ^ 2 + 4428 / 10000 * (-15 / 100) ^ 3 =
+          14012803 / 10000000 ∧
+        16804 / 10000 + 17331 / 10000 * 0 - 7849 / 10000 * 0 ^ 2 + 4428 / 10000 * 0 ^ 3 = 16804 / 10000
+'WilsonLoopGramFormGapBridge.vacuum_bracket_benchmark_and_necco_sommer_poly' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

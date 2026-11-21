@@ -49,3 +49,4 @@ src/PointCloudBlowup.lean
 .archive_history/
 
 audit/production_shards/
+audit/three_slice_shards/

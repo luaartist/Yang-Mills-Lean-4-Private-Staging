@@ -1314,4 +1314,196 @@ theorem correlator_transfer_error_of_pullback_leakage
 
 end CrossSliceBlockingSieve
 
+/-! ## §8. Noncommuting Projector Composition, Periodic Cosh Convexity & Vacuum Variance Brackets
+
+Formalizes the exact operator-geometric and spectral-measure bounds governing multi-slice
+spatial blocking (`12³ × 12 → 6³ × 12 → 3³ × 12`) and periodic Euclidean correlator inference:
+1. **Noncommuting Two-Step Orthogonal Projector Composition:**
+   For ANY orthogonal fine-slice Gram projector `P₀ = Φ₀ G₀⁺ Φ₀†` and ANY intermediate map
+   `P₁ : H → H` (not required to commute with `P₀`, nor even to be linear or idempotent),
+   `y - P₀(P₁ y) = (y - P₀ y) + P₀(y - P₁ y)` is an exact orthogonal split in `H`, yielding
+   `‖y - P₀(P₁ y)‖² = ‖y - P₀ y‖² + ‖P₀(y - P₁ y)‖²`, together with the noncommuting `ℝ²`
+   witness `37 / 4 = 9 + 1 / 4`.
+2. **Periodic Euclidean Kernel Recurrence & 3-Point Cosh Convexity:**
+   Proves `K_μ(t - 1) + K_μ(t + 1) = 2 cosh(μ) K_μ(t)` for `K_μ(t) = e^{-μ t} + e^{-μ(N_t - t)}`
+   and shows the symmetric 3-point ratio `(C(t - 1) + C(t + 1)) / (2 C(t))` bounds `cosh(μ_min)`
+   from above for any nonnegative mixture (explaining why periodic cosh effective masses are upper
+   bounds on the lowest contributing transition energy, including thermal constant modes `μ = 0`).
+3. **Thermal-Guarded Two-Sided Vacuum Variance Fraction Bracket:**
+   Distinguishes periodic transition weights from zero-temperature vacuum spectral measures and
+   proves the exact two-sided interval for `f = ‖P_* y‖² / ‖y‖²` under spectral support above
+   `μ₂ > μ_*` and explicit thermal discrepancy `|R_per(t) - R_vac(t)| ≤ δ_th`, plus the exact
+   rational benchmark `11 / 15 ≤ f ≤ 4 / 5` at `a₁ = 1/2, a₂ = 1/8, R = 2/5`. -/
+
+section MultiSliceCompositionAndPeriodicBounds
+
+variable {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+variable {ι₀ : Type} [Fintype ι₀] [DecidableEq ι₀]
+
+lemma gramProjector_sub (φ₀ : ι₀ → H)
+    (ginv₀ : SymmetricGeneralizedInverse (physicalGramMatrix φ₀)) (x y : H) :
+    gramProjector φ₀ ginv₀ (x - y) =
+      gramProjector φ₀ ginv₀ x - gramProjector φ₀ ginv₀ y := by
+  have hrew : x - y = x + (-1 : ℝ) • y := by simp [sub_eq_add_neg]
+  rw [hrew, gramProjector_add, gramProjector_smul]
+  simp [sub_eq_add_neg]
+
+lemma inner_gramProjector_ker_eq_zero (φ₀ : ι₀ → H)
+    (ginv₀ : SymmetricGeneralizedInverse (physicalGramMatrix φ₀)) (z y : H) :
+    inner ℝ (gramProjector φ₀ ginv₀ z) (y - gramProjector φ₀ ginv₀ y) = 0 := by
+  rw [gramProjector_selfAdjoint, gramProjector_sub, gramProjector_idem, sub_self, inner_zero_right]
+
+/-- **Exact Noncommuting Two-Step Projector Bottleneck Identity:**
+    Only the fine-slice projector `P₀ = gramProjector φ₀ ginv₀` needs to be orthogonal; `P₁`
+    can be any intermediate coarse-to-middle approximation or nonlinear compression map and
+    need NOT commute with `P₀`. The two-step error splits orthogonally into direct fine leakage
+    plus the fine-projected middle-slice bottleneck loss:
+    `‖y - P₀ (P₁ y)‖² = ‖y - P₀ y‖² + ‖P₀ (y - P₁ y)‖²`. -/
+theorem two_step_sieve_pythagorean_bottleneck
+    (φ₀ : ι₀ → H)
+    (ginv₀ : SymmetricGeneralizedInverse (physicalGramMatrix φ₀))
+    (P₁ : H → H) (y : H) :
+    ‖y - gramProjector φ₀ ginv₀ (P₁ y)‖ ^ 2 =
+      ‖y - gramProjector φ₀ ginv₀ y‖ ^ 2 +
+        ‖gramProjector φ₀ ginv₀ (y - P₁ y)‖ ^ 2 := by
+  set u := y - gramProjector φ₀ ginv₀ y
+  set v := gramProjector φ₀ ginv₀ (y - P₁ y)
+  have hsum : y - gramProjector φ₀ ginv₀ (P₁ y) = u + v := by
+    dsimp [u, v]
+    rw [gramProjector_sub]
+    abel
+  have horth_vu : inner ℝ v u = 0 :=
+    inner_gramProjector_ker_eq_zero φ₀ ginv₀ (y - P₁ y) y
+  have horth_uv : inner ℝ u v = 0 := by
+    rw [real_inner_comm, horth_vu]
+  rw [hsum, ← real_inner_self_eq_norm_sq, ← real_inner_self_eq_norm_sq,
+    ← real_inner_self_eq_norm_sq, inner_add_left, inner_add_right, inner_add_right,
+    horth_uv, horth_vu]
+  ring
+
+/-- **Per-Step Error Propagation Bound for Two-Step Sieve Composition:**
+    Makes per-step error hypotheses explicit: since `‖P₀ z‖ ≤ ‖z‖`, if the middle slice captures
+    `y` within `‖y - P₁ y‖ ≤ ε₁` and the fine slice directly captures `y` within `‖y - P₀ y‖ ≤ ε₀`,
+    then `‖y - P₀ (P₁ y)‖² ≤ ε₀² + ε₁²`. -/
+theorem two_step_sieve_explicit_step_error_sq_le
+    (φ₀ : ι₀ → H)
+    (ginv₀ : SymmetricGeneralizedInverse (physicalGramMatrix φ₀))
+    (P₁ : H → H) (y : H) {ε₀ ε₁ : ℝ}
+    (_hε₀ : 0 ≤ ε₀) (_hε₁ : 0 ≤ ε₁)
+    (herr₀ : ‖y - gramProjector φ₀ ginv₀ y‖ ≤ ε₀)
+    (herr₁ : ‖y - P₁ y‖ ≤ ε₁) :
+    ‖y - gramProjector φ₀ ginv₀ (P₁ y)‖ ^ 2 ≤ ε₀ ^ 2 + ε₁ ^ 2 := by
+  have hpyth := two_step_sieve_pythagorean_bottleneck φ₀ ginv₀ P₁ y
+  have hcontr : ‖gramProjector φ₀ ginv₀ (y - P₁ y)‖ ^ 2 ≤ ‖y - P₁ y‖ ^ 2 :=
+    (gramProjector_pythagorean φ₀ ginv₀ (y - P₁ y)).2
+  have hsq₀ : ‖y - gramProjector φ₀ ginv₀ y‖ ^ 2 ≤ ε₀ ^ 2 := by
+    have := mul_self_le_mul_self (norm_nonneg _) herr₀
+    nlinarith
+  have hsq₁ : ‖y - P₁ y‖ ^ 2 ≤ ε₁ ^ 2 := by
+    have := mul_self_le_mul_self (norm_nonneg _) herr₁
+    nlinarith
+  linarith
+
+/-- **Noncommuting `ℝ²` Witness (`37 / 4 = 9 + 1 / 4`):**
+    With `P₀(x₁, x₂) = (x₁, 0)` and `P₁(x₁, x₂) = ((x₁ + x₂)/2, (x₁ + x₂)/2)` at `y = (2, 3)`,
+    `P₀` and `P₁` do not commute (`(P₀(P₁(0, 2))).1 = 1 ≠ 0 = (P₁(P₀(0, 2))).1`), while
+    `‖y - P₀(P₁ y)‖² = 37/4 = 9 + 1/4 = ‖y - P₀ y‖² + ‖P₀(y - P₁ y)‖²`. -/
+theorem noncommuting_projector_r2_witness_37_quarter :
+    ((0 + 2 : ℝ) / 2 ≠ (0 + 0 : ℝ) / 2) ∧
+    (2 - (2 + 3 : ℝ) / 2) ^ 2 + (3 - 0 : ℝ) ^ 2 = 37 / 4 ∧
+    (2 - 2 : ℝ) ^ 2 + (3 - 0 : ℝ) ^ 2 = 9 ∧
+    (2 - (2 + 3 : ℝ) / 2) ^ 2 + (0 - 0 : ℝ) ^ 2 = 1 / 4 ∧
+    (37 / 4 : ℝ) = 9 + 1 / 4 := by
+  norm_num
+
+/-- Periodic Euclidean transition kernel `K_μ(t) = e^{-μ t} + e^{-μ (N_t - t)}`. -/
+noncomputable def periodicCoshKernel (μ t Nt : ℝ) : ℝ :=
+  Real.exp (-μ * t) + Real.exp (-μ * (Nt - t))
+
+/-- **Exact Single-Kernel Symmetric Cosh Recurrence:**
+    `K_μ(t - 1) + K_μ(t + 1) = 2 cosh(μ) K_μ(t)` identically for all real `μ, t, N_t`. -/
+theorem periodicCoshKernel_recurrence (μ t Nt : ℝ) :
+    periodicCoshKernel μ (t - 1) Nt + periodicCoshKernel μ (t + 1) Nt =
+      2 * Real.cosh μ * periodicCoshKernel μ t Nt := by
+  unfold periodicCoshKernel
+  have h1 : Real.exp (-μ * (t - 1)) = Real.exp (-μ * t) * Real.exp μ := by
+    rw [← Real.exp_add]; congr 1; ring
+  have h2 : Real.exp (-μ * (t + 1)) = Real.exp (-μ * t) * Real.exp (-μ) := by
+    rw [← Real.exp_add]; congr 1; ring
+  have h3 : Real.exp (-μ * (Nt - (t - 1))) = Real.exp (-μ * (Nt - t)) * Real.exp (-μ) := by
+    rw [← Real.exp_add]; congr 1; ring
+  have h4 : Real.exp (-μ * (Nt - (t + 1))) = Real.exp (-μ * (Nt - t)) * Real.exp μ := by
+    rw [← Real.exp_add]; congr 1; ring
+  rw [h1, h2, h3, h4, Real.cosh_eq]
+  ring
+
+/-- **Convex-Average Lower Bound for the Symmetric 3-Point Periodic Ratio:**
+    For any finite nonnegative spectral mixture `C(t) = ∑_i v_i > 0` where
+    `C(t - 1) + C(t + 1) = 2 ∑_i v_i cosh(μ_i)` (`v_i = w_i K_{μ_i}(t) ≥ 0`), if every
+    contributing transition satisfies `c_min ≤ cosh(μ_i)`, then
+    `c_min ≤ (C(t - 1) + C(t + 1)) / (2 C(t))`, proving `μ_eff(t)` bounds the lowest
+    contributing transition energy from above. -/
+theorem periodic_three_point_cosh_convex_lower_bound
+    {κ : Type} (s : Finset κ) (v μ : κ → ℝ) {C_prev C_mid C_next c_min : ℝ}
+    (hv_nonneg : ∀ i ∈ s, 0 ≤ v i)
+    (hc_floor : ∀ i ∈ s, c_min ≤ Real.cosh (μ i))
+    (hC_mid_eq : C_mid = ∑ i ∈ s, v i)
+    (hC_mid_pos : 0 < C_mid)
+    (hC_rec : C_prev + C_next = 2 * ∑ i ∈ s, v i * Real.cosh (μ i)) :
+    c_min ≤ (C_prev + C_next) / (2 * C_mid) := by
+  have hsum_le : c_min * ∑ i ∈ s, v i ≤ ∑ i ∈ s, v i * Real.cosh (μ i) := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_le_sum
+    intro i hi
+    have := mul_le_mul_of_nonneg_left (hc_floor i hi) (hv_nonneg i hi)
+    linarith
+  have h2pos : 0 < 2 * C_mid := by linarith
+  rw [le_div_iff₀ h2pos]
+  calc c_min * (2 * C_mid)
+      = 2 * (c_min * ∑ i ∈ s, v i) := by rw [hC_mid_eq]; ring
+    _ ≤ 2 * ∑ i ∈ s, v i * Real.cosh (μ i) := by linarith [hsum_le]
+    _ = C_prev + C_next := hC_rec.symm
+
+/-- **Thermal-Guarded Two-Sided Vacuum Variance Fraction Bracket:**
+    Let `f = ‖P_* y‖² / ‖y‖² ∈ [0, 1]` be the zero-temperature vacuum variance fraction of `y`
+    in the `μ_*` eigenspace (`a₁ = e^{-t μ_*} > 0`), with remaining vacuum spectral weight of `y`
+    supported at or above `μ₂ > μ_*` (`0 ≤ a₂ = e^{-t μ₂} < a₁`), so that
+    `a₁ * f ≤ R_vac ≤ a₁ * f + a₂ * (1 - f)`. If a periodic correlator ratio `R_per` satisfies
+    the thermal contamination bound `|R_per - R_vac| ≤ δ_th` (`0 ≤ δ_th`), then:
+    `max 0 ((R_per - δ_th - a₂) / (a₁ - a₂)) ≤ f ∧ f ≤ min 1 ((R_per + δ_th) / a₁)`. -/
+theorem thermal_guarded_vacuum_variance_bracket
+    {f a₁ a₂ R_vac R_per δ_th : ℝ}
+    (hf0 : 0 ≤ f) (hf1 : f ≤ 1)
+    (ha₁ : 0 < a₁) (_ha₂ : 0 ≤ a₂) (hgap : a₂ < a₁)
+    (h_vac_lb : a₁ * f ≤ R_vac)
+    (h_vac_ub : R_vac ≤ a₁ * f + a₂ * (1 - f))
+    (_hδ : 0 ≤ δ_th)
+    (h_th : |R_per - R_vac| ≤ δ_th) :
+    max 0 ((R_per - δ_th - a₂) / (a₁ - a₂)) ≤ f ∧
+      f ≤ min 1 ((R_per + δ_th) / a₁) := by
+  have hR_low : R_per - δ_th ≤ R_vac := by linarith [(abs_le.mp h_th).2]
+  have hR_high : R_vac ≤ R_per + δ_th := by linarith [(abs_le.mp h_th).1]
+  have hden : 0 < a₁ - a₂ := sub_pos.mpr hgap
+  refine ⟨max_le hf0 ?_, le_min hf1 ?_⟩
+  · rw [div_le_iff₀ hden]
+    nlinarith [hR_low, h_vac_ub]
+  · rw [le_div_iff₀ ha₁]
+    nlinarith [h_vac_lb, hR_high]
+
+/-- Exact rational check of the benchmark `a₁ = 1/2, a₂ = 1/8, R_vac = 2/5` (`δ_th = 0`),
+    giving `11 / 15 ≤ f ≤ 4 / 5` (`0.7333... ≤ f ≤ 0.8`), together with Necco–Sommer Eq. (2.6)
+    polynomial values at `β = 5.70, 5.85, 6.00`. -/
+theorem vacuum_bracket_benchmark_and_necco_sommer_poly :
+    ((2 / 5 : ℝ) - 1 / 8) / (1 / 2 - 1 / 8) = 11 / 15 ∧
+    (2 / 5 : ℝ) / (1 / 2) = 4 / 5 ∧
+    (16804 / 10000 : ℝ) + (17331 / 10000) * (-3 / 10) - (7849 / 10000) * (-3 / 10) ^ 2 +
+      (4428 / 10000) * (-3 / 10) ^ 3 = 10778734 / 10000000 ∧
+    (16804 / 10000 : ℝ) + (17331 / 10000) * (-15 / 100) - (7849 / 10000) * (-15 / 100) ^ 2 +
+      (4428 / 10000) * (-15 / 100) ^ 3 = 14012803 / 10000000 ∧
+    (16804 / 10000 : ℝ) + (17331 / 10000) * 0 - (7849 / 10000) * 0 ^ 2 +
+      (4428 / 10000) * 0 ^ 3 = 16804 / 10000 := by
+  norm_num
+
+end MultiSliceCompositionAndPeriodicBounds
+
 end WilsonLoopGramFormGapBridge

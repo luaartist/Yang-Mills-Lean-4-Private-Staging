@@ -1,0 +1,134 @@
+{
+  "qpu_minutes_spent": 0.0,
+  "exact_50digit_math_and_scale_verification": {
+    "max_50digit_cosh_recurrence_residual": "2.000e-59",
+    "synthetic_Nt32_two_mode_meff": {
+      "t_1": 0.37602387,
+      "t_8": 0.26708508,
+      "t_16": 0.25112289
+    },
+    "synthetic_Nt32_cauchy_schwarz_log_convexity": {
+      "t_1_C2_over_CmCp": 0.9765795428,
+      "t_8_C2_over_CmCp": 0.9920024711,
+      "t_16_C2_over_CmCp": 0.9394968379
+    },
+    "vacuum_variance_bracket_0p5_0p125_0p4": {
+      "lower": 0.7333333333,
+      "upper": 0.8,
+      "exact_rational": "[11/15, 4/5]"
+    },
+    "necco_sommer_eq26_vs_table1": {
+      "5.70": {
+        "log_r0_over_a": "1.0778734",
+        "r0_over_a_eq26": 2.938424,
+        "a_fm_if_r0_0p5": 0.17016,
+        "table1_direct": "2.922(9)"
+      },
+      "5.85": {
+        "log_r0_over_a": "1.4012803",
+        "r0_over_a_eq26": 4.060395,
+        "a_fm_if_r0_0p5": 0.12314,
+        "table1_direct": "4.103(12)"
+      },
+      "6.00": {
+        "log_r0_over_a": "1.6804000",
+        "r0_over_a_eq26": 5.367703,
+        "a_fm_if_r0_0p5": 0.09315,
+        "table1_direct": "5.368(33)"
+      }
+    },
+    "noncommuting_projector_r2_check": {
+      "norm_sq_y_minus_P0P1y": "37/4 (9.25)",
+      "norm_sq_y_minus_P0y": "9",
+      "norm_sq_P0_y_minus_P1y": "1/4 (0.25)",
+      "exact_equality": true,
+      "commutator_nonzero_on_0_2": true
+    }
+  },
+  "multivariable_decisions_matrix_runs": {
+    "live_14k_hardened_3slice_in_flight": {
+      "request_id": "46fbb6b4-72bd-4cdb-a785-6f9673c8de45",
+      "yes_no_vector": {
+        "v1_heldout_overlap_win": {
+          "p_yes": 0.8683,
+          "direction": "YES"
+        },
+        "v2_two_step_composition_survives": {
+          "p_yes": 0.0049,
+          "direction": "NO"
+        },
+        "v3_paired_decay_within_tolerance": {
+          "p_yes": 0.8149,
+          "direction": "YES"
+        },
+        "v4_periodic_thermal_contamination_controlled": {
+          "p_yes": 0.9981,
+          "direction": "YES"
+        },
+        "v5_matched_physical_volume_scaling": {
+          "p_yes": 0.094,
+          "direction": "NO"
+        },
+        "v6_lean4_assumptions_explicit_zero_sorry": {
+          "p_yes": 0.9961,
+          "direction": "YES"
+        },
+        "v7_keep_ibm_qpu_minutes_banked": {
+          "p_yes": 0.9977,
+          "direction": "YES"
+        }
+      },
+      "yes_count": "5/7",
+      "claim_tier": "one_step_verified_awaiting_two_step_unblinding",
+      "claim_probabilities": {
+        "earned_two_step_multiscale_low_energy_signal": 0.0029,
+        "one_step_verified_awaiting_two_step_unblinding": 0.9513,
+        "observable_compressor_only_not_spectral": 0.0317,
+        "falsified_under_paired_or_loso_controls": 0.0141
+      },
+      "referee_hardening_score": 2.8832
+    },
+    "calibration_sensitivity_if_gate2_decay_fails": {
+      "request_id": "bfb6c064-cb2f-421e-a669-d07bb7402e95",
+      "yes_no_vector": {
+        "v1_heldout_overlap_win": {
+          "p_yes": 0.8229,
+          "direction": "YES"
+        },
+        "v2_two_step_composition_survives": {
+          "p_yes": 0.5128,
+          "direction": "BORDERLINE"
+        },
+        "v3_paired_decay_within_tolerance": {
+          "p_yes": 0.0038,
+          "direction": "NO"
+        },
+        "v4_periodic_thermal_contamination_controlled": {
+          "p_yes": 0.991,
+          "direction": "YES"
+        },
+        "v5_matched_physical_volume_scaling": {
+          "p_yes": 0.9557,
+          "direction": "YES"
+        },
+        "v6_lean4_assumptions_explicit_zero_sorry": {
+          "p_yes": 0.9884,
+          "direction": "YES"
+        },
+        "v7_keep_ibm_qpu_minutes_banked": {
+          "p_yes": 0.9961,
+          "direction": "YES"
+        }
+      },
+      "yes_count": "5/7",
+      "claim_tier": "observable_compressor_only_not_spectral",
+      "claim_probabilities": {
+        "earned_two_step_multiscale_low_energy_signal": 0.0015,
+        "one_step_verified_awaiting_two_step_unblinding": 0.0012,
+        "observable_compressor_only_not_spectral": 0.9933,
+        "falsified_under_paired_or_loso_controls": 0.0041
+      },
+      "referee_hardening_score": 3.2475
+    }
+  }
+}
