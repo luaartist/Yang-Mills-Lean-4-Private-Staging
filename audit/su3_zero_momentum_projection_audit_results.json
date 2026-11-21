@@ -43,7 +43,167 @@
     "double_torelon_6link_measured": 6.000000000000001,
     "double_torelon_6link_exact_12g2_over_3a": 6.0
   },
+  "L3_vs_L4_volume_scaling_and_CI_artifact_diagnostic": {
+    "N_plaq_L3": 81,
+    "N_plaq_L4": 192,
+    "sqrt_Np_ratio": 1.539600717839002,
+    "volume_scaling_rows": [
+      {
+        "g_squared": 15.0,
+        "L3_81plaq_E0_per_plaq": 0.19994440368259914,
+        "L4_192plaq_E0_per_plaq": 0.19994441226271886,
+        "disordered_haar_ceiling_3_over_g2": 0.2,
+        "L3_global_CI_ritz_gap": 39.974671792426385,
+        "L4_global_CI_ritz_gap": 39.98701079820564,
+        "gap_ratio_L4_over_L3": 1.0003086705963047,
+        "sqrt_volume_plaquette_ratio_sqrt_192_over_81": 1.539600717839002,
+        "interpretation": "O(L^0) volume-independent physical strong-coupling regime"
+      },
+      {
+        "g_squared": 2.0,
+        "L3_81plaq_E0_per_plaq": 1.4806518643692261,
+        "L4_192plaq_E0_per_plaq": 1.484252541548158,
+        "disordered_haar_ceiling_3_over_g2": 1.5,
+        "L3_global_CI_ritz_gap": 7.731539883162457,
+        "L4_global_CI_ritz_gap": 10.461550177787984,
+        "gap_ratio_L4_over_L3": 1.3531004606948833,
+        "sqrt_volume_plaquette_ratio_sqrt_192_over_81": 1.539600717839002,
+        "interpretation": "Global-CI Fock-starvation artifact (~sqrt(N_p)/g^2 Rabi repulsion); requires Coupled-Cluster or 4D Euclidean GEVP"
+      },
+      {
+        "g_squared": 0.8,
+        "L3_81plaq_E0_per_plaq": 3.6531877012567806,
+        "L4_192plaq_E0_per_plaq": 3.687699015287168,
+        "disordered_haar_ceiling_3_over_g2": 3.75,
+        "L3_global_CI_ritz_gap": 10.322990341521752,
+        "L4_global_CI_ritz_gap": 14.734193214400426,
+        "gap_ratio_L4_over_L3": 1.427318318330268,
+        "sqrt_volume_plaquette_ratio_sqrt_192_over_81": 1.539600717839002,
+        "interpretation": "Global-CI Fock-starvation artifact (~sqrt(N_p)/g^2 Rabi repulsion); requires Coupled-Cluster or 4D Euclidean GEVP"
+      }
+    ]
+  },
   "controlled_interacting_su3_runs": [
+    {
+      "operator_provenance": {
+        "lattice": "3x3x3 periodic torus (V=27, 81 links, 81 plaquettes)",
+        "g_squared": 25.0,
+        "beta_H_equiv_6_over_g4": 0.0096,
+        "hamiltonian_convention": "H = (g^2 / (2a)) sum_e E_e^2 + (1 / (2a g^2)) sum_p (6 - 2 Re Tr U_p), a = 1, H_B >= 0",
+        "symmetry_sector": "p=0, O_h A1++ (P=+1, C=+1), (Z_3)^3-center-neutral",
+        "variational_vacuum_E0_total": 9.719027718521225,
+        "variational_vacuum_E0_per_plaq": 0.1199879965249534,
+        "disordered_haar_E0_per_plaq_3_over_g2": 0.12,
+        "projector_construction_note": "Variational basis centers bare-vacuum loop states |psi_a> = O_a|1> via |tilde_psi_a> = |psi_a> - <Omega_ref|psi_a>|Omega_ref>, matching P_char on Plaq_1x1.",
+        "fixed_projector_max_drift_stages_1_to_3": 0.0
+      },
+      "infinite_dim_electric_comparison": {
+        "Lambda_min_Plaq_8g2_over_3a": 66.66666666666667,
+        "Lambda_1_SixLink_4g2_over_a": 100.0,
+        "E_bar_RationalUpperBound_243_over_g2": 9.72,
+        "E0_VariationalRitz_Reference": 9.719027718521225,
+        "ExactResidualSq_Np_over_2a2g4": 0.0648,
+        "Certified_eps_vac_upper": 0.004470120133935092,
+        "CharacterProjector_P_char_RationalFloor": 90.27800180259882,
+        "CharacterProjector_P_char_WithVarE0": 90.27897408407759,
+        "CharacterProjector_M_star": 85.0,
+        "Certifies_P_char_Rational_Unconditionally": true,
+        "OS_DressingFactor_1_plus_NormW2": 1459.0,
+        "OS_eps_sq_upper_1459_eps_vac_sq": 0.029153700083233546,
+        "TrueOSProjector_P_OS_RationalFloor": 87.36462999167664,
+        "TrueOSProjector_M_star": 85.0,
+        "Certifies_P_OS_Rational_Unconditionally": true
+      },
+      "nested_challenge_stages": [
+        {
+          "stage": "Stage1_ExtendedSingleLoops",
+          "retained_gram_rank": 3,
+          "challenge_new_gram_rank": 4,
+          "local2plaq_retained_ritz_A": 66.64840567633206,
+          "local2plaq_remainder_ritz_D": 100.00071573401334,
+          "local2plaq_eta_sampled": 0.06934662197695546,
+          "local2plaq_sampled_form_bound": 62.02656388252869,
+          "joint_ritz_gap": 66.648389530141,
+          "conv_single_retained_ritz_A": 66.64857925204211,
+          "conv_single_remainder_ritz_D": 100.00097228147875,
+          "conv_single_eta_sampled": 0.0012097383950902484,
+          "conv_single_sampled_form_bound": 66.5679519067427,
+          "lowest_named_challenge_channel": "Propeller_6_3D",
+          "lowest_named_challenge_energy": 100.00097228147875
+        },
+        {
+          "stage": "Stage2_NestedPlus2PlaqGlueballs",
+          "retained_gram_rank": 3,
+          "challenge_new_gram_rank": 8,
+          "local2plaq_retained_ritz_A": 66.64840567633206,
+          "local2plaq_remainder_ritz_D": 100.00071573401327,
+          "local2plaq_eta_sampled": 0.06934662200717442,
+          "local2plaq_sampled_form_bound": 62.026563880514644,
+          "joint_ritz_gap": 66.64806124263761,
+          "conv_single_retained_ritz_A": 66.64857925204211,
+          "conv_single_remainder_ritz_D": 100.00097228147875,
+          "conv_single_eta_sampled": 0.0019829989713928396,
+          "conv_single_sampled_form_bound": 66.51641518794051,
+          "lowest_named_challenge_channel": "Propeller_6_3D",
+          "lowest_named_challenge_energy": 100.00097228147875
+        },
+        {
+          "stage": "Stage3_NestedPlusDoubleTorelons",
+          "retained_gram_rank": 3,
+          "challenge_new_gram_rank": 10,
+          "local2plaq_retained_ritz_A": 66.64840567633206,
+          "local2plaq_remainder_ritz_D": 99.99712194558104,
+          "local2plaq_eta_sampled": 0.06934662200717445,
+          "local2plaq_sampled_form_bound": 62.026563880514644,
+          "joint_ritz_gap": 66.64806124263744,
+          "conv_single_retained_ritz_A": 66.64857925204211,
+          "conv_single_remainder_ritz_D": 100.0009722814787,
+          "conv_single_eta_sampled": 0.0019829990874652725,
+          "conv_single_sampled_form_bound": 66.51641518020446,
+          "lowest_named_challenge_channel": "Propeller_6_3D",
+          "lowest_named_challenge_energy": 100.00097228147875
+        }
+      ],
+      "common_ambient_4way_rank3_comparison": {
+        "Flavor15_BesselShell_Rank3": {
+          "retained_rank": 3,
+          "complement_rank": 10,
+          "retained_ritz_A": 66.64836940816483,
+          "remainder_ritz_D": 99.9971579760109,
+          "eta_sampled": 0.1453460127261248,
+          "sampled_form_lower_bound": 56.96129465999024,
+          "common_joint_ritz_gap": 66.64806124263772
+        },
+        "Local2Plaq_HingeSquare_Rank3": {
+          "retained_rank": 3,
+          "complement_rank": 10,
+          "retained_ritz_A": 66.64840567633206,
+          "remainder_ritz_D": 99.9971219455811,
+          "eta_sampled": 0.06934662200717426,
+          "sampled_form_lower_bound": 62.02656388051466,
+          "common_joint_ritz_gap": 66.64806124263747
+        },
+        "Conv_SingleLoop_Rank3": {
+          "retained_rank": 3,
+          "complement_rank": 10,
+          "retained_ritz_A": 66.64857925204211,
+          "remainder_ritz_D": 100.00097228147871,
+          "eta_sampled": 0.001982999087465677,
+          "sampled_form_lower_bound": 66.51641518020443,
+          "common_joint_ritz_gap": 66.64806124263765
+        },
+        "Conv_MultiPlaq_Krylov_Rank3": {
+          "retained_rank": 3,
+          "complement_rank": 10,
+          "retained_ritz_A": 66.64846718860349,
+          "remainder_ritz_D": 99.97787693673739,
+          "eta_sampled": 0.06934656957298727,
+          "sampled_form_lower_bound": 62.026624621776044,
+          "common_joint_ritz_gap": 66.64806124263757
+        }
+      },
+      "honest_decision_vs_M_star": "PROVED_UNCONDITIONALLY_FOR_BOTH_P_OS_AND_P_CHAR (P_OS floor = 87.3646 >= 85.0; P_char floor = 90.2780 >= 85.0)"
+    },
     {
       "operator_provenance": {
         "lattice": "3x3x3 periodic torus (V=27, 81 links, 81 plaquettes)",
@@ -51,85 +211,118 @@
         "beta_H_equiv_6_over_g4": 0.0267,
         "hamiltonian_convention": "H = (g^2 / (2a)) sum_e E_e^2 + (1 / (2a g^2)) sum_p (6 - 2 Re Tr U_p), a = 1, H_B >= 0",
         "symmetry_sector": "p=0, O_h A1++ (P=+1, C=+1), (Z_3)^3-center-neutral",
-        "interacting_vacuum_E0_total": 16.195496612083172,
-        "interacting_vacuum_E0_per_plaq": 0.19994440261831076,
-        "retained_flavor_observables": [
-          "Plaq_1x1",
-          "Flavor_OrthoHinge",
-          "Flavor_LocalRe2",
-          "Flavor_DupCheck (redundant)"
-        ],
-        "same_rank_conventional_observables": [
-          "Plaq_1x1",
-          "Rect_1x2",
-          "Chair_6_Bent"
-        ],
+        "variational_vacuum_E0_total": 16.195496612083172,
+        "variational_vacuum_E0_per_plaq": 0.19994440261831076,
+        "disordered_haar_E0_per_plaq_3_over_g2": 0.2,
+        "projector_construction_note": "Variational basis centers bare-vacuum loop states |psi_a> = O_a|1> via |tilde_psi_a> = |psi_a> - <Omega_ref|psi_a>|Omega_ref>, matching P_char on Plaq_1x1.",
         "fixed_projector_max_drift_stages_1_to_3": 0.0
       },
       "infinite_dim_electric_comparison": {
         "Lambda_min_Plaq_8g2_over_3a": 40.0,
         "Lambda_1_SixLink_4g2_over_a": 60.0,
-        "E_bar_BareVacuum_3Np_over_ag2": 16.2,
+        "E_bar_RationalUpperBound_243_over_g2": 16.2,
+        "E0_VariationalRitz_Reference": 16.195496612083172,
         "ExactResidualSq_Np_over_2a2g4": 0.18,
-        "Certified_eps_upper": 0.017826221374450776,
-        "E0_variational_upper_bound": 16.195496612083172,
-        "Certified_InfDim_RemainderFloor_Rank3Flavor": 43.785436937807376,
-        "Certified_InfDim_RemainderFloor_IfAll6LinkRetained": 51.283053631543694,
-        "Preregistered_M_star": 42.0,
-        "Certifies_M_star_Unconditionally": true,
-        "AnalyticComparisonStatus": "CERTIFIED_UNCONDITIONAL_INFINITE_DIM_FLOOR_ABOVE_M_STAR"
+        "Certified_eps_vac_upper": 0.017826221374450776,
+        "CharacterProjector_P_char_RationalFloor": 43.78093354989055,
+        "CharacterProjector_P_char_WithVarE0": 43.785436937807376,
+        "CharacterProjector_M_star": 42.0,
+        "Certifies_P_char_Rational_Unconditionally": true,
+        "OS_DressingFactor_1_plus_NormW2": 1459.0,
+        "OS_eps_sq_upper_1459_eps_vac_sq": 0.46363251182826065,
+        "TrueOSProjector_P_OS_RationalFloor": 15.982049290304357,
+        "TrueOSProjector_M_star": 15.0,
+        "Certifies_P_OS_Rational_Unconditionally": true
       },
       "nested_challenge_stages": [
         {
           "stage": "Stage1_ExtendedSingleLoops",
           "retained_gram_rank": 3,
           "challenge_new_gram_rank": 4,
-          "flavor_retained_ritz_A": 39.97472149007632,
-          "flavor_remainder_ritz_D": 60.00331922661997,
-          "flavor_eta_sampled": 0.06936030747152222,
-          "flavor_sampled_form_bound": 37.20206251643616,
+          "local2plaq_retained_ritz_A": 39.97472149007632,
+          "local2plaq_remainder_ritz_D": 60.00331922661997,
+          "local2plaq_eta_sampled": 0.06936030747152222,
+          "local2plaq_sampled_form_bound": 37.20206251643616,
           "joint_ritz_gap": 39.97464677997745,
-          "conv_rank3_retained_ritz_A": 39.97552565645462,
-          "conv_rank3_remainder_ritz_D": 60.00450338791685,
-          "conv_rank3_eta_sampled": 0.003361576688262898,
-          "conv_rank3_sampled_form_bound": 39.84114486130683,
-          "lowest_single_omitted_channel": "Propeller_6_3D",
-          "lowest_single_omitted_energy": 60.004503387916884
+          "conv_single_retained_ritz_A": 39.97552565645462,
+          "conv_single_remainder_ritz_D": 60.00450338791685,
+          "conv_single_eta_sampled": 0.003361576688262898,
+          "conv_single_sampled_form_bound": 39.84114486130683,
+          "lowest_named_challenge_channel": "Propeller_6_3D",
+          "lowest_named_challenge_energy": 60.004503387916884
         },
         {
           "stage": "Stage2_NestedPlus2PlaqGlueballs",
           "retained_gram_rank": 3,
           "challenge_new_gram_rank": 8,
-          "flavor_retained_ritz_A": 39.97472149007632,
-          "flavor_remainder_ritz_D": 60.0033192266198,
-          "flavor_eta_sampled": 0.06936030927719238,
-          "flavor_sampled_form_bound": 37.202062444255,
+          "local2plaq_retained_ritz_A": 39.97472149007632,
+          "local2plaq_remainder_ritz_D": 60.0033192266198,
+          "local2plaq_eta_sampled": 0.06936030927719238,
+          "local2plaq_sampled_form_bound": 37.202062444255,
           "joint_ritz_gap": 39.973125911077176,
-          "conv_rank3_retained_ritz_A": 39.97552565645462,
-          "conv_rank3_remainder_ritz_D": 60.0045033879168,
-          "conv_rank3_eta_sampled": 0.005510646628845792,
-          "conv_rank3_sampled_form_bound": 39.75523466075954,
-          "lowest_single_omitted_channel": "Propeller_6_3D",
-          "lowest_single_omitted_energy": 60.004503387916884
+          "conv_single_retained_ritz_A": 39.97552565645462,
+          "conv_single_remainder_ritz_D": 60.0045033879168,
+          "conv_single_eta_sampled": 0.005510646628845792,
+          "conv_single_sampled_form_bound": 39.75523466075954,
+          "lowest_named_challenge_channel": "Propeller_6_3D",
+          "lowest_named_challenge_energy": 60.004503387916884
         },
         {
           "stage": "Stage3_NestedPlusDoubleTorelons",
           "retained_gram_rank": 3,
           "challenge_new_gram_rank": 10,
-          "flavor_retained_ritz_A": 39.97472149007632,
-          "flavor_remainder_ritz_D": 59.99808221919402,
-          "flavor_eta_sampled": 0.06936030927719244,
-          "flavor_sampled_form_bound": 37.202062444255,
+          "local2plaq_retained_ritz_A": 39.97472149007632,
+          "local2plaq_remainder_ritz_D": 59.99808221919402,
+          "local2plaq_eta_sampled": 0.06936030927719244,
+          "local2plaq_sampled_form_bound": 37.202062444255,
           "joint_ritz_gap": 39.97312591107206,
-          "conv_rank3_retained_ritz_A": 39.97552565645462,
-          "conv_rank3_remainder_ritz_D": 60.00450338791667,
-          "conv_rank3_eta_sampled": 0.0055106469661381895,
-          "conv_rank3_sampled_form_bound": 39.7552346472761,
-          "lowest_single_omitted_channel": "DoubleTorelon_Trans1",
-          "lowest_single_omitted_energy": 60.00450338791683
+          "conv_single_retained_ritz_A": 39.97552565645462,
+          "conv_single_remainder_ritz_D": 60.00450338791667,
+          "conv_single_eta_sampled": 0.0055106469661381895,
+          "conv_single_sampled_form_bound": 39.7552346472761,
+          "lowest_named_challenge_channel": "DoubleTorelon_Trans1",
+          "lowest_named_challenge_energy": 60.00450338791683
         }
       ],
-      "honest_decision_vs_M_star": "PROVED_UNCONDITIONALLY_ABOVE_M_STAR (43.7854 >= 42.0)"
+      "common_ambient_4way_rank3_comparison": {
+        "Flavor15_BesselShell_Rank3": {
+          "retained_rank": 3,
+          "complement_rank": 10,
+          "retained_ritz_A": 39.97455385602871,
+          "remainder_ritz_D": 59.998131567570695,
+          "eta_sampled": 0.14509479500887615,
+          "sampled_form_lower_bound": 34.17445415871695,
+          "common_joint_ritz_gap": 39.97312591107217
+        },
+        "Local2Plaq_HingeSquare_Rank3": {
+          "retained_rank": 3,
+          "complement_rank": 10,
+          "retained_ritz_A": 39.97472149007631,
+          "remainder_ritz_D": 59.99808221919394,
+          "eta_sampled": 0.06936030927719242,
+          "sampled_form_lower_bound": 37.20206244425499,
+          "common_joint_ritz_gap": 39.97312591107217
+        },
+        "Conv_SingleLoop_Rank3": {
+          "retained_rank": 3,
+          "complement_rank": 10,
+          "retained_ritz_A": 39.97552565645462,
+          "remainder_ritz_D": 60.00450338791681,
+          "eta_sampled": 0.005510646966138411,
+          "sampled_form_lower_bound": 39.75523464727609,
+          "common_joint_ritz_gap": 39.973125911072145
+        },
+        "Conv_MultiPlaq_Krylov_Rank3": {
+          "retained_rank": 3,
+          "complement_rank": 10,
+          "retained_ritz_A": 39.97500629822153,
+          "remainder_ritz_D": 59.96600718769102,
+          "eta_sampled": 0.06935990340557185,
+          "sampled_form_lower_bound": 37.202343722739755,
+          "common_joint_ritz_gap": 39.973125911072145
+        }
+      },
+      "honest_decision_vs_M_star": "PROVED_UNCONDITIONALLY_FOR_BOTH_P_OS_AND_P_CHAR (P_OS floor = 15.9820 >= 15.0; P_char floor = 43.7809 >= 42.0)"
     },
     {
       "operator_provenance": {
@@ -138,85 +331,118 @@
         "beta_H_equiv_6_over_g4": 0.06,
         "hamiltonian_convention": "H = (g^2 / (2a)) sum_e E_e^2 + (1 / (2a g^2)) sum_p (6 - 2 Re Tr U_p), a = 1, H_B >= 0",
         "symmetry_sector": "p=0, O_h A1++ (P=+1, C=+1), (Z_3)^3-center-neutral",
-        "interacting_vacuum_E0_total": 24.284790225120524,
-        "interacting_vacuum_E0_per_plaq": 0.29981222500148796,
-        "retained_flavor_observables": [
-          "Plaq_1x1",
-          "Flavor_OrthoHinge",
-          "Flavor_LocalRe2",
-          "Flavor_DupCheck (redundant)"
-        ],
-        "same_rank_conventional_observables": [
-          "Plaq_1x1",
-          "Rect_1x2",
-          "Chair_6_Bent"
-        ],
+        "variational_vacuum_E0_total": 24.284790225120524,
+        "variational_vacuum_E0_per_plaq": 0.29981222500148796,
+        "disordered_haar_E0_per_plaq_3_over_g2": 0.3,
+        "projector_construction_note": "Variational basis centers bare-vacuum loop states |psi_a> = O_a|1> via |tilde_psi_a> = |psi_a> - <Omega_ref|psi_a>|Omega_ref>, matching P_char on Plaq_1x1.",
         "fixed_projector_max_drift_stages_1_to_3": 0.0
       },
       "infinite_dim_electric_comparison": {
         "Lambda_min_Plaq_8g2_over_3a": 26.666666666666668,
         "Lambda_1_SixLink_4g2_over_a": 40.0,
-        "E_bar_BareVacuum_3Np_over_ag2": 24.3,
+        "E_bar_RationalUpperBound_243_over_g2": 24.3,
+        "E0_VariationalRitz_Reference": 24.284790225120524,
         "ExactResidualSq_Np_over_2a2g4": 0.405,
-        "Certified_eps_upper": 0.26889976185967296,
-        "E0_variational_upper_bound": 24.284790225120524,
-        "Certified_InfDim_RemainderFloor_Rank3Flavor": 12.822926497751922,
-        "Certified_InfDim_RemainderFloor_IfAll6LinkRetained": 17.46139108811098,
-        "Preregistered_M_star": 12.0,
-        "Certifies_M_star_Unconditionally": true,
-        "AnalyticComparisonStatus": "CERTIFIED_UNCONDITIONAL_INFINITE_DIM_FLOOR_ABOVE_M_STAR"
+        "Certified_eps_vac_upper": 0.26889976185967296,
+        "CharacterProjector_P_char_RationalFloor": 12.807716722872446,
+        "CharacterProjector_P_char_WithVarE0": 12.822926497751922,
+        "CharacterProjector_M_star": 12.0,
+        "Certifies_P_char_Rational_Unconditionally": true,
+        "OS_DressingFactor_1_plus_NormW2": 1459.0,
+        "OS_eps_sq_upper_1459_eps_vac_sq": 105.49603253322749,
+        "TrueOSProjector_P_OS_RationalFloor": -24.3,
+        "TrueOSProjector_M_star": null,
+        "Certifies_P_OS_Rational_Unconditionally": false
       },
       "nested_challenge_stages": [
         {
           "stage": "Stage1_ExtendedSingleLoops",
           "retained_gram_rank": 3,
           "challenge_new_gram_rank": 4,
-          "flavor_retained_ritz_A": 26.643872806859147,
-          "flavor_remainder_ritz_D": 40.011245653281925,
-          "flavor_eta_sampled": 0.06937783750329285,
-          "flavor_sampled_form_bound": 24.79537852880647,
+          "local2plaq_retained_ritz_A": 26.643872806859147,
+          "local2plaq_remainder_ritz_D": 40.011245653281925,
+          "local2plaq_eta_sampled": 0.06937783750329285,
+          "local2plaq_sampled_form_bound": 24.79537852880647,
           "joint_ritz_gap": 26.64362080307319,
-          "conv_rank3_retained_ritz_A": 26.646590065891694,
-          "conv_rank3_remainder_ritz_D": 40.01520977487934,
-          "conv_rank3_eta_sampled": 0.007564874931963811,
-          "conv_rank3_sampled_form_bound": 26.445011944679916,
-          "lowest_single_omitted_channel": "Propeller_6_3D",
-          "lowest_single_omitted_energy": 40.01520977488689
+          "conv_single_retained_ritz_A": 26.646590065891694,
+          "conv_single_remainder_ritz_D": 40.01520977487934,
+          "conv_single_eta_sampled": 0.007564874931963811,
+          "conv_single_sampled_form_bound": 26.445011944679916,
+          "lowest_named_challenge_channel": "Propeller_6_3D",
+          "lowest_named_challenge_energy": 40.01520977488689
         },
         {
           "stage": "Stage2_NestedPlus2PlaqGlueballs",
           "retained_gram_rank": 3,
           "challenge_new_gram_rank": 8,
-          "flavor_retained_ritz_A": 26.643872806859147,
-          "flavor_remainder_ritz_D": 40.01124565326921,
-          "flavor_eta_sampled": 0.0693778845581056,
-          "flavor_sampled_form_bound": 24.795377275084025,
+          "local2plaq_retained_ritz_A": 26.643872806859147,
+          "local2plaq_remainder_ritz_D": 40.01124565326921,
+          "local2plaq_eta_sampled": 0.0693778845581056,
+          "local2plaq_sampled_form_bound": 24.795377275084025,
           "joint_ritz_gap": 26.63847986537161,
-          "conv_rank3_retained_ritz_A": 26.646590065891694,
-          "conv_rank3_remainder_ritz_D": 40.015209774879374,
-          "conv_rank3_eta_sampled": 0.012405056334028795,
-          "conv_rank3_sampled_form_bound": 26.316037615014537,
-          "lowest_single_omitted_channel": "Propeller_6_3D",
-          "lowest_single_omitted_energy": 40.01520977488689
+          "conv_single_retained_ritz_A": 26.646590065891694,
+          "conv_single_remainder_ritz_D": 40.015209774879374,
+          "conv_single_eta_sampled": 0.012405056334028795,
+          "conv_single_sampled_form_bound": 26.316037615014537,
+          "lowest_named_challenge_channel": "Propeller_6_3D",
+          "lowest_named_challenge_energy": 40.01520977488689
         },
         {
           "stage": "Stage3_NestedPlusDoubleTorelons",
           "retained_gram_rank": 3,
           "challenge_new_gram_rank": 10,
-          "flavor_retained_ritz_A": 26.643872806859147,
-          "flavor_remainder_ritz_D": 40.00556674676881,
-          "flavor_eta_sampled": 0.06937788455810572,
-          "flavor_sampled_form_bound": 24.79537727508402,
+          "local2plaq_retained_ritz_A": 26.643872806859147,
+          "local2plaq_remainder_ritz_D": 40.00556674676881,
+          "local2plaq_eta_sampled": 0.06937788455810572,
+          "local2plaq_sampled_form_bound": 24.79537727508402,
           "joint_ritz_gap": 26.638479865285085,
-          "conv_rank3_retained_ritz_A": 26.646590065891694,
-          "conv_rank3_remainder_ritz_D": 40.01520977487933,
-          "conv_rank3_eta_sampled": 0.012405057160642935,
-          "conv_rank3_sampled_form_bound": 26.31603759298809,
-          "lowest_single_omitted_channel": "DoubleTorelon_TransDiag",
-          "lowest_single_omitted_energy": 40.01520977487947
+          "conv_single_retained_ritz_A": 26.646590065891694,
+          "conv_single_remainder_ritz_D": 40.01520977487933,
+          "conv_single_eta_sampled": 0.012405057160642935,
+          "conv_single_sampled_form_bound": 26.31603759298809,
+          "lowest_named_challenge_channel": "DoubleTorelon_TransDiag",
+          "lowest_named_challenge_energy": 40.01520977487947
         }
       ],
-      "honest_decision_vs_M_star": "PROVED_UNCONDITIONALLY_ABOVE_M_STAR (12.8229 >= 12.0)"
+      "common_ambient_4way_rank3_comparison": {
+        "Flavor15_BesselShell_Rank3": {
+          "retained_rank": 3,
+          "complement_rank": 10,
+          "retained_ritz_A": 26.643309896770393,
+          "remainder_ritz_D": 40.00561212351136,
+          "eta_sampled": 0.14461118808153592,
+          "sampled_form_lower_bound": 22.79038919817388,
+          "common_joint_ritz_gap": 26.638479865285166
+        },
+        "Local2Plaq_HingeSquare_Rank3": {
+          "retained_rank": 3,
+          "complement_rank": 10,
+          "retained_ritz_A": 26.643872806859147,
+          "remainder_ritz_D": 40.00556674676882,
+          "eta_sampled": 0.06937788455810556,
+          "sampled_form_lower_bound": 24.795377275084025,
+          "common_joint_ritz_gap": 26.63847986528508
+        },
+        "Conv_SingleLoop_Rank3": {
+          "retained_rank": 3,
+          "complement_rank": 10,
+          "retained_ritz_A": 26.646590065891694,
+          "remainder_ritz_D": 40.0152097748793,
+          "eta_sampled": 0.012405057160643381,
+          "sampled_form_lower_bound": 26.316037592988078,
+          "common_joint_ritz_gap": 26.638479865285166
+        },
+        "Conv_MultiPlaq_Krylov_Rank3": {
+          "retained_rank": 3,
+          "complement_rank": 10,
+          "retained_ritz_A": 26.64483333142901,
+          "remainder_ritz_D": 39.95745382483214,
+          "eta_sampled": 0.06937580343348149,
+          "sampled_form_lower_bound": 24.796326611709915,
+          "common_joint_ritz_gap": 26.638479865285163
+        }
+      },
+      "honest_decision_vs_M_star": "PROVED_UNCONDITIONALLY_FOR_P_CHAR_RATIONAL (P_char floor = 12.8077 >= 12.0)"
     },
     {
       "operator_provenance": {
@@ -225,85 +451,132 @@
         "beta_H_equiv_6_over_g4": 1.5,
         "hamiltonian_convention": "H = (g^2 / (2a)) sum_e E_e^2 + (1 / (2a g^2)) sum_p (6 - 2 Re Tr U_p), a = 1, H_B >= 0",
         "symmetry_sector": "p=0, O_h A1++ (P=+1, C=+1), (Z_3)^3-center-neutral",
-        "interacting_vacuum_E0_total": 119.87428812483004,
-        "interacting_vacuum_E0_per_plaq": 1.479929483022593,
-        "retained_flavor_observables": [
-          "Plaq_1x1",
-          "Flavor_OrthoHinge",
-          "Flavor_LocalRe2",
-          "Flavor_DupCheck (redundant)"
-        ],
-        "same_rank_conventional_observables": [
-          "Plaq_1x1",
-          "Rect_1x2",
-          "Chair_6_Bent"
-        ],
+        "variational_vacuum_E0_total": 119.87428812483004,
+        "variational_vacuum_E0_per_plaq": 1.479929483022593,
+        "disordered_haar_E0_per_plaq_3_over_g2": 1.5,
+        "projector_construction_note": "Variational basis centers bare-vacuum loop states |psi_a> = O_a|1> via |tilde_psi_a> = |psi_a> - <Omega_ref|psi_a>|Omega_ref>, matching P_char on Plaq_1x1.",
         "fixed_projector_max_drift_stages_1_to_3": 0.0
       },
       "infinite_dim_electric_comparison": {
         "Lambda_min_Plaq_8g2_over_3a": 5.333333333333333,
         "Lambda_1_SixLink_4g2_over_a": 8.0,
-        "E_bar_BareVacuum_3Np_over_ag2": 121.5,
+        "E_bar_RationalUpperBound_243_over_g2": 121.5,
+        "E0_VariationalRitz_Reference": 119.87428812483004,
         "ExactResidualSq_Np_over_2a2g4": 10.125,
-        "Certified_eps_upper": null,
-        "E0_variational_upper_bound": 119.87428812483004,
-        "Certified_InfDim_RemainderFloor_Rank3Flavor": -111.87428812483004,
-        "Certified_InfDim_RemainderFloor_IfAll6LinkRetained": -110.87428812483004,
-        "Preregistered_M_star": 9.5,
-        "Certifies_M_star_Unconditionally": false,
-        "AnalyticComparisonStatus": "EXTENSIVE_VACUUM_SUBTRACTION_EATS_NAIVE_HB_NONNEG_BOUND"
+        "Certified_eps_vac_upper": null,
+        "CharacterProjector_P_char_RationalFloor": -113.5,
+        "CharacterProjector_P_char_WithVarE0": -111.87428812483004,
+        "CharacterProjector_M_star": 9.5,
+        "Certifies_P_char_Rational_Unconditionally": false,
+        "OS_DressingFactor_1_plus_NormW2": 1459.0,
+        "OS_eps_sq_upper_1459_eps_vac_sq": null,
+        "TrueOSProjector_P_OS_RationalFloor": -121.5,
+        "TrueOSProjector_M_star": null,
+        "Certifies_P_OS_Rational_Unconditionally": false
       },
       "nested_challenge_stages": [
         {
           "stage": "Stage1_ExtendedSingleLoops",
           "retained_gram_rank": 3,
           "challenge_new_gram_rank": 4,
-          "flavor_retained_ritz_A": 7.882872370324781,
-          "flavor_remainder_ritz_D": 9.424427800828653,
-          "flavor_eta_sampled": 0.0621115694695791,
-          "flavor_sampled_form_bound": 7.393254795475528,
+          "local2plaq_retained_ritz_A": 7.882872370324781,
+          "local2plaq_remainder_ritz_D": 9.424427800828653,
+          "local2plaq_eta_sampled": 0.0621115694695791,
+          "local2plaq_sampled_form_bound": 7.393254795475528,
           "joint_ritz_gap": 7.841624064285361,
-          "conv_rank3_retained_ritz_A": 8.334343265444405,
-          "conv_rank3_remainder_ritz_D": 9.625709427241416,
-          "conv_rank3_eta_sampled": 0.14589278150871804,
-          "conv_rank3_sampled_form_bound": 7.118422744400268,
-          "lowest_single_omitted_channel": "Propeller_6_3D",
-          "lowest_single_omitted_energy": 9.625822030986532
+          "conv_single_retained_ritz_A": 8.334343265444405,
+          "conv_single_remainder_ritz_D": 9.625709427241416,
+          "conv_single_eta_sampled": 0.14589278150871804,
+          "conv_single_sampled_form_bound": 7.118422744400268,
+          "lowest_named_challenge_channel": "Propeller_6_3D",
+          "lowest_named_challenge_energy": 9.625822030986532
         },
         {
           "stage": "Stage2_NestedPlus2PlaqGlueballs",
           "retained_gram_rank": 3,
           "challenge_new_gram_rank": 8,
-          "flavor_retained_ritz_A": 7.882872370324781,
-          "flavor_remainder_ritz_D": 9.424345964994684,
-          "flavor_eta_sampled": 0.192453015729202,
-          "flavor_sampled_form_bound": 6.365789810047374,
+          "local2plaq_retained_ritz_A": 7.882872370324781,
+          "local2plaq_remainder_ritz_D": 9.424345964994684,
+          "local2plaq_eta_sampled": 0.192453015729202,
+          "local2plaq_sampled_form_bound": 6.365789810047374,
           "joint_ritz_gap": 7.246226541802194,
-          "conv_rank3_retained_ritz_A": 8.334343265444405,
-          "conv_rank3_remainder_ritz_D": 9.625709335791765,
-          "conv_rank3_eta_sampled": 0.22736873259249932,
-          "conv_rank3_sampled_form_bound": 6.439374200189478,
-          "lowest_single_omitted_channel": "Propeller_6_3D",
-          "lowest_single_omitted_energy": 9.625822030986532
+          "conv_single_retained_ritz_A": 8.334343265444405,
+          "conv_single_remainder_ritz_D": 9.625709335791765,
+          "conv_single_eta_sampled": 0.22736873259249932,
+          "conv_single_sampled_form_bound": 6.439374200189478,
+          "lowest_named_challenge_channel": "Propeller_6_3D",
+          "lowest_named_challenge_energy": 9.625822030986532
         },
         {
           "stage": "Stage3_NestedPlusDoubleTorelons",
           "retained_gram_rank": 3,
           "challenge_new_gram_rank": 10,
-          "flavor_retained_ritz_A": 7.882872370324781,
-          "flavor_remainder_ritz_D": 9.424334964781389,
-          "flavor_eta_sampled": 0.19245338315992822,
-          "flavor_sampled_form_bound": 6.365786913637855,
+          "local2plaq_retained_ritz_A": 7.882872370324781,
+          "local2plaq_remainder_ritz_D": 9.424334964781389,
+          "local2plaq_eta_sampled": 0.19245338315992822,
+          "local2plaq_sampled_form_bound": 6.365786913637855,
           "joint_ritz_gap": 7.246218751978745,
-          "conv_rank3_retained_ritz_A": 8.334343265444405,
-          "conv_rank3_remainder_ritz_D": 9.625709300584266,
-          "conv_rank3_eta_sampled": 0.22736886303595533,
-          "conv_rank3_sampled_form_bound": 6.439373113028939,
-          "lowest_single_omitted_channel": "DoubleTorelon_TransDiag",
-          "lowest_single_omitted_energy": 9.625711875169944
+          "conv_single_retained_ritz_A": 8.334343265444405,
+          "conv_single_remainder_ritz_D": 9.625709300584266,
+          "conv_single_eta_sampled": 0.22736886303595533,
+          "conv_single_sampled_form_bound": 6.439373113028939,
+          "lowest_named_challenge_channel": "DoubleTorelon_TransDiag",
+          "lowest_named_challenge_energy": 9.625711875169944
         }
       ],
-      "honest_decision_vs_M_star": "COUNTEREXAMPLE_EXHIBITED_BELOW_M_STAR (lambda_min(D) = 9.4243 < 9.5; lowest single omitted = DoubleTorelon_TransDiag at 9.6257)"
+      "common_ambient_4way_rank3_comparison": {
+        "Flavor15_BesselShell_Rank3": {
+          "retained_rank": 3,
+          "complement_rank": 10,
+          "retained_ritz_A": 8.149046719067774,
+          "remainder_ritz_D": 9.584603117021121,
+          "eta_sampled": 0.21675150799780377,
+          "sampled_form_lower_bound": 6.382728553965279,
+          "common_joint_ritz_gap": 7.246218751978678
+        },
+        "Local2Plaq_HingeSquare_Rank3": {
+          "retained_rank": 3,
+          "complement_rank": 10,
+          "retained_ritz_A": 7.882872370324781,
+          "remainder_ritz_D": 9.424334964781394,
+          "eta_sampled": 0.19245338315992738,
+          "sampled_form_lower_bound": 6.365786913637861,
+          "common_joint_ritz_gap": 7.246218751978749
+        },
+        "Conv_SingleLoop_Rank3": {
+          "retained_rank": 3,
+          "complement_rank": 10,
+          "retained_ritz_A": 8.334343265444405,
+          "remainder_ritz_D": 9.625709300584283,
+          "eta_sampled": 0.22736886303595438,
+          "sampled_form_lower_bound": 6.439373113028947,
+          "common_joint_ritz_gap": 7.246218751978695
+        },
+        "Conv_MultiPlaq_Krylov_Rank3": {
+          "retained_rank": 3,
+          "complement_rank": 10,
+          "retained_ritz_A": 8.069400090362306,
+          "remainder_ritz_D": 9.332366647103406,
+          "eta_sampled": 0.19983686826533015,
+          "sampled_form_lower_bound": 6.4568364475243305,
+          "common_joint_ritz_gap": 7.246218751978717
+        }
+      },
+      "honest_decision_vs_M_star": "CANDIDATE_VARIATIONAL_COUNTEREXAMPLE_BELOW_M_STAR (collective remainder Ritz = 9.4243 < 9.5 in frozen variational space; requires exact-vacuum error budget of margin 0.0757 before claiming exact-space refutation)",
+      "candidate_collective_remainder_eigenvector": {
+        "Plaq_1x1": 0.200734,
+        "Flavor_OrthoHinge": -0.899001,
+        "Flavor_LocalRe2": 0.035041,
+        "Flavor_DupCheck": -0.129187,
+        "Rect_1x2": -0.100679,
+        "Chair_6_Bent": 2.942193,
+        "Propeller_6_3D": 2.295348,
+        "TwoPlaq_LocalIm2": 0.003197,
+        "TwoPlaq_CoplanarAdj": -0.017742,
+        "TwoPlaq_SepTrans1": -0.006449,
+        "TwoPlaq_SepDiag": -0.025797,
+        "DoubleTorelon_Trans1": -0.015158
+      }
     },
     {
       "operator_provenance": {
@@ -312,85 +585,118 @@
         "beta_H_equiv_6_over_g4": 4.1667,
         "hamiltonian_convention": "H = (g^2 / (2a)) sum_e E_e^2 + (1 / (2a g^2)) sum_p (6 - 2 Re Tr U_p), a = 1, H_B >= 0",
         "symmetry_sector": "p=0, O_h A1++ (P=+1, C=+1), (Z_3)^3-center-neutral",
-        "interacting_vacuum_E0_total": 197.78552449519867,
-        "interacting_vacuum_E0_per_plaq": 2.4417965987061563,
-        "retained_flavor_observables": [
-          "Plaq_1x1",
-          "Flavor_OrthoHinge",
-          "Flavor_LocalRe2",
-          "Flavor_DupCheck (redundant)"
-        ],
-        "same_rank_conventional_observables": [
-          "Plaq_1x1",
-          "Rect_1x2",
-          "Chair_6_Bent"
-        ],
+        "variational_vacuum_E0_total": 197.78552449519867,
+        "variational_vacuum_E0_per_plaq": 2.4417965987061563,
+        "disordered_haar_E0_per_plaq_3_over_g2": 2.5,
+        "projector_construction_note": "Variational basis centers bare-vacuum loop states |psi_a> = O_a|1> via |tilde_psi_a> = |psi_a> - <Omega_ref|psi_a>|Omega_ref>, matching P_char on Plaq_1x1.",
         "fixed_projector_max_drift_stages_1_to_3": 0.0
       },
       "infinite_dim_electric_comparison": {
         "Lambda_min_Plaq_8g2_over_3a": 3.1999999999999997,
         "Lambda_1_SixLink_4g2_over_a": 4.8,
-        "E_bar_BareVacuum_3Np_over_ag2": 202.5,
+        "E_bar_RationalUpperBound_243_over_g2": 202.5,
+        "E0_VariationalRitz_Reference": 197.78552449519867,
         "ExactResidualSq_Np_over_2a2g4": 28.125,
-        "Certified_eps_upper": null,
-        "E0_variational_upper_bound": 197.78552449519867,
-        "Certified_InfDim_RemainderFloor_Rank3Flavor": -192.98552449519866,
-        "Certified_InfDim_RemainderFloor_IfAll6LinkRetained": -192.38552449519867,
-        "Preregistered_M_star": 9.0,
-        "Certifies_M_star_Unconditionally": false,
-        "AnalyticComparisonStatus": "EXTENSIVE_VACUUM_SUBTRACTION_EATS_NAIVE_HB_NONNEG_BOUND"
+        "Certified_eps_vac_upper": null,
+        "CharacterProjector_P_char_RationalFloor": -197.7,
+        "CharacterProjector_P_char_WithVarE0": -192.98552449519866,
+        "CharacterProjector_M_star": 9.0,
+        "Certifies_P_char_Rational_Unconditionally": false,
+        "OS_DressingFactor_1_plus_NormW2": 1459.0,
+        "OS_eps_sq_upper_1459_eps_vac_sq": null,
+        "TrueOSProjector_P_OS_RationalFloor": -202.5,
+        "TrueOSProjector_M_star": null,
+        "Certifies_P_OS_Rational_Unconditionally": false
       },
       "nested_challenge_stages": [
         {
           "stage": "Stage1_ExtendedSingleLoops",
           "retained_gram_rank": 3,
           "challenge_new_gram_rank": 4,
-          "flavor_retained_ritz_A": 8.510569195867918,
-          "flavor_remainder_ritz_D": 9.113862677503255,
-          "flavor_eta_sampled": 0.04136182883115979,
-          "flavor_sampled_form_bound": 8.158556489532687,
+          "local2plaq_retained_ritz_A": 8.510569195867918,
+          "local2plaq_remainder_ritz_D": 9.113862677503255,
+          "local2plaq_eta_sampled": 0.04136182883115979,
+          "local2plaq_sampled_form_bound": 8.158556489532687,
           "joint_ritz_gap": 8.449050823995625,
-          "conv_rank3_retained_ritz_A": 9.465207607450298,
-          "conv_rank3_remainder_ritz_D": 9.514406538277163,
-          "conv_rank3_eta_sampled": 0.21279614736066998,
-          "conv_rank3_sampled_form_bound": 7.45104789461597,
-          "lowest_single_omitted_channel": "Propeller_6_3D",
-          "lowest_single_omitted_energy": 9.514842532603648
+          "conv_single_retained_ritz_A": 9.465207607450298,
+          "conv_single_remainder_ritz_D": 9.514406538277163,
+          "conv_single_eta_sampled": 0.21279614736066998,
+          "conv_single_sampled_form_bound": 7.45104789461597,
+          "lowest_named_challenge_channel": "Propeller_6_3D",
+          "lowest_named_challenge_energy": 9.514842532603648
         },
         {
           "stage": "Stage2_NestedPlus2PlaqGlueballs",
           "retained_gram_rank": 3,
           "challenge_new_gram_rank": 8,
-          "flavor_retained_ritz_A": 8.510569195867918,
-          "flavor_remainder_ritz_D": 9.11382879953243,
-          "flavor_eta_sampled": 0.12221522477828695,
-          "flavor_sampled_form_bound": 7.470448068603756,
+          "local2plaq_retained_ritz_A": 8.510569195867918,
+          "local2plaq_remainder_ritz_D": 9.11382879953243,
+          "local2plaq_eta_sampled": 0.12221522477828695,
+          "local2plaq_sampled_form_bound": 7.470448068603756,
           "joint_ritz_gap": 8.144701927823913,
-          "conv_rank3_retained_ritz_A": 9.465207607450298,
-          "conv_rank3_remainder_ritz_D": 9.514368536666934,
-          "conv_rank3_eta_sampled": 0.23819502109540167,
-          "conv_rank3_sampled_form_bound": 7.210642281721317,
-          "lowest_single_omitted_channel": "Propeller_6_3D",
-          "lowest_single_omitted_energy": 9.514842532603648
+          "conv_single_retained_ritz_A": 9.465207607450298,
+          "conv_single_remainder_ritz_D": 9.514368536666934,
+          "conv_single_eta_sampled": 0.23819502109540167,
+          "conv_single_sampled_form_bound": 7.210642281721317,
+          "lowest_named_challenge_channel": "Propeller_6_3D",
+          "lowest_named_challenge_energy": 9.514842532603648
         },
         {
           "stage": "Stage3_NestedPlusDoubleTorelons",
           "retained_gram_rank": 3,
           "challenge_new_gram_rank": 10,
-          "flavor_retained_ritz_A": 8.510569195867918,
-          "flavor_remainder_ritz_D": 9.113823530423154,
-          "flavor_eta_sampled": 0.12221815509188728,
-          "flavor_sampled_form_bound": 7.470423129967094,
+          "local2plaq_retained_ritz_A": 8.510569195867918,
+          "local2plaq_remainder_ritz_D": 9.113823530423154,
+          "local2plaq_eta_sampled": 0.12221815509188728,
+          "local2plaq_sampled_form_bound": 7.470423129967094,
           "joint_ritz_gap": 8.144583718208228,
-          "conv_rank3_retained_ritz_A": 9.465207607450298,
-          "conv_rank3_remainder_ritz_D": 9.514367058586307,
-          "conv_rank3_eta_sampled": 0.2381959656837702,
-          "conv_rank3_sampled_form_bound": 7.2106333409963055,
-          "lowest_single_omitted_channel": "DoubleTorelon_TransDiag",
-          "lowest_single_omitted_energy": 9.51447550480133
+          "conv_single_retained_ritz_A": 9.465207607450298,
+          "conv_single_remainder_ritz_D": 9.514367058586307,
+          "conv_single_eta_sampled": 0.2381959656837702,
+          "conv_single_sampled_form_bound": 7.2106333409963055,
+          "lowest_named_challenge_channel": "DoubleTorelon_TransDiag",
+          "lowest_named_challenge_energy": 9.51447550480133
         }
       ],
-      "honest_decision_vs_M_star": "SURVIVED_SAMPLED_CHALLENGE_UNPROVED_ANALYTICALLY (lambda_min(D) = 9.1138 >= 9.0, but naive H_B >= 0 electric bound is -192.99)"
+      "common_ambient_4way_rank3_comparison": {
+        "Flavor15_BesselShell_Rank3": {
+          "retained_rank": 3,
+          "complement_rank": 10,
+          "retained_ritz_A": 8.967372533108158,
+          "remainder_ritz_D": 9.282190281355968,
+          "eta_sampled": 0.1704435491806904,
+          "sampled_form_lower_bound": 7.4389417317397655,
+          "common_joint_ritz_gap": 8.144583718207837
+        },
+        "Local2Plaq_HingeSquare_Rank3": {
+          "retained_rank": 3,
+          "complement_rank": 10,
+          "retained_ritz_A": 8.510569195867918,
+          "remainder_ritz_D": 9.113823530423167,
+          "eta_sampled": 0.12221815509188758,
+          "sampled_form_lower_bound": 7.470423129967092,
+          "common_joint_ritz_gap": 8.144583718208233
+        },
+        "Conv_SingleLoop_Rank3": {
+          "retained_rank": 3,
+          "complement_rank": 10,
+          "retained_ritz_A": 9.465207607450298,
+          "remainder_ritz_D": 9.514367058586304,
+          "eta_sampled": 0.2381959656837642,
+          "sampled_form_lower_bound": 7.210633340996362,
+          "common_joint_ritz_gap": 8.144583718208017
+        },
+        "Conv_MultiPlaq_Krylov_Rank3": {
+          "retained_rank": 3,
+          "complement_rank": 10,
+          "retained_ritz_A": 9.602922937467827,
+          "remainder_ritz_D": 8.995999452937014,
+          "eta_sampled": 0.21232164604859236,
+          "sampled_form_lower_bound": 7.085954041237191,
+          "common_joint_ritz_gap": 8.144583718208033
+        }
+      },
+      "honest_decision_vs_M_star": "SURVIVED_SAMPLED_CHALLENGE_UNPROVED_ANALYTICALLY (sampled remainder Ritz = 9.1138 >= 9.0; finite-matrix diagnostic only at weak coupling)"
     },
     {
       "operator_provenance": {
@@ -399,85 +705,118 @@
         "beta_H_equiv_6_over_g4": 9.375,
         "hamiltonian_convention": "H = (g^2 / (2a)) sum_e E_e^2 + (1 / (2a g^2)) sum_p (6 - 2 Re Tr U_p), a = 1, H_B >= 0",
         "symmetry_sector": "p=0, O_h A1++ (P=+1, C=+1), (Z_3)^3-center-neutral",
-        "interacting_vacuum_E0_total": 295.0061960548398,
-        "interacting_vacuum_E0_per_plaq": 3.6420518031461704,
-        "retained_flavor_observables": [
-          "Plaq_1x1",
-          "Flavor_OrthoHinge",
-          "Flavor_LocalRe2",
-          "Flavor_DupCheck (redundant)"
-        ],
-        "same_rank_conventional_observables": [
-          "Plaq_1x1",
-          "Rect_1x2",
-          "Chair_6_Bent"
-        ],
+        "variational_vacuum_E0_total": 295.0061960548398,
+        "variational_vacuum_E0_per_plaq": 3.6420518031461704,
+        "disordered_haar_E0_per_plaq_3_over_g2": 3.75,
+        "projector_construction_note": "Variational basis centers bare-vacuum loop states |psi_a> = O_a|1> via |tilde_psi_a> = |psi_a> - <Omega_ref|psi_a>|Omega_ref>, matching P_char on Plaq_1x1.",
         "fixed_projector_max_drift_stages_1_to_3": 0.0
       },
       "infinite_dim_electric_comparison": {
         "Lambda_min_Plaq_8g2_over_3a": 2.1333333333333333,
         "Lambda_1_SixLink_4g2_over_a": 3.2,
-        "E_bar_BareVacuum_3Np_over_ag2": 303.75,
+        "E_bar_RationalUpperBound_243_over_g2": 303.75,
+        "E0_VariationalRitz_Reference": 295.0061960548398,
         "ExactResidualSq_Np_over_2a2g4": 63.281249999999986,
-        "Certified_eps_upper": null,
-        "E0_variational_upper_bound": 295.0061960548398,
-        "Certified_InfDim_RemainderFloor_Rank3Flavor": -291.8061960548398,
-        "Certified_InfDim_RemainderFloor_IfAll6LinkRetained": -291.40619605483977,
-        "Preregistered_M_star": 11.2,
-        "Certifies_M_star_Unconditionally": false,
-        "AnalyticComparisonStatus": "EXTENSIVE_VACUUM_SUBTRACTION_EATS_NAIVE_HB_NONNEG_BOUND"
+        "Certified_eps_vac_upper": null,
+        "CharacterProjector_P_char_RationalFloor": -300.55,
+        "CharacterProjector_P_char_WithVarE0": -291.8061960548398,
+        "CharacterProjector_M_star": 11.2,
+        "Certifies_P_char_Rational_Unconditionally": false,
+        "OS_DressingFactor_1_plus_NormW2": 1459.0,
+        "OS_eps_sq_upper_1459_eps_vac_sq": null,
+        "TrueOSProjector_P_OS_RationalFloor": -303.75,
+        "TrueOSProjector_M_star": null,
+        "Certifies_P_OS_Rational_Unconditionally": false
       },
       "nested_challenge_stages": [
         {
           "stage": "Stage1_ExtendedSingleLoops",
           "retained_gram_rank": 3,
           "challenge_new_gram_rank": 4,
-          "flavor_retained_ritz_A": 10.771350214022467,
-          "flavor_remainder_ritz_D": 11.307457453929254,
-          "flavor_eta_sampled": 0.02676224173678072,
-          "flavor_sampled_form_bound": 10.483084735763272,
+          "local2plaq_retained_ritz_A": 10.771350214022467,
+          "local2plaq_remainder_ritz_D": 11.307457453929254,
+          "local2plaq_eta_sampled": 0.02676224173678072,
+          "local2plaq_sampled_form_bound": 10.483084735763272,
           "joint_ritz_gap": 10.727101385538838,
-          "conv_rank3_retained_ritz_A": 11.938740026272285,
-          "conv_rank3_remainder_ritz_D": 11.196954949929053,
-          "conv_rank3_eta_sampled": 0.12155284237564971,
-          "conv_rank3_sampled_form_bound": 9.835933249813076,
-          "lowest_single_omitted_channel": "Propeller_6_3D",
-          "lowest_single_omitted_energy": 11.94405550896611
+          "conv_single_retained_ritz_A": 11.938740026272285,
+          "conv_single_remainder_ritz_D": 11.196954949929053,
+          "conv_single_eta_sampled": 0.12155284237564971,
+          "conv_single_sampled_form_bound": 9.835933249813076,
+          "lowest_named_challenge_channel": "Propeller_6_3D",
+          "lowest_named_challenge_energy": 11.94405550896611
         },
         {
           "stage": "Stage2_NestedPlus2PlaqGlueballs",
           "retained_gram_rank": 3,
           "challenge_new_gram_rank": 8,
-          "flavor_retained_ritz_A": 10.771350214022467,
-          "flavor_remainder_ritz_D": 11.30745404311454,
-          "flavor_eta_sampled": 0.052523662539181344,
-          "flavor_sampled_form_bound": 10.205599450289812,
+          "local2plaq_retained_ritz_A": 10.771350214022467,
+          "local2plaq_remainder_ritz_D": 11.30745404311454,
+          "local2plaq_eta_sampled": 0.052523662539181344,
+          "local2plaq_sampled_form_bound": 10.205599450289812,
           "joint_ritz_gap": 10.6397127038703,
-          "conv_rank3_retained_ritz_A": 11.938740026272285,
-          "conv_rank3_remainder_ritz_D": 11.127259728924995,
-          "conv_rank3_eta_sampled": 0.12911617891297902,
-          "conv_rank3_sampled_form_bound": 9.69055047095393,
-          "lowest_single_omitted_channel": "TwoPlaq_SepTrans1",
-          "lowest_single_omitted_energy": 11.761614501801267
+          "conv_single_retained_ritz_A": 11.938740026272285,
+          "conv_single_remainder_ritz_D": 11.127259728924995,
+          "conv_single_eta_sampled": 0.12911617891297902,
+          "conv_single_sampled_form_bound": 9.69055047095393,
+          "lowest_named_challenge_channel": "TwoPlaq_SepTrans1",
+          "lowest_named_challenge_energy": 11.761614501801267
         },
         {
           "stage": "Stage3_NestedPlusDoubleTorelons",
           "retained_gram_rank": 3,
           "challenge_new_gram_rank": 10,
-          "flavor_retained_ritz_A": 10.771350214022467,
-          "flavor_remainder_ritz_D": 11.30745283398407,
-          "flavor_eta_sampled": 0.052532394283365,
-          "flavor_sampled_form_bound": 10.205505397615232,
+          "local2plaq_retained_ritz_A": 10.771350214022467,
+          "local2plaq_remainder_ritz_D": 11.30745283398407,
+          "local2plaq_eta_sampled": 0.052532394283365,
+          "local2plaq_sampled_form_bound": 10.205505397615232,
           "joint_ritz_gap": 10.639449956951484,
-          "conv_rank3_retained_ritz_A": 11.938740026272285,
-          "conv_rank3_remainder_ritz_D": 11.127254472731249,
-          "conv_rank3_eta_sampled": 0.12912267567464228,
-          "conv_rank3_sampled_form_bound": 9.690473602299559,
-          "lowest_single_omitted_channel": "TwoPlaq_SepTrans1",
-          "lowest_single_omitted_energy": 11.761614501801267
+          "conv_single_retained_ritz_A": 11.938740026272285,
+          "conv_single_remainder_ritz_D": 11.127254472731249,
+          "conv_single_eta_sampled": 0.12912267567464228,
+          "conv_single_sampled_form_bound": 9.690473602299559,
+          "lowest_named_challenge_channel": "TwoPlaq_SepTrans1",
+          "lowest_named_challenge_energy": 11.761614501801267
         }
       ],
-      "honest_decision_vs_M_star": "SURVIVED_SAMPLED_CHALLENGE_UNPROVED_ANALYTICALLY (lambda_min(D) = 11.3075 >= 11.2, but naive H_B >= 0 electric bound is -291.81)"
+      "common_ambient_4way_rank3_comparison": {
+        "Flavor15_BesselShell_Rank3": {
+          "retained_rank": 3,
+          "complement_rank": 10,
+          "retained_ritz_A": 10.875078581951007,
+          "remainder_ritz_D": 11.29191438128933,
+          "eta_sampled": 0.06751933823391891,
+          "sampled_form_lower_bound": 10.14080047285581,
+          "common_joint_ritz_gap": 10.639449956951097
+        },
+        "Local2Plaq_HingeSquare_Rank3": {
+          "retained_rank": 3,
+          "complement_rank": 10,
+          "retained_ritz_A": 10.771350214022467,
+          "remainder_ritz_D": 11.307452833984065,
+          "eta_sampled": 0.052532394283367416,
+          "sampled_form_lower_bound": 10.205505397615205,
+          "common_joint_ritz_gap": 10.63944995695205
+        },
+        "Conv_SingleLoop_Rank3": {
+          "retained_rank": 3,
+          "complement_rank": 10,
+          "retained_ritz_A": 11.938740026272285,
+          "remainder_ritz_D": 11.127254472731288,
+          "eta_sampled": 0.1291226756746456,
+          "sampled_form_lower_bound": 9.690473602299555,
+          "common_joint_ritz_gap": 10.639449956951633
+        },
+        "Conv_MultiPlaq_Krylov_Rank3": {
+          "retained_rank": 3,
+          "complement_rank": 10,
+          "retained_ritz_A": 11.518031984123086,
+          "remainder_ritz_D": 11.027764935039684,
+          "eta_sampled": 0.11630680835103215,
+          "sampled_form_lower_bound": 9.745160792199792,
+          "common_joint_ritz_gap": 10.639449956951617
+        }
+      },
+      "honest_decision_vs_M_star": "SURVIVED_SAMPLED_CHALLENGE_UNPROVED_ANALYTICALLY (sampled remainder Ritz = 11.3075 >= 11.2; finite-matrix diagnostic only at weak coupling)"
     }
   ]
 }

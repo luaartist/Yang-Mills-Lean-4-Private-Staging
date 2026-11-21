@@ -1,0 +1,53 @@
+import SU3Simplicity
+import SU3NormalSubgroupLieIdeal
+import Flavor15RegimeCMultiscaleBridge
+import DouglasTheoremTransport
+import WilsonLoopGramFormGapBridge
+
+open MillenniumYangMillsDefs
+
+-- 1. SU(3) Simplicity & CompactSimpleGaugeGroup Witness
+#check @SU3Simplicity.su3_is_simple
+#print axioms SU3Simplicity.su3_is_simple
+
+#check @SU3NormalSubgroupLieIdeal.no_normal_subgroups_lie_bridge
+#print axioms SU3NormalSubgroupLieIdeal.no_normal_subgroups_lie_bridge
+
+-- 2. Moore-Penrose Gram Projector & Kato-Schur Relative Form-Gap Theorems
+#check @WilsonLoopGramFormGapBridge.gramProjector_idem
+#print axioms WilsonLoopGramFormGapBridge.gramProjector_idem
+
+#check @WilsonLoopGramFormGapBridge.gramProjector_fixes_channel
+#print axioms WilsonLoopGramFormGapBridge.gramProjector_fixes_channel
+
+#check @WilsonLoopGramFormGapBridge.quadratic_form_gap_of_relative_coupling
+#print axioms WilsonLoopGramFormGapBridge.quadratic_form_gap_of_relative_coupling
+
+-- 3. Infinite-Dimensional Electric-Comparison, Vacuum Depletion, Character vs. OS Projectors, & Rational 3^3 Bounds
+#check @WilsonLoopGramFormGapBridge.electric_comparison_remainder_floor
+#print axioms WilsonLoopGramFormGapBridge.electric_comparison_remainder_floor
+
+#check @WilsonLoopGramFormGapBridge.vacuum_depletion_norm_le_of_spectral_floor
+#print axioms WilsonLoopGramFormGapBridge.vacuum_depletion_norm_le_of_spectral_floor
+
+#check @WilsonLoopGramFormGapBridge.character_plaquette_projector_rank2_defect_sq_le
+#print axioms WilsonLoopGramFormGapBridge.character_plaquette_projector_rank2_defect_sq_le
+
+#check @WilsonLoopGramFormGapBridge.general_projector_rank2_defect_sq_le
+#print axioms WilsonLoopGramFormGapBridge.general_projector_rank2_defect_sq_le
+
+#check @WilsonLoopGramFormGapBridge.os_plaquette_projector_rank2_defect_sq_le
+#print axioms WilsonLoopGramFormGapBridge.os_plaquette_projector_rank2_defect_sq_le
+
+#check @WilsonLoopGramFormGapBridge.su3_3x3x3_strong_coupling_rational_thresholds
+#print axioms WilsonLoopGramFormGapBridge.su3_3x3x3_strong_coupling_rational_thresholds
+
+#check @WilsonLoopGramFormGapBridge.ElectricComparisonFormSplitData.to_hasMassGap
+#print axioms WilsonLoopGramFormGapBridge.ElectricComparisonFormSplitData.to_hasMassGap
+
+-- 4. Multi-Scale Regime C Contraction & Conditional Douglas Scale-Transfer Spine
+#check @Flavor15RegimeCMultiscaleBridge.regimeC_eigenvalue_spectral_gap_all_N
+#print axioms Flavor15RegimeCMultiscaleBridge.regimeC_eigenvalue_spectral_gap_all_N
+
+#check @DouglasTheoremTransport.FullDouglasTransport.completes_a1_from_regimeC_scale_transfer
+#print axioms DouglasTheoremTransport.FullDouglasTransport.completes_a1_from_regimeC_scale_transfer

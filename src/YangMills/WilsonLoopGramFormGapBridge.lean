@@ -980,4 +980,129 @@ theorem ElectricComparisonFormSplitData.to_hasMassGap
     HasMassGap G qft ((1 - E.η) * min E.Δ_str (E.Λ * (1 - E.ε ^ 2) - E.E₀_upper)) :=
   E.toGramProjectedFormSplitData.to_hasMassGap
 
+/-! ## §5. Character vs. Osterwalder–Schrader Plaquette Projectors & Rational `3³` Certificates
+
+Resolves the exact distinction between:
+1. **Analytic Character Projector (`P_char`):** Retains the vacuum-centered Peter–Weyl electric
+   plaquette state `ϕ_char = f_plaq - ⟨Ω, f_plaq⟩ Ω` where `f_plaq = W_plaq vac₀`. Every
+   `q ∈ Ω^⊥ ∩ ker P_char` satisfies `⟨f_plaq, q⟩ = 0` identically, so on the rank-2
+   low-electric space `span{vac₀, f_plaq}`, `‖S₂ q‖² ≤ ‖u_perp‖² ‖q‖²`.
+2. **Projector Mismatch Route (`‖Q f_plaq‖ ≤ δ`):** For any projector `P` on `Ω^⊥` whose
+   remainder admits `|⟨f_plaq, q⟩| ≤ δ ‖q‖`, `‖S₂ q‖² ≤ (‖u_perp‖² + δ²) ‖q‖²`.
+3. **Multiplicative Osterwalder–Schrader Projector (`P_OS`):** Retains the physical OS state
+   `ϕ_OS = W_plaq Ω - ⟨Ω, W_plaq Ω⟩ Ω`. Applying `W_plaq` to `vac₀ = c₀ • Ω + u_perp` leaves
+   exact dressing residual `⟨W_plaq vac₀, q⟩ = ⟨W_plaq u_perp, q⟩`, proving
+   `‖S₂ q‖² ≤ (1 + M_W²) ‖u_perp‖² ‖q‖²` where `‖W_plaq x‖ ≤ M_W ‖x‖` (`M_W² = (27√2)² = 1458`
+   on `3³`).
+4. **Purely Rational `3³` Strong-Coupling Certificates (`E₀ ≤ 243 / g²`):** Eliminates all
+   floating-point Ritz eigenvalues by using the bare electric vacuum expectation `243 / g²`. -/
+
+/-- **Character-Projector Rank-2 Defect Bound (`P_char`):**
+    When `ϕ_char = f_plaq - inner ℝ Ω f_plaq • Ω` is retained, every `q` with
+    `inner ℝ Ω q = 0` and `inner ℝ ϕ_char q = 0` satisfies `inner ℝ f_plaq q = 0`, so
+    `‖S₂ q‖ ^ 2 ≤ ‖u_perp‖ ^ 2 * ‖q‖ ^ 2`. -/
+theorem character_plaquette_projector_rank2_defect_sq_le
+    {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    (S₂ : H → H) {Ω vac₀ u_perp f_plaq ϕ_char q : H} {c₀ : ℝ}
+    (hdecomp : vac₀ = c₀ • Ω + u_perp)
+    (hϕ_char : ϕ_char = f_plaq - inner ℝ Ω f_plaq • Ω)
+    (hq_Ω : inner ℝ Ω q = 0)
+    (hq_char : inner ℝ ϕ_char q = 0)
+    (hS2_sq : ‖S₂ q‖ ^ 2 = (inner ℝ vac₀ q) ^ 2 + (inner ℝ f_plaq q) ^ 2) :
+    ‖S₂ q‖ ^ 2 ≤ ‖u_perp‖ ^ 2 * ‖q‖ ^ 2 := by
+  have hf_orth : inner ℝ f_plaq q = 0 := by
+    have hf_eq : f_plaq = ϕ_char + inner ℝ Ω f_plaq • Ω := by rw [hϕ_char]; abel
+    rw [hf_eq, inner_add_left, real_inner_smul_left, hq_char, hq_Ω]
+    ring
+  have h1_eq : inner ℝ vac₀ q = inner ℝ u_perp q := by
+    rw [hdecomp, inner_add_left, real_inner_smul_left, hq_Ω]
+    ring
+  have hb1 : |inner ℝ u_perp q| ≤ ‖u_perp‖ * ‖q‖ := abs_real_inner_le_norm u_perp q
+  have hb1_sq : (inner ℝ u_perp q) ^ 2 ≤ ‖u_perp‖ ^ 2 * ‖q‖ ^ 2 := by
+    have hmul := mul_self_le_mul_self (abs_nonneg (inner ℝ u_perp q)) hb1
+    nlinarith [sq_abs (inner ℝ u_perp q)]
+  rw [hS2_sq, h1_eq, hf_orth]
+  nlinarith
+
+/-- **General Projector Mismatch Route (`‖S₂ q‖² ≤ (‖u_perp‖² + δ²) ‖q‖²`):**
+    Quantifies how much mismatch `|inner ℝ f_plaq q| ≤ δ * ‖q‖` between an arbitrary
+    projector `P` and `f_plaq` the rank-2 electric comparison tolerates. -/
+theorem general_projector_rank2_defect_sq_le
+    {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    (S₂ : H → H) {Ω vac₀ u_perp f_plaq q : H} {c₀ δ : ℝ}
+    (hδ : 0 ≤ δ)
+    (hdecomp : vac₀ = c₀ • Ω + u_perp)
+    (hq_Ω : inner ℝ Ω q = 0)
+    (hq_def : |inner ℝ f_plaq q| ≤ δ * ‖q‖)
+    (hS2_sq : ‖S₂ q‖ ^ 2 = (inner ℝ vac₀ q) ^ 2 + (inner ℝ f_plaq q) ^ 2) :
+    ‖S₂ q‖ ^ 2 ≤ (‖u_perp‖ ^ 2 + δ ^ 2) * ‖q‖ ^ 2 := by
+  have h1_eq : inner ℝ vac₀ q = inner ℝ u_perp q := by
+    rw [hdecomp, inner_add_left, real_inner_smul_left, hq_Ω]
+    ring
+  have hb1 : |inner ℝ u_perp q| ≤ ‖u_perp‖ * ‖q‖ := abs_real_inner_le_norm u_perp q
+  have hb1_sq : (inner ℝ u_perp q) ^ 2 ≤ ‖u_perp‖ ^ 2 * ‖q‖ ^ 2 := by
+    have hmul := mul_self_le_mul_self (abs_nonneg (inner ℝ u_perp q)) hb1
+    nlinarith [sq_abs (inner ℝ u_perp q)]
+  have hb2_sq : (inner ℝ f_plaq q) ^ 2 ≤ δ ^ 2 * ‖q‖ ^ 2 := by
+    have hmul := mul_self_le_mul_self (abs_nonneg (inner ℝ f_plaq q)) hq_def
+    nlinarith [sq_abs (inner ℝ f_plaq q), mul_nonneg hδ (norm_nonneg q)]
+  rw [hS2_sq, h1_eq]
+  nlinarith
+
+/-- **Multiplicative Osterwalder–Schrader Projector Rank-2 Defect Bound (`P_OS`):**
+    When `ϕ_OS = W Ω - inner ℝ Ω (W Ω) • Ω` is retained for a bounded linear loop operator
+    `W : H →ₗ[ℝ] H` (`∀ x, ‖W x‖ ≤ M_W * ‖x‖`), writing `vac₀ = c₀ • Ω + u_perp` yields
+    `inner ℝ (W vac₀) q = inner ℝ (W u_perp) q` on `Ω^⊥ ∩ ker P_OS`, certifying
+    `‖S₂ q‖ ^ 2 ≤ (1 + M_W ^ 2) * ‖u_perp‖ ^ 2 * ‖q‖ ^ 2`. -/
+theorem os_plaquette_projector_rank2_defect_sq_le
+    {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    (S₂ : H → H) (W : H →ₗ[ℝ] H)
+    {Ω vac₀ u_perp ϕ_OS q : H} {c₀ M_W : ℝ}
+    (hMW : 0 ≤ M_W)
+    (hW_bound : ∀ x : H, ‖W x‖ ≤ M_W * ‖x‖)
+    (hdecomp : vac₀ = c₀ • Ω + u_perp)
+    (hϕ_OS : ϕ_OS = W Ω - inner ℝ Ω (W Ω) • Ω)
+    (hq_Ω : inner ℝ Ω q = 0)
+    (hq_OS : inner ℝ ϕ_OS q = 0)
+    (hS2_sq : ‖S₂ q‖ ^ 2 = (inner ℝ vac₀ q) ^ 2 + (inner ℝ (W vac₀) q) ^ 2) :
+    ‖S₂ q‖ ^ 2 ≤ (1 + M_W ^ 2) * ‖u_perp‖ ^ 2 * ‖q‖ ^ 2 := by
+  have hWΩ_orth : inner ℝ (W Ω) q = 0 := by
+    have hW_eq : W Ω = ϕ_OS + inner ℝ Ω (W Ω) • Ω := by rw [hϕ_OS]; abel
+    rw [hW_eq, inner_add_left, real_inner_smul_left, hq_OS, hq_Ω]
+    ring
+  have h1_eq : inner ℝ vac₀ q = inner ℝ u_perp q := by
+    rw [hdecomp, inner_add_left, real_inner_smul_left, hq_Ω]
+    ring
+  have hW_eq : inner ℝ (W vac₀) q = inner ℝ (W u_perp) q := by
+    rw [hdecomp, map_add, map_smul, inner_add_left, real_inner_smul_left, hWΩ_orth]
+    ring
+  have hb1 : |inner ℝ u_perp q| ≤ ‖u_perp‖ * ‖q‖ := abs_real_inner_le_norm u_perp q
+  have hb1_sq : (inner ℝ u_perp q) ^ 2 ≤ ‖u_perp‖ ^ 2 * ‖q‖ ^ 2 := by
+    have hmul := mul_self_le_mul_self (abs_nonneg (inner ℝ u_perp q)) hb1
+    nlinarith [sq_abs (inner ℝ u_perp q)]
+  have hb2 : |inner ℝ (W u_perp) q| ≤ (M_W * ‖u_perp‖) * ‖q‖ := by
+    calc |inner ℝ (W u_perp) q|
+        ≤ ‖W u_perp‖ * ‖q‖ := abs_real_inner_le_norm (W u_perp) q
+      _ ≤ (M_W * ‖u_perp‖) * ‖q‖ :=
+          mul_le_mul_of_nonneg_right (hW_bound u_perp) (norm_nonneg q)
+  have hb2_sq : (inner ℝ (W u_perp) q) ^ 2 ≤ M_W ^ 2 * ‖u_perp‖ ^ 2 * ‖q‖ ^ 2 := by
+    have hmul := mul_self_le_mul_self (abs_nonneg (inner ℝ (W u_perp) q)) hb2
+    nlinarith [sq_abs (inner ℝ (W u_perp) q), mul_nonneg hMW (norm_nonneg u_perp), norm_nonneg q]
+  rw [hS2_sq, h1_eq, hW_eq]
+  nlinarith
+
+/-- **Purely Rational `3³` Strong-Coupling Remainder Bounds (`E₀_upper = 243 / g²`):**
+    Machine-checked rational inequalities for `N_p = 81, a = 1` without floating-point Ritz values:
+    1. `P_char` at `g² = 10`: `40 * (1 - (81/200) / (80/3 - 243/10)²) - 243/10 = 645637 / 50410 > 12`.
+    2. `P_char` at `g² = 15`: `60 * (1 - (81/450) / (40 - 243/15)²) - 243/15 > 42 > 40`.
+    3. `P_OS` (`1 + M_W² = 1459`) at `g² = 15`: `60 * (1 - 1459 * (81/450) / (40 - 243/15)²) - 243/15 > 15`.
+    4. `P_OS` (`1 + M_W² = 1459`) at `g² = 25`: `100 * (1 - 1459 * (81/1250) / (200/3 - 243/25)²) - 243/25 > 85 > 200/3`. -/
+theorem su3_3x3x3_strong_coupling_rational_thresholds :
+    (12 : ℝ) < 40 * (1 - (81 / 200 : ℝ) / (80 / 3 - 243 / 10) ^ 2) - 243 / 10 ∧
+    (42 : ℝ) < 60 * (1 - (81 / 450 : ℝ) / (40 - 243 / 15) ^ 2) - 243 / 15 ∧
+    (15 : ℝ) < 60 * (1 - 1459 * ((81 / 450 : ℝ) / (40 - 243 / 15) ^ 2)) - 243 / 15 ∧
+    (85 : ℝ) < 100 * (1 - 1459 * ((81 / 1250 : ℝ) / (200 / 3 - 243 / 25) ^ 2)) - 243 / 25 ∧
+    (200 / 3 : ℝ) < 85 := by
+  norm_num
+
 end WilsonLoopGramFormGapBridge

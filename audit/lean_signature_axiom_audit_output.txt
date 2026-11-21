@@ -1,0 +1,126 @@
+SU3Simplicity.su3_is_simple : LieAlgebra.IsSimple ℝ SU3LieAlgebraModel
+'SU3Simplicity.su3_is_simple' depends on axioms: [propext, Classical.choice, Quot.sound]
+SU3NormalSubgroupLieIdeal.no_normal_subgroups_lie_bridge : ∀ (H : Subgroup ↥SU3),
+  H.Normal → IsClosed ↑H → MillenniumYangMillsDefs.IsConnected ↑H → H = ⊥ ∨ H = ⊤
+'SU3NormalSubgroupLieIdeal.no_normal_subgroups_lie_bridge' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilsonLoopGramFormGapBridge.gramProjector_idem : ∀ {H : Type} [inst : NormedAddCommGroup H]
+  [inst_1 : InnerProductSpace ℝ H] {ι : Type} [inst_2 : Fintype ι] [DecidableEq ι] (φ : ι → H)
+  (ginv : WilsonLoopGramFormGapBridge.SymmetricGeneralizedInverse (WilsonLoopGramFormGapBridge.physicalGramMatrix φ))
+  (ψ : H),
+  WilsonLoopGramFormGapBridge.gramProjector φ ginv (WilsonLoopGramFormGapBridge.gramProjector φ ginv ψ) =
+    WilsonLoopGramFormGapBridge.gramProjector φ ginv ψ
+'WilsonLoopGramFormGapBridge.gramProjector_idem' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilsonLoopGramFormGapBridge.gramProjector_fixes_channel : ∀ {H : Type} [inst : NormedAddCommGroup H]
+  [inst_1 : InnerProductSpace ℝ H] {ι : Type} [inst_2 : Fintype ι] [DecidableEq ι] (φ : ι → H)
+  (ginv : WilsonLoopGramFormGapBridge.SymmetricGeneralizedInverse (WilsonLoopGramFormGapBridge.physicalGramMatrix φ))
+  (h₀ : ι), WilsonLoopGramFormGapBridge.gramProjector φ ginv (φ h₀) = φ h₀
+'WilsonLoopGramFormGapBridge.gramProjector_fixes_channel' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilsonLoopGramFormGapBridge.quadratic_form_gap_of_relative_coupling : ∀ {H : Type} [inst : NormedAddCommGroup H]
+  [inst_1 : InnerProductSpace ℝ H] (p q : H),
+  inner ℝ p q = 0 →
+    ∀ {𝔞 𝔡 𝔟 Δ_str M_rem η : ℝ},
+      0 < Δ_str →
+        0 < M_rem →
+          0 ≤ η →
+            η < 1 →
+              Δ_str * ‖p‖ ^ 2 ≤ 𝔞 →
+                M_rem * ‖q‖ ^ 2 ≤ 𝔡 →
+                  |𝔟| ≤ η * √(𝔞 * 𝔡) →
+                    0 < (1 - η) * min Δ_str M_rem ∧ (1 - η) * min Δ_str M_rem * ‖p + q‖ ^ 2 ≤ 𝔞 + 𝔡 + 2 * 𝔟
+'WilsonLoopGramFormGapBridge.quadratic_form_gap_of_relative_coupling' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@WilsonLoopGramFormGapBridge.electric_comparison_remainder_floor : ∀ {H : Type} [inst : NormedAddCommGroup H]
+  [InnerProductSpace ℝ H] (S_Λ : H → H) (𝔥 𝔥_E 𝔥_B : H → ℝ) (q : H) {Λ ε E₀ E₀_upper : ℝ},
+  0 ≤ Λ →
+    0 ≤ ε →
+      ‖q‖ ^ 2 = ‖S_Λ q‖ ^ 2 + ‖q - S_Λ q‖ ^ 2 →
+        Λ * ‖q - S_Λ q‖ ^ 2 ≤ 𝔥_E q →
+          0 ≤ 𝔥_B q →
+            E₀ ≤ E₀_upper →
+              𝔥_E q + 𝔥_B q - E₀ * ‖q‖ ^ 2 ≤ 𝔥 q → ‖S_Λ q‖ ≤ ε * ‖q‖ → (Λ * (1 - ε ^ 2) - E₀_upper) * ‖q‖ ^ 2 ≤ 𝔥 q
+'WilsonLoopGramFormGapBridge.electric_comparison_remainder_floor' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@WilsonLoopGramFormGapBridge.vacuum_depletion_norm_le_of_spectral_floor : ∀ {H : Type} [inst : NormedAddCommGroup H]
+  [inst_1 : InnerProductSpace ℝ H] {Ω vac₀ u_perp r y_perp : H} {c₀ E₀ E_bar Λ_min : ℝ},
+  ‖vac₀‖ = 1 →
+    ‖Ω‖ = 1 →
+      vac₀ = c₀ • Ω + u_perp →
+        inner ℝ Ω u_perp = 0 →
+          r = ((E₀ - E_bar) * c₀) • Ω + y_perp →
+            inner ℝ Ω y_perp = 0 →
+              E_bar < Λ_min →
+                (Λ_min - E_bar) * ‖u_perp‖ ≤ ‖y_perp‖ → ‖u_perp‖ ^ 2 = 1 - c₀ ^ 2 ∧ ‖u_perp‖ ≤ ‖r‖ / (Λ_min - E_bar)
+'WilsonLoopGramFormGapBridge.vacuum_depletion_norm_le_of_spectral_floor' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@WilsonLoopGramFormGapBridge.character_plaquette_projector_rank2_defect_sq_le : ∀ {H : Type}
+  [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℝ H] (S₂ : H → H) {Ω vac₀ u_perp f_plaq ϕ_char q : H}
+  {c₀ : ℝ},
+  vac₀ = c₀ • Ω + u_perp →
+    ϕ_char = f_plaq - inner ℝ Ω f_plaq • Ω →
+      inner ℝ Ω q = 0 →
+        inner ℝ ϕ_char q = 0 →
+          ‖S₂ q‖ ^ 2 = inner ℝ vac₀ q ^ 2 + inner ℝ f_plaq q ^ 2 → ‖S₂ q‖ ^ 2 ≤ ‖u_perp‖ ^ 2 * ‖q‖ ^ 2
+'WilsonLoopGramFormGapBridge.character_plaquette_projector_rank2_defect_sq_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@WilsonLoopGramFormGapBridge.general_projector_rank2_defect_sq_le : ∀ {H : Type} [inst : NormedAddCommGroup H]
+  [inst_1 : InnerProductSpace ℝ H] (S₂ : H → H) {Ω vac₀ u_perp f_plaq q : H} {c₀ δ : ℝ},
+  0 ≤ δ →
+    vac₀ = c₀ • Ω + u_perp →
+      inner ℝ Ω q = 0 →
+        |inner ℝ f_plaq q| ≤ δ * ‖q‖ →
+          ‖S₂ q‖ ^ 2 = inner ℝ vac₀ q ^ 2 + inner ℝ f_plaq q ^ 2 → ‖S₂ q‖ ^ 2 ≤ (‖u_perp‖ ^ 2 + δ ^ 2) * ‖q‖ ^ 2
+'WilsonLoopGramFormGapBridge.general_projector_rank2_defect_sq_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@WilsonLoopGramFormGapBridge.os_plaquette_projector_rank2_defect_sq_le : ∀ {H : Type} [inst : NormedAddCommGroup H]
+  [inst_1 : InnerProductSpace ℝ H] (S₂ : H → H) (W : H →ₗ[ℝ] H) {Ω vac₀ u_perp ϕ_OS q : H} {c₀ M_W : ℝ},
+  0 ≤ M_W →
+    (∀ (x : H), ‖W x‖ ≤ M_W * ‖x‖) →
+      vac₀ = c₀ • Ω + u_perp →
+        ϕ_OS = W Ω - inner ℝ Ω (W Ω) • Ω →
+          inner ℝ Ω q = 0 →
+            inner ℝ ϕ_OS q = 0 →
+              ‖S₂ q‖ ^ 2 = inner ℝ vac₀ q ^ 2 + inner ℝ (W vac₀) q ^ 2 →
+                ‖S₂ q‖ ^ 2 ≤ (1 + M_W ^ 2) * ‖u_perp‖ ^ 2 * ‖q‖ ^ 2
+'WilsonLoopGramFormGapBridge.os_plaquette_projector_rank2_defect_sq_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+WilsonLoopGramFormGapBridge.su3_3x3x3_strong_coupling_rational_thresholds : 12 <
+    40 * (1 - 81 / 200 / (80 / 3 - 243 / 10) ^ 2) - 243 / 10 ∧
+  42 < 60 * (1 - 81 / 450 / (40 - 243 / 15) ^ 2) - 243 / 15 ∧
+    15 < 60 * (1 - 1459 * (81 / 450 / (40 - 243 / 15) ^ 2)) - 243 / 15 ∧
+      85 < 100 * (1 - 1459 * (81 / 1250 / (200 / 3 - 243 / 25) ^ 2)) - 243 / 25 ∧ 200 / 3 < 85
+'WilsonLoopGramFormGapBridge.su3_3x3x3_strong_coupling_rational_thresholds' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@WilsonLoopGramFormGapBridge.ElectricComparisonFormSplitData.to_hasMassGap : ∀ {G : Type} [inst : CompactGaugeGroup G]
+  {qft : QuantumYangMillsTheory G} {ι : Type} [inst_1 : Fintype ι] [inst_2 : DecidableEq ι]
+  (E : WilsonLoopGramFormGapBridge.ElectricComparisonFormSplitData G qft ι),
+  MillenniumYangMills.HasMassGap G qft ((1 - E.η) * min E.Δ_str (E.Λ * (1 - E.ε ^ 2) - E.E₀_upper))
+'WilsonLoopGramFormGapBridge.ElectricComparisonFormSplitData.to_hasMassGap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Flavor15RegimeCMultiscaleBridge.regimeC_eigenvalue_spectral_gap_all_N : ∀ (N : ℕ) {u : ℕ → ℝ},
+  Flavor15RegimeCMultiscaleBridge.ValidShellTransfer u →
+    ∀ (lam : ℂ) (v : Fin N → ℂ),
+      (∃ i₀, v i₀ ≠ 0) →
+        (∀ (i : Fin N), ∑ j, ↑(Flavor15RegimeCMultiscaleBridge.mrgRegimeC N u i j) * v j = lam * v i) →
+          ‖lam‖ ≤ Flavor15RegimeCMultiscaleBridge.regimeCContractionFactor ∧
+            Flavor15RegimeCMultiscaleBridge.regimeCUniformGap ≤ 1 - ‖lam‖
+'Flavor15RegimeCMultiscaleBridge.regimeC_eigenvalue_spectral_gap_all_N' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@DouglasTheoremTransport.FullDouglasTransport.completes_a1_from_regimeC_scale_transfer : ∀ {G : Type}
+  [inst : CompactSimpleGaugeGroup G] {H : Type} [inst_1 : NormedAddCommGroup H] [inst_2 : NormedSpace ℝ H] {d : ℕ}
+  (T : DouglasTheoremTransport.FullDouglasTransport G H d)
+  (P : DouglasTheoremTransport.LGTStep5RateExistsPerSpacing T.composite) {a0 : ℝ},
+  0 < a0 →
+    (∀ (a : ℝ), 0 < a → a < a0 → DouglasTheoremTransport.regimeCPhysicalMassRate ≤ T.composite.massRateAtSpacing a) →
+      T.a1_transport.complete
+'DouglasTheoremTransport.FullDouglasTransport.completes_a1_from_regimeC_scale_transfer' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
