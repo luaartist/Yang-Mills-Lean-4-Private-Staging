@@ -1,0 +1,244 @@
+{
+  "experiment": "Drift check rerun (beta = 6.00 only)",
+  "tau_int_configs": {
+    "plaquette": 4.66,
+    "pullback_max": 7.365,
+    "A1pp_smeared": 6.723
+  },
+  "rank_3_decay_verdicts_flavor_raw": {
+    "coarse_plaq_1x1": {
+      "meff_y_short": 1.1783,
+      "meff_y_largest_available": 0.8065,
+      "meff_p_short": 0.6541,
+      "meff_q_short": 9.4973,
+      "kept_p_short_vs_y_large_abs_diff": 0.1524,
+      "verdict": "omitted_q_decays_FASTER_than_kept_p (sieve dropped UV content; distortion = ground-state enhancement)"
+    },
+    "coarse_rect_1x2": {
+      "meff_y_short": 1.176,
+      "meff_y_largest_available": 0.4712,
+      "meff_p_short": 0.7113,
+      "meff_q_short": 5.1787,
+      "kept_p_short_vs_y_large_abs_diff": 0.2401,
+      "verdict": "omitted_q_decays_FASTER_than_kept_p (sieve dropped UV content; distortion = ground-state enhancement)"
+    },
+    "coarse_chair_6": {
+      "meff_y_short": 1.1396,
+      "meff_y_largest_available": 1.1752,
+      "meff_p_short": 0.6246,
+      "meff_q_short": 3.675,
+      "kept_p_short_vs_y_large_abs_diff": 0.5506,
+      "verdict": "omitted_q_decays_FASTER_than_kept_p (sieve dropped UV content; distortion = ground-state enhancement)"
+    },
+    "coarse_sq_2x2": {
+      "meff_y_short": 1.3616,
+      "meff_y_largest_available": 1.1346,
+      "meff_p_short": 0.7575,
+      "meff_q_short": 2.1872,
+      "kept_p_short_vs_y_large_abs_diff": 0.3771,
+      "verdict": "omitted_q_decays_FASTER_than_kept_p (sieve dropped UV content; distortion = ground-state enhancement)"
+    }
+  },
+  "rank_3_drift_and_zero_mode_removed": {
+    "coarse_plaq_1x1": {
+      "flavor": {
+        "mc_drift_share_of_C0": {
+          "y": 0.3642,
+          "p": 0.5548,
+          "q": 0.1455
+        },
+        "zero_mode_removed_cosh_meff": {
+          "y": [
+            null,
+            null,
+            null
+          ],
+          "p": [
+            null,
+            null,
+            null
+          ],
+          "q": [
+            null,
+            null,
+            null
+          ]
+        }
+      },
+      "wilson": {
+        "mc_drift_share_of_C0": {
+          "y": 0.3642,
+          "p": 0.5315,
+          "q": 0.144
+        },
+        "zero_mode_removed_cosh_meff": {
+          "y": [
+            null,
+            null,
+            null
+          ],
+          "p": [
+            null,
+            null,
+            null
+          ],
+          "q": [
+            null,
+            null,
+            null
+          ]
+        }
+      }
+    },
+    "coarse_rect_1x2": {
+      "flavor": {
+        "mc_drift_share_of_C0": {
+          "y": 0.386,
+          "p": 0.5346,
+          "q": 0.1279
+        },
+        "zero_mode_removed_cosh_meff": {
+          "y": [
+            null,
+            null,
+            null
+          ],
+          "p": [
+            null,
+            null,
+            null
+          ],
+          "q": [
+            null,
+            null,
+            null
+          ]
+        }
+      },
+      "wilson": {
+        "mc_drift_share_of_C0": {
+          "y": 0.386,
+          "p": 0.5202,
+          "q": 0.1317
+        },
+        "zero_mode_removed_cosh_meff": {
+          "y": [
+            null,
+            null,
+            null
+          ],
+          "p": [
+            null,
+            null,
+            null
+          ],
+          "q": [
+            null,
+            null,
+            null
+          ]
+        }
+      }
+    },
+    "coarse_chair_6": {
+      "flavor": {
+        "mc_drift_share_of_C0": {
+          "y": 0.3462,
+          "p": 0.5654,
+          "q": 0.142
+        },
+        "zero_mode_removed_cosh_meff": {
+          "y": [
+            null,
+            null,
+            null
+          ],
+          "p": [
+            6.2788,
+            null,
+            null
+          ],
+          "q": [
+            null,
+            null,
+            null
+          ]
+        }
+      },
+      "wilson": {
+        "mc_drift_share_of_C0": {
+          "y": 0.3462,
+          "p": 0.5366,
+          "q": 0.1457
+        },
+        "zero_mode_removed_cosh_meff": {
+          "y": [
+            null,
+            null,
+            null
+          ],
+          "p": [
+            null,
+            null,
+            null
+          ],
+          "q": [
+            null,
+            null,
+            null
+          ]
+        }
+      }
+    },
+    "coarse_sq_2x2": {
+      "flavor": {
+        "mc_drift_share_of_C0": {
+          "y": 0.3049,
+          "p": 0.5161,
+          "q": 0.1552
+        },
+        "zero_mode_removed_cosh_meff": {
+          "y": [
+            null,
+            null,
+            null
+          ],
+          "p": [
+            null,
+            null,
+            null
+          ],
+          "q": [
+            null,
+            null,
+            null
+          ]
+        }
+      },
+      "wilson": {
+        "mc_drift_share_of_C0": {
+          "y": 0.3049,
+          "p": 0.4988,
+          "q": 0.1574
+        },
+        "zero_mode_removed_cosh_meff": {
+          "y": [
+            null,
+            null,
+            null
+          ],
+          "p": [
+            null,
+            null,
+            null
+          ],
+          "q": [
+            null,
+            null,
+            null
+          ]
+        }
+      }
+    }
+  }
+}
