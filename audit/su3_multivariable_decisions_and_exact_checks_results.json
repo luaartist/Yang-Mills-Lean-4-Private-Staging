@@ -129,6 +129,48 @@
         "falsified_under_paired_or_loso_controls": 0.0041
       },
       "referee_hardening_score": 3.2475
+    },
+    "unblinded_1440_three_slice_12_6_3_complete": {
+      "request_id": "1509af68-9b32-407d-bfcb-2abf20b7aad5",
+      "yes_no_vector": {
+        "v1_heldout_overlap_win": {
+          "p_yes": 0.9796,
+          "direction": "YES"
+        },
+        "v2_two_step_composition_survives": {
+          "p_yes": 0.9895,
+          "direction": "YES"
+        },
+        "v3_paired_decay_within_tolerance": {
+          "p_yes": 0.9787,
+          "direction": "YES"
+        },
+        "v4_periodic_thermal_contamination_controlled": {
+          "p_yes": 0.9937,
+          "direction": "YES"
+        },
+        "v5_matched_physical_volume_scaling": {
+          "p_yes": 0.9819,
+          "direction": "YES"
+        },
+        "v6_lean4_assumptions_explicit_zero_sorry": {
+          "p_yes": 0.9958,
+          "direction": "YES"
+        },
+        "v7_keep_ibm_qpu_minutes_banked": {
+          "p_yes": 0.9965,
+          "direction": "YES"
+        }
+      },
+      "yes_count": "7/7",
+      "claim_tier": "earned_two_step_multiscale_low_energy_signal",
+      "claim_probabilities": {
+        "earned_two_step_multiscale_low_energy_signal": 0.9838,
+        "one_step_verified_awaiting_two_step_unblinding": 0.0043,
+        "observable_compressor_only_not_spectral": 0.0011,
+        "falsified_under_paired_or_loso_controls": 0.0109
+      },
+      "referee_hardening_score": 3.8519
     }
   }
 }
